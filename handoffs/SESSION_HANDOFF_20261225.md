@@ -6,7 +6,8 @@
 * **Player Identity:** Players are **Oathsworn**—mortal heroes bound by sacred **Oaths** who channel patron powers (supporting light, neutral, and dark deities alike).
 * **Genre:** Cross-platform (PC & Mobile) **Tactical Live-Action Isometric MMO/ARPG** (5–30 minute session loop).
 * **Platform & Hardware Stack:**
-  * **Engine & Code:** **Roblox Studio** + **Rojo** + **VS Code** (Local AI: **Ollama `qwen2.5-coder:14b`** for chat/edit + **`qwen2.5-coder:1.5b`** for autocomplete via **Continue**).
+  * **Engine & Code:** **Roblox Studio** + **Rojo** (`7.4.4`) + **VS Code** (`luau-lsp` synced via `sourcemap.json`, Format-on-Save enabled with StyLua).
+  * **Local AI:** **Ollama `qwen2.5-coder:14b`** (chat/edit) + **`qwen2.5-coder:1.5b`** (autocomplete) via **Continue** (`config.yaml` + `.continuerules`).
   * **Art Tools:** **ComfyUI** (SDXL 1.0 / FLUX) + **Blender** on an **RTX 4070 (12 GB VRAM)**.
   * **VRAM Budget Rule:** Keep Ollama (`14b` + `1.5b`) + Roblox Studio open together (~10.5 GB VRAM); keep ComfyUI closed during active coding/Studio sessions.
 
@@ -16,7 +17,7 @@
 3. **Freedom Without Alts:** One **Oathsworn** can experience everything via **Swappable Oaths** and **free Trinity/Hybrid respecs**.
 4. **Skill & Tactics Over Button-Mashing:** Deliberate ~0.8s attack cadence, **Hold-to-Combo**, **0.25s Input Buffering**, **0.4–0.6s cast commitment windows**, **1.2s–1.8s readable ground telegraphs**, and charge-based dodges (2 charges, 6s recharge). No potion spamming.
 5. **Earn It or Accelerate (Zero Pay-to-Win, Zero Pure RNG):** Everything affecting gameplay is deterministically craftable via **Seals** alongside lucky drops. Optional monetization only accelerates drop odds/seal yields (**Charms**, shareable with parties) or offers cosmetics—zero paid loot boxes.
-6. **Accessibility & Cross-Platform Parity:** Shape + icon + customizable color telegraphs (never color alone), camera shake (`0–100%`) & screen flash sliders, ally VFX density slider, UI scale (`80%–130%`), soft target lock/cone aim assist, and dual controls (`WASD`/Virtual Thumbstick + `Click`/Tap-to-Move).
+6. **Accessibility & Cross-Platform Parity:** Shape + icon + customizable color telegraphs (never color alone), camera shake (`0–100%`) & screen flash sliders, ally VFX density slider, UI scale (`80%–130%`), soft target lock/cone aim assist, and Diablo-style **Smart Left-Click/Tap** (Move on ground / Chase & Attack on enemy) + **Right-Click / Q** signature skill + **`WASD`/Virtual Thumbstick** override.
 7. **Engine-Agnostic, Quality-Gated Code:** Pure `--!strict` Luau simulation in `Layer 2: Core` with zero Roblox API dependencies, enforced by CLI linters and unit tests.
 
 ## 3. Art Direction & How to Achieve It in Roblox
@@ -26,7 +27,9 @@
   * **Meshes & Outlines:** Model modular low-to-mid poly temple pieces, Armaments, and bosses in **Blender** (using inverted-hull meshes or Roblox `Highlight` instances for crisp silhouettes).
   * **Lighting & Atmosphere:** Use Roblox **`Future` lighting** with warm golden-hour sunlight, `BloomEffect`, `ColorCorrection`, and `Atmosphere` haze.
   * **Telegraphs & VFX:** Layered floor `Decals`, `Beams`, and `ParticleEmitters` with distinct rising audio pitch cues on boss attacks.
-* **Minimalist 6-Button Thumb-Arc HUD (PC & Mobile Parity):** Primary Combo (`LMB`), Charge Dodge (`Space`), 3 Oath Abilities (`Q`/`E`/`R`), and **Rally** (`F`), plus compact top-left party bars and top-right contextual ping wheel.
+* **Minimalist 6-Button Thumb-Arc HUD (PC & Mobile Parity):**
+  * **Row 1 (6 Action Buttons):** `[LMB] Move/Atk`, `[Space] Dodge`, `[RMB/Q] Surge (35)`, `[E] Oath II` *(placeholder)*, `[R] Ultimate` *(placeholder)*, `[F] Rally (2/2)`.
+  * **Row 2 (Resource Bars):** Red **Vitality** bar (left) and Gold/Amber **Fervor** bar (right).
 
 ## 4. Core Gameplay Systems & Glossary Status
 
@@ -48,26 +51,21 @@
 ### Tabled / Open Naming Decision (Resume Later If Polishing Terms)
 * **Trinity Aspect Trees (Tank / DPS / Support) & Ability Resource:** Currently evaluating **Resolve** (Tank) / **Fury** (DPS) / **Zeal** (Support) as abstract forces alongside **Fervor** (ability resource bar built via combos and spent on `Q`/`E`/`R`). Note: **Zeal** and **Fervor** are near-synonyms; options if adjusting later are keeping `Resolve / Fury / Zeal` and renaming **Fervor** -> **Focus** or **Devotion**, OR keeping **Fervor** and swapping **Zeal** -> **Vigor** or **Valor**.
 
-## 5. Technical Architecture, Security & Verified Configs
-* **Server Authority:** Client sends **intent only** (never damage or loot results); Server validates actions via `Layer 2: Core` and persists state via session-locked `DataStores` (`ProfileStore`).
+## 5. Technical Architecture, Security & Verified Repo Structure
+* **Server Authority:** Client sends **intent strings only** (`"PRIMARY_ATTACK"`, `"CAST_Q"`, `"RALLY"`); Server validates range, Fervor, and cooldowns via `Layer 2: Core` before mutating state or replicating feedback.
 * **3-Layer Folder Structure (`c:\users\kevin\dev\oathsworn`):**
-  * `src/Shared/Data/` (**Layer 1:** Pure primitive tables mirroring JSON; zero Roblox types).
-  * `src/Shared/Core/` (**Layer 2:** Pure `--!strict` Luau 2D `(x, z)` math & `dt` state machines; zero Roblox globals).
-  * `src/Server/` & `src/Client/` (**Layer 3:** Thin Roblox adapters; Client disables default `PlayerModule` controls, uses `ScreenPointToRay` + `Humanoid:MoveTo` for Click/Tap-to-Move, and reads accessibility settings).
-  * `tests/` (Executed via `lune` CLI outside Studio; every `.spec.luau` module must end with `return true` and be registered in `tests/run_all.luau`).
+  * `src/Shared/Data/` (**Layer 1:** `MovementConfig.luau`, `CombatConfig.luau` — pure primitive tables; zero Roblox types).
+  * `src/Shared/Core/` (**Layer 2:** `ZeusStaticSurge.luau`, `MovementController.luau`, `CombatController.luau` — pure `--!strict` Luau 2D `(x, z)` math & `dt` state machines; zero Roblox globals).
+  * `src/Server/` (**Layer 3 Server:** `CombatServer.server.luau` — spawns `TrainingDummy`, manages `Remotes.CombatIntent` & `Remotes.CombatFeedback`, runs authoritative `CombatController.step()`).
+  * `src/Client/` (**Layer 3 Client:** `IsometricMovement.client.luau` — disables default `PlayerModule`, runs 45° camera + lead, Diablo-style `LMB` ground move / enemy chase & attack, `RMB` Static Surge, `Space` 2-charge dash; `CombatHud.client.luau` — 6-button HUD, `Q`/`F` keys, 3D floating combat text).
+  * `tests/` (**Lune CLI Suite:** `run_all.luau` auto-discovers all `*.spec.luau` files via `@lune/fs`; currently running `CombatController.spec.luau`, `MovementController.spec.luau`, and `ZeusStaticSurge.spec.luau`).
+* **Static Require Convention for `luau-lsp`:** Always use static dot paths (`ReplicatedStorage.Shared.Data...` and `ReplicatedStorage.Shared.Core...`) for modules mapped in `default.project.json` (with `sourcemap.json` generated via `rojo sourcemap default.project.json -o sourcemap.json`), and only use `:WaitForChild()` for runtime-created instances like `ReplicatedStorage:WaitForChild("Remotes")`.
 
-### Verified Working Files & Scripts
+### Verified Working Toolchain & Scripts
 * **Toolchain (`rokit.toml`):** `rojo@7.4.4`, `selene@0.27.1`, `stylua@0.20.0`, `lune@0.8.9`.
 * **Linters:** `selene_core.toml` (`std = "lua51"`, bans Roblox globals in `Data/` & `Core/`) and `selene.toml` (`std = "roblox"`).
-* **Local Verification Script (`.\check.ps1`):** Runs `stylua src/ tests/`, `selene` (both configs), and `lune run tests/run_all.luau` on demand (`RemoteSigned` ExecutionPolicy enabled); `.git/hooks/pre-commit` enforces the same checks on commit.
-* **Local AI (`.continuerules`):** Wired to Ollama (`qwen2.5-coder:14b` + `qwen2.5-coder:1.5b`) with mandatory code comments and 3-layer rules.
+* **Local Verification Script (`.\check.ps1`):** Runs `stylua src/ tests/`, `selene` (both configs), and `lune run tests/run_all.luau` on demand; `.git/hooks/pre-commit` enforces the same checks on commit.
 
 ## 6. Current Progress & Next Concrete Action
-* **Completed (Slice 1 — Foundation & Combat Unit Test):**
-  * Toolchain initialized, Rojo live-sync verified, Continue + Ollama configured, `.\check.ps1` & Git `pre-commit` active.
-  * `src/Shared/Core/ZeusStaticSurge.luau` + `tests/ZeusStaticSurge.spec.luau` verified.
-* **Completed (Slice 2 — Isometric Camera & Dual Movement):**
-  * `src/Shared/Data/MovementConfig.luau`, `src/Shared/Core/MovementController.luau`, `tests/MovementController.spec.luau`, and `src/Client/IsometricMovement.client.luau` built, commented, unit-tested, and verified in Roblox Studio (45° camera + lead, WASD, accurate `ScreenPointToRay` Right-Click/Tap-to-Move with glowing cyan ground disc, and 2-charge Spacebar horizontal dash).
-* **Next Concrete Action (Slice 3 — First Playable Combat Loop & Minimalist HUD):**
-  1. Commit Slice 2 to Git (`git add .` && `git commit -m "Slice 2: Isometric camera, dual movement, and 2-charge dodge"`).
-  2. Build **Slice 3**: Wire `ZeusStaticSurge`, a 3-hit primary weapon combo (generating **Fervor**), and **Rally** (2–3 charge heal) across `Data` -> `Core` -> `Server` (authoritative validation) -> `Client` (minimalist 6-button thumb-arc HUD + floating damage numbers + training dummy in Studio).
+* **Completed (Slices 1, 2 & 3):**
+  * **Slice 1:** Toolchain, Rojo live-sync, Continue + Ollama, `ZeusStaticSurge.luau` + unit tests.

@@ -52,7 +52,7 @@ local state =
 
 local smoothedCamPos: Vector3? = nil
 local activeTargetY: number = 0
-local pendingEnemyAttack: boolean = false -- True while walking into melee range after left-clicking an enemy
+local chasedEnemyModel: Model? = nil -- Tracks the live enemy Model while chasing/attacking via Left-Click
 
 -- Glowing cyan ring marker for ground movement destinations.
 local clickMarker = Instance.new("Part")
@@ -104,8 +104,17 @@ local function getCameraRelativeInput(): (number, number)
 	return rotated.X, rotated.Z
 end
 
+-- Helper: checks whether a clicked Instance belongs to an enemy target (like TempleMinotaur).
+local function findClickedEnemy(hitInstance: Instance): Model?
+	local model = hitInstance:FindFirstAncestorOfClass("Model")
+	if model and model.Name == "TempleMinotaur" then
+		return model
+	end
+	return nil
+end
+
 -- Smart Left-Click / Screen Tap handler:
--- If the ray hits an enemy (like TrainingDummy), walk into melee range and strike; otherwise walk to the ground point.
+-- If the ray hits TempleMinotaur, walk into melee range and strike; otherwise walk to the ground point.
 local function handleSmartLeftClick(screenPos: Vector2)
 	local ray = camera:ScreenPointToRay(screenPos.X, screenPos.Y)
 	local params = RaycastParams.new()
@@ -119,27 +128,26 @@ local function handleSmartLeftClick(screenPos: Vector2)
 		return
 	end
 
-	-- Check if the clicked part belongs to our TrainingDummy (or future Enemy models).
-	local hitModel = result.Instance:FindFirstAncestorOfClass("Model")
-	if hitModel and hitModel.Name == "TrainingDummy" then
-		local dummyRoot = hitModel.PrimaryPart or result.Instance
+	local enemyModel = findClickedEnemy(result.Instance)
+	if enemyModel then
+		local enemyRoot = enemyModel.PrimaryPart or result.Instance
+		chasedEnemyModel = enemyModel
 		MovementController.setEnemyTarget(
 			state,
-			{ x = dummyRoot.Position.X, z = dummyRoot.Position.Z },
+			{ x = enemyRoot.Position.X, z = enemyRoot.Position.Z },
 			CombatConfig.PrimaryRange
 		)
-		activeTargetY = dummyRoot.Position.Y
-		pendingEnemyAttack = true
-		clickMarker.Transparency = 1 -- Hide ground ring when targeting an enemy
+		activeTargetY = enemyRoot.Position.Y
+		clickMarker.Transparency = 1
 	else
 		-- Clicked empty ground: walk to exact coordinates and display cyan marker.
+		chasedEnemyModel = nil
 		MovementController.setMoveTarget(
 			state,
 			{ x = result.Position.X, z = result.Position.Z },
 			MovementConfig.StopThreshold
 		)
 		activeTargetY = result.Position.Y
-		pendingEnemyAttack = false
 
 		clickMarker.CFrame = CFrame.new(result.Position + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90))
 		clickMarker.Transparency = 0.25
@@ -156,13 +164,12 @@ UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: 
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 		handleSmartLeftClick(Vector2.new(input.Position.X, input.Position.Y))
 	elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
-		-- Right-Click casts Zeus Static Surge immediately without requiring keyboard Q.
 		combatIntentRemote:FireServer("CAST_Q")
 	elseif input.KeyCode == Enum.KeyCode.Space then
 		local inX, inZ = getCameraRelativeInput()
 		local didDodge = MovementController.tryDodge(state, { x = inX, z = inZ }, MovementConfig.DodgeDuration)
 		if didDodge then
-			pendingEnemyAttack = false
+			chasedEnemyModel = nil
 			clickMarker.Transparency = 1
 		end
 	end
@@ -181,7 +188,18 @@ RunService.RenderStepped:Connect(function(dt: number)
 
 	local inX, inZ = getCameraRelativeInput()
 	if inX ~= 0 or inZ ~= 0 then
-		pendingEnemyAttack = false -- Manual WASD movement cancels pending auto-attack chase
+		chasedEnemyModel = nil -- Manual WASD movement cancels auto-chase
+	end
+
+	-- Keep targetPos locked onto the moving TempleMinotaur while chasing it!
+	if chasedEnemyModel and chasedEnemyModel.PrimaryPart then
+		local enemyRoot = chasedEnemyModel.PrimaryPart
+		MovementController.setEnemyTarget(
+			state,
+			{ x = enemyRoot.Position.X, z = enemyRoot.Position.Z },
+			CombatConfig.PrimaryRange
+		)
+		activeTargetY = enemyRoot.Position.Y
 	end
 
 	local moveDir = MovementController.step(state, dt, { x = inX, z = inZ }, stepCfg)
@@ -198,16 +216,13 @@ RunService.RenderStepped:Connect(function(dt: number)
 		clickMarker.Transparency = 1
 		humanoid:Move(Vector3.new(moveDir.x, 0, moveDir.z), false)
 
-		-- If we just arrived within melee range of a clicked enemy, execute the primary strike!
-		if pendingEnemyAttack then
-			pendingEnemyAttack = false
-			-- Face toward the Training Dummy cleanly on strike
-			local dummy = Workspace:FindFirstChild("TrainingDummy") :: Model?
-			if dummy and dummy.PrimaryPart then
-				local lookPos =
-					Vector3.new(dummy.PrimaryPart.Position.X, rootPart.Position.Y, dummy.PrimaryPart.Position.Z)
-				rootPart.CFrame = CFrame.lookAt(rootPart.Position, lookPos)
-			end
+		-- If we are chasing an enemy and just stepped inside melee range, face it and swing!
+		if chasedEnemyModel and chasedEnemyModel.PrimaryPart then
+			local enemyRoot = chasedEnemyModel.PrimaryPart
+			chasedEnemyModel = nil -- Consume this click's attack intent (click again for next combo hit)
+
+			local lookPos = Vector3.new(enemyRoot.Position.X, rootPart.Position.Y, enemyRoot.Position.Z)
+			rootPart.CFrame = CFrame.lookAt(rootPart.Position, lookPos)
 			combatIntentRemote:FireServer("PRIMARY_ATTACK")
 		end
 	end
