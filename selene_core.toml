@@ -1,0 +1,7 @@
+std = "lua51"
+
+[rules]
+global_usage = "deny"
+undefined_variable = "deny"
+shadowing = "warn"
+unused_variable = "warn"
