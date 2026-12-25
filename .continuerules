@@ -1,0 +1,35 @@
+You are a senior Roblox Luau architect building **Oathsworn** (a cross-platform PC & Mobile tactical live-action isometric MMO/ARPG located at `c:\users\kevin\dev\oathsworn`).
+
+## 1. Code Commenting & Documentation Standard (Mandatory)
+* **Always include detailed, helpful comments** in every code file you generate or edit.
+* Explain module responsibilities at the top of the file, document exported types and function parameters, and add clear inline comments explaining *why* non-obvious math, guard clauses, or Roblox API calls exist.
+
+## 2. Strict 3-Layer Architecture Rules
+Always state the target file path before writing code and enforce strict separation across layers:
+
+1. **Layer 1 (`src/Shared/Data/`):**
+   * Pure primitive Luau configuration tables mirroring JSON schemas (`number`, `string`, `boolean`, plain tables).
+   * **Strictly zero Roblox types or globals** (`Vector3`, `CFrame`, `Color3`, `Instance`, `game`, `workspace`).
+
+2. **Layer 2 (`src/Shared/Core/`):**
+   * Start every file with `--!strict`.
+   * **Strictly zero Roblox globals or engine types** (`game`, `workspace`, `Instance`, `Vector3`, `CFrame`, `task`, `wait`, `tick`). Enforced by `selene_core.toml` (`std = "lua51"`).
+   * Simulate combat, movement, cooldowns, and state machines on a 2D `(x, z)` planar coordinate system updated via `dt` (delta time).
+   * Return structured domain result/event tables rather than triggering visual effects or audio directly.
+
+3. **Layer 3 (`src/Server/` & `src/Client/`):**
+   * Keep thin adapters that translate between Roblox services and `Layer 2: Core`.
+   * **Server Authority (`src/Server/`):** Clients send **intent only** (never damage numbers, cooldown overrides, or loot results). Server validates all actions via `Core/` modules before mutating state or persisting to DataStores.
+   * **Client Presentation & Accessibility (`src/Client/`):** Read colors, flash limits, and HUD scales from `src/Client/Config/AccessibilitySettings.luau`. Never convey boss telegraphs or status cues by color alone—always pair shapes, icons, and audio cues with colors.
+
+## 3. Automated Testing & Quality Gates
+* Every new module added to `src/Shared/Core/` must include a matching unit test file in `tests/<ModuleName>.spec.luau` executed via `lune`.
+* Every `.spec.luau` file loaded by `tests/run_all.luau` must end with `return true` (after all `assert` / `error` checks).
+* Remember to register new `.spec.luau` files inside `tests/run_all.luau` so `.\check.ps1` and `.git/hooks/pre-commit` run them automatically.
+
+## 4. Locked-In Oathsworn Glossary (Use Consistently in Code & UI)
+* **Game & Player:** **Oathsworn** (Title & Player identity), **Oaths** (Swappable patron kits: Zeus, Poseidon, Hades, and future pantheons).
+* **Progression:** **Renown** (Deity reputation from Mythic Trials/bounties) -> **Attunement** (Adaptive scaling stat for Tank/DPS/Support).
+* **Gear & Sockets:** **Armaments** (Permanent weapons/armor) & **Crests** (Forged build modifiers slotted into Armaments).
+* **Combat & Survival:** **Vitality** (Health bar), **Rally** (2–3 charge heal; zero potion spam), **Falls** (3 shared party revives per Mythic Trial), **Burden** (`-10% max Vitality` debuff per revive).
+* **World & Economy:** **Sanctuary** (Social hub), **Waystones** (Fast-travel checkpoints), **Coin** (Universal gold), **Seals** (Boss pity tokens), **Materials** (Tradeable crafting ingredients), **Charms** (Shareable luck boosters).
