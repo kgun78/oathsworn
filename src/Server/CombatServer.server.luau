@@ -1,6 +1,6 @@
 --!strict
 -- Layer 3 (Server Adapter): Authoritative combat validator, Temple Minotaur AI runner,
--- 1.5s readable ground telegraph visualizer, and player damage/healing manager.
+-- 1.5s readable ground telegraph visualizer, Waystone sanctuary restoration, and player damage/healing manager.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 
 -- Require Layer 1 Data and Layer 2 Core modules via static dot paths for luau-lsp.
 local Shared = ReplicatedStorage.Shared
+local ArenaConfig = require(Shared.Data.ArenaConfig)
 local CombatConfig = require(Shared.Data.CombatConfig)
 local EnemyConfig = require(Shared.Data.EnemyConfig)
 local CombatController = require(Shared.Core.CombatController)
@@ -174,7 +175,6 @@ end
 
 -- Track per-player authoritative CombatState on the server.
 local playerStates: { [Player]: CombatController.CombatState } = {}
-
 -- Sends the player's latest Vitality, Fervor, Rally, and damage/heal event snapshot to their HUD.
 local function sendStateSnapshot(player: Player, result: CombatController.ActionResult?, incomingDamage: number?)
 	local state = playerStates[player]
@@ -200,10 +200,12 @@ Players.PlayerAdded:Connect(function(player: Player)
 	playerStates[player] = CombatController.new(combatRules, 1.0)
 
 	player.CharacterAdded:Connect(function(character: Model)
-		-- Reset player Vitality to full on respawn.
+		-- Reset player Vitality and Rally charges to full on respawn.
 		local state = playerStates[player]
 		if state then
 			state.vitality = state.maxVitality
+			state.rallyCharges = state.maxRallyCharges
+			state.rallyCooldownRemaining = 0
 		end
 		task.wait(0.2)
 		sendStateSnapshot(player, nil, 0)
@@ -219,19 +221,41 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	playerStates[player] = nil
 end)
 
--- Main Server Heartbeat loop: steps player cooldowns + Temple Minotaur AI & telegraph windup.
+-- Main Server Heartbeat loop: steps player cooldowns, Sanctuary Waystone restoration, & Temple Minotaur AI.
+local WAYSTONE_HEAL_PER_SECOND = 40
+
 RunService.Heartbeat:Connect(function(dt: number)
 	local nearestPos: EnemyController.Vec2? = nil
 	local nearestDist = math.huge
 
-	-- 1. Step player cooldowns and find the closest living Oathsworn for enemy aggro.
+	-- 1. Step player cooldowns, check Sanctuary Waystone proximity, and find closest living Oathsworn.
 	for player, state in pairs(playerStates) do
 		CombatController.step(state, dt)
 
 		local character = player.Character
 		local rootPart = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if rootPart and state.vitality > 0 then
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if rootPart and humanoid and state.vitality > 0 then
 			local pPos = { x = rootPart.Position.X, z = rootPart.Position.Z }
+
+			-- Check if player is standing inside the Sanctuary Waystone aura (z = 34).
+			local wsDx = pPos.x - ArenaConfig.WaystonePos.x
+			local wsDz = pPos.z - ArenaConfig.WaystonePos.z
+			local wsDist = math.sqrt(wsDx * wsDx + wsDz * wsDz)
+
+			if wsDist <= ArenaConfig.WaystoneHealRadius then
+				local needsHeal = state.vitality < state.maxVitality
+				local needsRally = state.rallyCharges < state.maxRallyCharges or state.rallyCooldownRemaining > 0
+
+				if needsHeal or needsRally then
+					state.vitality = math.min(state.maxVitality, state.vitality + WAYSTONE_HEAL_PER_SECOND * dt)
+					state.rallyCharges = state.maxRallyCharges
+					state.rallyCooldownRemaining = 0
+					humanoid.Health = state.vitality
+					sendStateSnapshot(player, nil, 0)
+				end
+			end
+
 			local dist = EnemyController.distance2D(enemyState.pos, pPos)
 			if dist < nearestDist then
 				nearestDist = dist
