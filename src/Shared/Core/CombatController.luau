@@ -1,36 +1,29 @@
 --!strict
--- Layer 2 (Core): Pure Luau combat state machine for Primary 3-Hit Combos, Fervor, Rally, and Oath Abilities.
--- Strictly avoids Roblox globals (`Vector3`, `CFrame`, `Workspace`, `task`) so `selene` and `lune` can test it.
+-- Layer 2 (Core - Single Responsibility): Pure Luau combat state machine for Primary 3-Hit Combos,
+-- Fervor generation, Zeus Static Surge, and charge-based Rally healing.
+-- Strictly avoids Roblox globals so `selene_core.toml` and Lune unit tests validate cleanly.
 
 export type Vec2 = {
 	x: number,
 	z: number,
 }
 
--- Holds all mutable combat stats, timers, and charges for one Oathsworn character.
 export type CombatState = {
 	vitality: number,
 	maxVitality: number,
 	fervor: number,
 	maxFervor: number,
 	attunementMultiplier: number,
-
-	-- Rally charge-based healing state
 	rallyCharges: number,
 	maxRallyCharges: number,
 	rallyCooldownRemaining: number,
-	rallyDamageProgress: number, -- Accumulates damage dealt toward recharging a spent Rally charge
-
-	-- 3-Hit Primary Combo state
-	comboStep: number, -- Current step (0 = ready for Hit 1, 1 = just did Hit 1, 2 = just did Hit 2)
-	comboResetTimer: number, -- Countdown until combo resets back to 0
+	rallyDamageProgress: number,
+	comboStep: number,
+	comboResetTimer: number,
 	primaryCooldownRemaining: number,
-
-	-- Q Ability (Static Surge) cooldown
 	qCooldownRemaining: number,
 }
 
--- Structured outcome returned to the Server adapter after validating and executing a combat intent.
 export type ActionResult = {
 	success: boolean,
 	action: string,
@@ -42,7 +35,6 @@ export type ActionResult = {
 	rallyChargeRestored: boolean,
 }
 
--- Configuration table passed into CombatController functions (mirrors CombatConfig).
 export type CombatRules = {
 	maxVitality: number,
 	startingVitality: number,
@@ -65,14 +57,28 @@ export type CombatRules = {
 
 local CombatController = {}
 
--- Helper function: computes planar 2D distance between two ground points.
+-- Helper: builds a standardized failure ActionResult for early guard clauses.
+local function failResult(action: string, reason: string): ActionResult
+	return {
+		success = false,
+		action = action,
+		reason = reason,
+		damageDealt = 0,
+		healingDone = 0,
+		fervorDelta = 0,
+		comboStepExecuted = nil,
+		rallyChargeRestored = false,
+	}
+end
+
+-- Helper: computes planar 2D Euclidean distance between two ground points.
 function CombatController.distance2D(a: Vec2, b: Vec2): number
 	local dx = b.x - a.x
 	local dz = b.z - a.z
 	return math.sqrt(dx * dx + dz * dz)
 end
 
--- Helper function: credits damage dealt toward recharging a spent Rally charge.
+-- Helper: credits damage dealt toward recharging a spent Rally charge.
 local function recordDamageForRally(state: CombatState, damage: number, rules: CombatRules): boolean
 	if damage <= 0 or state.rallyCharges >= state.maxRallyCharges then
 		return false
@@ -91,7 +97,7 @@ local function recordDamageForRally(state: CombatState, damage: number, rules: C
 	return false
 end
 
--- Constructor: creates a fresh CombatState initialized from `rules`.
+-- Constructor: initializes a fresh CombatState from `rules`.
 function CombatController.new(rules: CombatRules, attunementMultiplier: number?): CombatState
 	return {
 		vitality = rules.startingVitality,
@@ -110,21 +116,12 @@ function CombatController.new(rules: CombatRules, attunementMultiplier: number?)
 	}
 end
 
--- Advances all combat cooldowns and combo reset windows by `dt` seconds.
+-- Advances active combat cooldowns and combo reset timers by `dt` seconds.
 function CombatController.step(state: CombatState, dt: number)
-	if state.primaryCooldownRemaining > 0 then
-		state.primaryCooldownRemaining = math.max(0, state.primaryCooldownRemaining - dt)
-	end
+	state.primaryCooldownRemaining = math.max(0, state.primaryCooldownRemaining - dt)
+	state.qCooldownRemaining = math.max(0, state.qCooldownRemaining - dt)
+	state.rallyCooldownRemaining = math.max(0, state.rallyCooldownRemaining - dt)
 
-	if state.qCooldownRemaining > 0 then
-		state.qCooldownRemaining = math.max(0, state.qCooldownRemaining - dt)
-	end
-
-	if state.rallyCooldownRemaining > 0 then
-		state.rallyCooldownRemaining = math.max(0, state.rallyCooldownRemaining - dt)
-	end
-
-	-- Reset the 3-hit combo chain back to Hit 1 if the player pauses longer than `comboResetWindow`.
 	if state.comboStep > 0 then
 		state.comboResetTimer -= dt
 		if state.comboResetTimer <= 0 then
@@ -135,7 +132,6 @@ function CombatController.step(state: CombatState, dt: number)
 end
 
 -- Validates and executes the next step in the 3-Hit Primary Weapon Combo.
--- Generates Fervor on hit and counts damage toward recharging spent Rally charges.
 function CombatController.tryPrimaryAttack(
 	state: CombatState,
 	attackerPos: Vec2,
@@ -143,41 +139,17 @@ function CombatController.tryPrimaryAttack(
 	rules: CombatRules
 ): ActionResult
 	if state.primaryCooldownRemaining > 0 then
-		return {
-			success = false,
-			action = "PRIMARY_ATTACK",
-			reason = "ON_COOLDOWN",
-			damageDealt = 0,
-			healingDone = 0,
-			fervorDelta = 0,
-			comboStepExecuted = nil,
-			rallyChargeRestored = false,
-		}
+		return failResult("PRIMARY_ATTACK", "ON_COOLDOWN")
 	end
-
 	if CombatController.distance2D(attackerPos, targetPos) > rules.primaryRange then
-		return {
-			success = false,
-			action = "PRIMARY_ATTACK",
-			reason = "OUT_OF_RANGE",
-			damageDealt = 0,
-			healingDone = 0,
-			fervorDelta = 0,
-			comboStepExecuted = nil,
-			rallyChargeRestored = false,
-		}
+		return failResult("PRIMARY_ATTACK", "OUT_OF_RANGE")
 	end
 
-	-- Advance combo step (1 -> 2 -> 3 -> wraps back to 1).
 	local nextStep = (state.comboStep % #rules.comboStepDamage) + 1
-	local baseDmg = rules.comboStepDamage[nextStep]
-	local fervorGain = rules.comboStepFervorGain[nextStep]
-
-	local finalDamage = math.floor(baseDmg * state.attunementMultiplier)
+	local finalDamage = math.floor(rules.comboStepDamage[nextStep] * state.attunementMultiplier)
 	local prevFervor = state.fervor
-	state.fervor = math.min(state.maxFervor, state.fervor + fervorGain)
+	state.fervor = math.min(state.maxFervor, state.fervor + rules.comboStepFervorGain[nextStep])
 
-	-- Update cooldowns and combo window.
 	state.primaryCooldownRemaining = rules.primaryAttackCooldown
 	state.comboStep = if nextStep >= #rules.comboStepDamage then 0 else nextStep
 	state.comboResetTimer = if state.comboStep > 0 then rules.comboResetWindow else 0
@@ -196,7 +168,7 @@ function CombatController.tryPrimaryAttack(
 	}
 end
 
--- Validates and executes Zeus Static Surge (Q Ability), spending Fervor for burst ranged damage.
+-- Validates and executes Zeus Static Surge (Q Ability), spending Fervor for burst damage.
 function CombatController.tryCastStaticSurge(
 	state: CombatState,
 	casterPos: Vec2,
@@ -204,45 +176,15 @@ function CombatController.tryCastStaticSurge(
 	rules: CombatRules
 ): ActionResult
 	if state.qCooldownRemaining > 0 then
-		return {
-			success = false,
-			action = "CAST_Q",
-			reason = "ON_COOLDOWN",
-			damageDealt = 0,
-			healingDone = 0,
-			fervorDelta = 0,
-			comboStepExecuted = nil,
-			rallyChargeRestored = false,
-		}
+		return failResult("CAST_Q", "ON_COOLDOWN")
 	end
-
 	if state.fervor < rules.staticSurgeFervorCost then
-		return {
-			success = false,
-			action = "CAST_Q",
-			reason = "INSUFFICIENT_FERVOR",
-			damageDealt = 0,
-			healingDone = 0,
-			fervorDelta = 0,
-			comboStepExecuted = nil,
-			rallyChargeRestored = false,
-		}
+		return failResult("CAST_Q", "INSUFFICIENT_FERVOR")
 	end
-
 	if CombatController.distance2D(casterPos, targetPos) > rules.staticSurgeRange then
-		return {
-			success = false,
-			action = "CAST_Q",
-			reason = "OUT_OF_RANGE",
-			damageDealt = 0,
-			healingDone = 0,
-			fervorDelta = 0,
-			comboStepExecuted = nil,
-			rallyChargeRestored = false,
-		}
+		return failResult("CAST_Q", "OUT_OF_RANGE")
 	end
 
-	-- Deduct Fervor cost and start cooldown.
 	state.fervor -= rules.staticSurgeFervorCost
 	state.qCooldownRemaining = rules.staticSurgeCooldown
 
@@ -261,45 +203,16 @@ function CombatController.tryCastStaticSurge(
 	}
 end
 
--- Validates and executes Rally (charge-based self-heal restoring Vitality).
+-- Validates and executes Rally (charge-based Vitality heal).
 function CombatController.tryRally(state: CombatState, rules: CombatRules): ActionResult
 	if state.rallyCooldownRemaining > 0 then
-		return {
-			success = false,
-			action = "RALLY",
-			reason = "ON_COOLDOWN",
-			damageDealt = 0,
-			healingDone = 0,
-			fervorDelta = 0,
-			comboStepExecuted = nil,
-			rallyChargeRestored = false,
-		}
+		return failResult("RALLY", "ON_COOLDOWN")
 	end
-
 	if state.rallyCharges < 1 then
-		return {
-			success = false,
-			action = "RALLY",
-			reason = "NO_CHARGES",
-			damageDealt = 0,
-			healingDone = 0,
-			fervorDelta = 0,
-			comboStepExecuted = nil,
-			rallyChargeRestored = false,
-		}
+		return failResult("RALLY", "NO_CHARGES")
 	end
-
 	if state.vitality >= state.maxVitality then
-		return {
-			success = false,
-			action = "RALLY",
-			reason = "FULL_VITALITY",
-			damageDealt = 0,
-			healingDone = 0,
-			fervorDelta = 0,
-			comboStepExecuted = nil,
-			rallyChargeRestored = false,
-		}
+		return failResult("RALLY", "FULL_VITALITY")
 	end
 
 	state.rallyCharges -= 1
