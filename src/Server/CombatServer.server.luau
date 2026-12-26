@@ -1,6 +1,6 @@
 --!strict
--- Layer 3 (Server Adapter): Authoritative combat validator, Temple Minotaur AI runner,
--- 1.5s readable ground telegraph visualizer, Waystone sanctuary restoration, and player damage/healing manager.
+-- Layer 3 (Server Adapter): Authoritative combat validator, multi-enemy target registry,
+-- Temple Minotaur AI runner, 1.5s readable ground telegraph visualizer, and Waystone restoration.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -64,12 +64,24 @@ local combatFeedbackRemote = Instance.new("RemoteEvent")
 combatFeedbackRemote.Name = "CombatFeedback"
 combatFeedbackRemote.Parent = remotesFolder
 
+-- Enemy registry entry type so multiple enemies can share the same targeting & HUD pipeline.
+type EnemyRecord = {
+	id: string,
+	name: string,
+	state: EnemyController.EnemyState,
+	rules: EnemyController.EnemyRules,
+	model: Model,
+	primaryPart: BasePart,
+}
+
 -- Initialize pure Layer 2 EnemyState for the Temple Minotaur.
+local minotaurId = "TempleMinotaur"
 local enemyState = EnemyController.new(enemyRules)
 
 -- Build the Temple Minotaur 3D representation in Workspace.
 local enemyModel = Instance.new("Model")
-enemyModel.Name = "TempleMinotaur"
+enemyModel.Name = minotaurId
+enemyModel:SetAttribute("EnemyId", minotaurId)
 
 local enemyTorso = Instance.new("Part")
 enemyTorso.Name = "Torso"
@@ -92,26 +104,20 @@ enemyCrest.Material = Enum.Material.Neon
 enemyCrest.Color = Color3.fromRGB(255, 165, 55)
 enemyCrest.Parent = enemyModel
 
--- Floating BillboardGui displaying Temple Minotaur name, Vitality, and current AI phase.
-local billboard = Instance.new("BillboardGui")
-billboard.Name = "EnemyHealthTag"
-billboard.Size = UDim2.new(0, 210, 0, 50)
-billboard.StudsOffset = Vector3.new(0, 6.2, 0)
-billboard.AlwaysOnTop = true
-billboard.Parent = enemyTorso
-
-local enemyLabel = Instance.new("TextLabel")
-enemyLabel.Size = UDim2.fromScale(1, 1)
-enemyLabel.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
-enemyLabel.BackgroundTransparency = 0.2
-enemyLabel.TextColor3 = Color3.fromRGB(255, 225, 190)
-enemyLabel.Font = Enum.Font.GothamBold
-enemyLabel.TextSize = 14
-enemyLabel.Text = string.format("%s\n%d / %d Vitality", EnemyConfig.Name, enemyState.vitality, enemyState.maxVitality)
-enemyLabel.Parent = billboard
-
 enemyModel.PrimaryPart = enemyTorso
 enemyModel.Parent = Workspace
+
+-- Register active enemies by ID (expandable when adding mobs or elites later).
+local enemies: { [string]: EnemyRecord } = {
+	[minotaurId] = {
+		id = minotaurId,
+		name = EnemyConfig.Name,
+		state = enemyState,
+		rules = enemyRules,
+		model = enemyModel,
+		primaryPart = enemyTorso,
+	},
+}
 
 -- Build the Readable Ground Telegraph Parts (Accessibility Principle: Outer ring + expanding inner fill + icon).
 local telegraphDiameter = EnemyConfig.TelegraphRadius * 2
@@ -125,7 +131,7 @@ telegraphOuter.CanCollide = false
 telegraphOuter.CanQuery = false
 telegraphOuter.Material = Enum.Material.Neon
 telegraphOuter.Color = Color3.fromRGB(255, 85, 55)
-telegraphOuter.Transparency = 1 -- Hidden until TELEGRAPH phase starts
+telegraphOuter.Transparency = 1
 telegraphOuter.Parent = Workspace
 
 local telegraphInner = Instance.new("Part")
@@ -158,29 +164,65 @@ warnLabel.Text = "⚠ SLAM"
 warnLabel.Visible = false
 warnLabel.Parent = warnGui
 
--- Helper function: updates the floating health & AI phase banner above the Temple Minotaur.
-local function updateEnemyHudLabel()
-	if enemyState.phase == "DEFEATED" then
-		enemyLabel.Text = string.format("%s\nDEFEATED (Respawning...)", EnemyConfig.Name)
-	else
-		enemyLabel.Text = string.format(
-			"%s [%s]\n%d / %d Vitality",
-			EnemyConfig.Name,
-			enemyState.phase,
-			enemyState.vitality,
-			enemyState.maxVitality
-		)
+-- Track per-player authoritative CombatState and currently selected enemy target ID.
+local playerStates: { [Player]: CombatController.CombatState } = {}
+local playerTargets: { [Player]: string? } = {}
+-- Helper: resolves a player's active living EnemyRecord, clearing selection if defeated.
+local function getActiveTarget(player: Player): EnemyRecord?
+	local targetId = playerTargets[player]
+	if not targetId then
+		return nil
 	end
+
+	local record = enemies[targetId]
+	if not record or record.state.phase == "DEFEATED" then
+		playerTargets[player] = nil
+		return nil
+	end
+
+	return record
 end
 
--- Track per-player authoritative CombatState on the server.
-local playerStates: { [Player]: CombatController.CombatState } = {}
--- Sends the player's latest Vitality, Fervor, Rally, and damage/heal event snapshot to their HUD.
-local function sendStateSnapshot(player: Player, result: CombatController.ActionResult?, incomingDamage: number?)
+-- Helper: finds the closest living enemy to the player (used for Attack-to-Target when no target is selected).
+local function findNearestLivingEnemy(pos: EnemyController.Vec2): EnemyRecord?
+	local bestRecord: EnemyRecord? = nil
+	local bestDist = math.huge
+
+	for _, record in pairs(enemies) do
+		if record.state.phase ~= "DEFEATED" then
+			local dist = EnemyController.distance2D(pos, record.state.pos)
+			if dist < bestDist then
+				bestDist = dist
+				bestRecord = record
+			end
+		end
+	end
+
+	return bestRecord
+end
+
+-- Sends the player's latest Vitality, Fervor, Rally, active Target HUD data, and combat feedback.
+local function sendStateSnapshot(
+	player: Player,
+	result: CombatController.ActionResult?,
+	incomingDamage: number?,
+	hitWorldPos: Vector3?
+)
 	local state = playerStates[player]
 	if not state then
 		return
 	end
+
+	local targetRecord = getActiveTarget(player)
+	local targetPayload = if targetRecord
+		then {
+			id = targetRecord.id,
+			name = targetRecord.name,
+			phase = targetRecord.state.phase,
+			vitality = targetRecord.state.vitality,
+			maxVitality = targetRecord.state.maxVitality,
+		}
+		else nil
 
 	combatFeedbackRemote:FireClient(player, {
 		vitality = state.vitality,
@@ -192,25 +234,26 @@ local function sendStateSnapshot(player: Player, result: CombatController.Action
 		qCooldown = state.qCooldownRemaining,
 		result = result,
 		incomingDamage = incomingDamage or 0,
-		dummyWorldPos = enemyTorso.Position,
+		dummyWorldPos = hitWorldPos,
+		target = targetPayload,
 	})
 end
 
 Players.PlayerAdded:Connect(function(player: Player)
 	playerStates[player] = CombatController.new(combatRules, 1.0)
+	playerTargets[player] = nil
 
 	player.CharacterAdded:Connect(function(character: Model)
-		-- Reset player Vitality and Rally charges to full on respawn.
 		local state = playerStates[player]
 		if state then
 			state.vitality = state.maxVitality
 			state.rallyCharges = state.maxRallyCharges
 			state.rallyCooldownRemaining = 0
 		end
+		playerTargets[player] = nil
 		task.wait(0.2)
-		sendStateSnapshot(player, nil, 0)
+		sendStateSnapshot(player, nil, 0, nil)
 
-		-- Connect Roblox Humanoid health to Vitality.
 		local humanoid = character:WaitForChild("Humanoid") :: Humanoid
 		humanoid.MaxHealth = CombatConfig.MaxVitality
 		humanoid.Health = CombatConfig.StartingVitality
@@ -219,10 +262,12 @@ end)
 
 Players.PlayerRemoving:Connect(function(player: Player)
 	playerStates[player] = nil
+	playerTargets[player] = nil
 end)
 
 -- Main Server Heartbeat loop: steps player cooldowns, Sanctuary Waystone restoration, & Temple Minotaur AI.
 local WAYSTONE_HEAL_PER_SECOND = 40
+local lastEnemyPhase = enemyState.phase
 
 RunService.Heartbeat:Connect(function(dt: number)
 	local nearestPos: EnemyController.Vec2? = nil
@@ -252,7 +297,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 					state.rallyCharges = state.maxRallyCharges
 					state.rallyCooldownRemaining = 0
 					humanoid.Health = state.vitality
-					sendStateSnapshot(player, nil, 0)
+					sendStateSnapshot(player, nil, 0, nil)
 				end
 			end
 
@@ -271,11 +316,17 @@ RunService.Heartbeat:Connect(function(dt: number)
 	local isVisible = enemyState.phase ~= "DEFEATED"
 	enemyTorso.Transparency = if isVisible then 0 else 1
 	enemyCrest.Transparency = if isVisible then 0 else 1
-	enemyLabel.Visible = isVisible
 	enemyTorso.CFrame = CFrame.new(enemyState.pos.x, 3.4, enemyState.pos.z)
 		* CFrame.lookAt(Vector3.zero, Vector3.new(enemyState.facing.x, 0, enemyState.facing.z))
 	enemyCrest.Position = enemyTorso.Position + Vector3.new(0, 4.3, 0)
-	updateEnemyHudLabel()
+
+	-- Push Top-Center Target Bar updates whenever the Minotaur changes AI phase or gets defeated.
+	if enemyState.phase ~= lastEnemyPhase then
+		lastEnemyPhase = enemyState.phase
+		for player in pairs(playerStates) do
+			sendStateSnapshot(player, nil, 0, nil)
+		end
+	end
 
 	-- 3. Update Ground Telegraph visuals during TELEGRAPH windup.
 	if enemyState.phase == "TELEGRAPH" then
@@ -304,18 +355,17 @@ RunService.Heartbeat:Connect(function(dt: number)
 			if rootPart and humanoid and state.vitality > 0 then
 				local pPos = { x = rootPart.Position.X, z = rootPart.Position.Z }
 				if EnemyController.isInsideTelegraph(enemyState, pPos) then
-					-- Player was caught inside the slam circle: deduct Vitality!
 					state.vitality = math.max(0, state.vitality - EnemyConfig.SlamDamage)
 					humanoid.Health = state.vitality
-					sendStateSnapshot(player, nil, EnemyConfig.SlamDamage)
+					sendStateSnapshot(player, nil, EnemyConfig.SlamDamage, nil)
 				end
 			end
 		end
 	end
 end)
 
--- Validate incoming combat intents from clients (`PRIMARY_ATTACK`, `CAST_Q`, `RALLY`).
-combatIntentRemote.OnServerEvent:Connect(function(player: Player, intent: unknown)
+-- Validate incoming intents from clients (`TARGET_SELECT`, `TARGET_CLEAR`, `PRIMARY_ATTACK`, `CAST_Q`, `RALLY`).
+combatIntentRemote.OnServerEvent:Connect(function(player: Player, intent: unknown, arg: unknown)
 	if typeof(intent) ~= "string" then
 		return
 	end
@@ -327,23 +377,48 @@ combatIntentRemote.OnServerEvent:Connect(function(player: Player, intent: unknow
 	if not state or not rootPart or not humanoid then
 		return
 	end
+
+	-- Target selection & deselection work anytime so players can inspect or clear targets freely.
+	if intent == "TARGET_SELECT" then
+		if typeof(arg) == "string" then
+			local record = enemies[arg]
+			if record and record.state.phase ~= "DEFEATED" then
+				playerTargets[player] = record.id
+				sendStateSnapshot(player, nil, 0, nil)
+			end
+		end
+		return
+	elseif intent == "TARGET_CLEAR" then
+		playerTargets[player] = nil
+		sendStateSnapshot(player, nil, 0, nil)
+		return
+	end
+
 	-- Server Authority Guard: prevent defeated players (0 Vitality) from attacking or casting Rally.
 	if state.vitality <= 0 then
 		return
 	end
 
 	local attackerPos = { x = rootPart.Position.X, z = rootPart.Position.Z }
-	local targetPos = { x = enemyState.pos.x, z = enemyState.pos.z }
+
+	-- Resolve target: use selected enemy if alive, otherwise auto-lock onto nearest enemy when attacking (Attack-to-Target).
+	local targetRecord = getActiveTarget(player)
+	if not targetRecord and (intent == "PRIMARY_ATTACK" or intent == "CAST_Q") then
+		targetRecord = findNearestLivingEnemy(attackerPos)
+		if targetRecord then
+			playerTargets[player] = targetRecord.id
+		end
+	end
 
 	local result: CombatController.ActionResult? = nil
 
 	if intent == "PRIMARY_ATTACK" then
-		if enemyState.phase ~= "DEFEATED" then
-			result = CombatController.tryPrimaryAttack(state, attackerPos, targetPos, combatRules)
+		if targetRecord then
+			result = CombatController.tryPrimaryAttack(state, attackerPos, targetRecord.state.pos, combatRules)
 		end
 	elseif intent == "CAST_Q" then
-		if enemyState.phase ~= "DEFEATED" then
-			result = CombatController.tryCastStaticSurge(state, attackerPos, targetPos, combatRules)
+		if targetRecord then
+			result = CombatController.tryCastStaticSurge(state, attackerPos, targetRecord.state.pos, combatRules)
 		end
 	elseif intent == "RALLY" then
 		result = CombatController.tryRally(state, combatRules)
@@ -358,17 +433,19 @@ combatIntentRemote.OnServerEvent:Connect(function(player: Player, intent: unknow
 		humanoid.Health = state.vitality
 	end
 
-	-- Apply authoritative damage to the Temple Minotaur.
-	if result.success and result.damageDealt > 0 then
-		EnemyController.applyDamage(enemyState, result.damageDealt, enemyRules)
-		updateEnemyHudLabel()
+	-- Apply authoritative damage to the active target.
+	local hitPos: Vector3? = nil
+	if result.success and result.damageDealt > 0 and targetRecord then
+		hitPos = targetRecord.primaryPart.Position
+		EnemyController.applyDamage(targetRecord.state, result.damageDealt, targetRecord.rules)
 
-		-- Brief white/gold hit-flash on the Minotaur torso.
-		enemyTorso.Color = Color3.fromRGB(255, 225, 130)
+		-- Brief white/gold hit-flash on the struck enemy.
+		local struckPart = targetRecord.primaryPart
+		struckPart.Color = Color3.fromRGB(255, 225, 130)
 		task.delay(0.12, function()
-			enemyTorso.Color = Color3.fromRGB(165, 65, 55)
+			struckPart.Color = Color3.fromRGB(165, 65, 55)
 		end)
 	end
 
-	sendStateSnapshot(player, result, 0)
+	sendStateSnapshot(player, result, 0, hitPos)
 end)
