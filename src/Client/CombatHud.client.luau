@@ -58,7 +58,8 @@ end, function()
 	combatIntentRemote:FireServer("TARGET_CLEAR")
 end)
 
--- 3. Route keyboard and mouse inputs (`Escape`, `LMB` Click-to-Target, `Q`, `F`).
+-- 3. Route keyboard and mouse inputs (`Escape`, `LMB` Click-to-Target, `F` Rally).
+-- Note: Right-Click (`MouseButton2`) Fervor Surge is handled in `Movement/ClickMoveInput.luau`.
 UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 	if input.KeyCode == Enum.KeyCode.Escape then
 		selector:clear()
@@ -71,8 +72,6 @@ UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: 
 
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		selector:trySelectAtScreenPos(input.Position)
-	elseif input.KeyCode == Enum.KeyCode.Q then
-		combatIntentRemote:FireServer("CAST_Q")
 	elseif input.KeyCode == Enum.KeyCode.F then
 		combatIntentRemote:FireServer("RALLY")
 	end

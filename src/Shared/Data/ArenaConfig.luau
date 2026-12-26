@@ -1,33 +1,36 @@
 --!strict
--- Layer 1 (Data): Pure primitive configuration table for Slice 5 Greek Temple Arena & Atmosphere.
--- Contains zero Roblox types or globals so it remains 100% engine-agnostic and testable in Lune.
+-- Layer 1 (Data - Single Responsibility):
+-- Pure primitive constants for the Greek Temple courtyard geometry, Waystone checkpoint,
+-- and golden-hour Mediterranean lighting. Strictly avoids Roblox runtime globals.
 
 local ArenaConfig = {
-	-- Courtyard Dimensions (Wide & Snag-Free for 45-degree Isometric Camera & Dash Mobility)
-	CourtyardSize = 160, -- Total width/depth of the walkable marble temple plaza in studs
-	FloorThickness = 2, -- Thickness of the main courtyard slab
-	PerimeterColumnRadius = 68, -- Distance from center (0, 0) where outer temple columns stand
-	ColumnCount = 12, -- Number of fluted Doric columns ringing the outer edge
-	ColumnHeight = 26, -- Height of perimeter columns
-	ColumnDiameter = 4.2, -- Diameter of each column shaft
+	-- Courtyard floor & perimeter balustrade dimensions (studs)
+	CourtyardSize = 220,
+	FloorThickness = 4,
 
-	-- Ceremonial Bronze & Marble Floor Inlays
-	CenterMedallionRadius = 18, -- Decorative inner bronze ring at (0, 0)
-	OuterArenaRingRadius = 46, -- Outer boundary ring marking the main combat arena
+	-- Flush bronze & marble floor inlays
+	OuterArenaRingRadius = 72,
+	CenterMedallionRadius = 18,
 
-	-- Waystone Checkpoint (South Entrance Plaza, safely clear of Temple Minotaur aggro)
-	WaystonePos = { x = 0, z = 34 }, -- 34 studs south of center (Minotaur spawns at z = -22, aggro 28)
-	WaystoneHealRadius = 8.0, -- Distance in studs within which the Waystone restores Vitality
+	-- Perimeter Doric column ring
+	ColumnCount = 16,
+	PerimeterColumnRadius = 92,
+	ColumnDiameter = 4.2,
+	ColumnHeight = 24,
 
-	-- Golden-Hour Sunlight & Atmosphere Tuning (Hades / Darksiders Genesis palette)
-	SunClockTime = 16.4, -- Late afternoon golden hour for dramatic diagonal shadows
-	SunGeographicLatitude = 38.0, -- Mediterranean latitude
-	AmbientRGB = { r = 82, g = 78, b = 96 }, -- Cool twilight-violet shadow fill for warm/cool contrast
-	OutdoorAmbientRGB = { r = 115, g = 108, b = 122 },
-	SunColorRGB = { r = 255, g = 224, b = 175 }, -- Warm golden sunlight
+	-- Sanctuary Waystone checkpoint & passive recovery aura
+	WaystonePos = { x = 0, z = 58 },
+	WaystoneHealRadius = 14,
+
+	-- Golden-hour Mediterranean Lighting & Atmosphere
+	SunClockTime = 16.6,
+	SunGeographicLatitude = 38.0,
 	Brightness = 2.6,
-	AtmosphereDensity = 0.28,
-	AtmosphereHaze = 1.6,
+	AmbientRGB = { r = 92, g = 88, b = 98 },
+	OutdoorAmbientRGB = { r = 128, g = 118, b = 112 },
+	SunColorRGB = { r = 255, g = 220, b = 175 },
+	AtmosphereDensity = 0.24,
+	AtmosphereHaze = 1.4,
 }
 
 return ArenaConfig

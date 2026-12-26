@@ -1,5 +1,7 @@
 --!strict
--- Layer 2 (Core - Single Responsibility): Pure 2D (x, z) enemy AI and telegraphed slam state machine.
+-- Layer 2 (Core - Universal Enemy Engine): Pure 2D (x, z) enemy AI lifecycle machine.
+-- Delegates specific attack patterns to pluggable Behavior strategies (e.g., SlamBehavior)
+-- so new enemy archetypes never bloat this core module.
 -- Strictly avoids Roblox globals so `selene_core.toml` and Lune unit tests validate cleanly.
 
 export type Vec2 = {
@@ -8,6 +10,13 @@ export type Vec2 = {
 }
 
 export type EnemyPhase = "IDLE" | "CHASE" | "TELEGRAPH" | "COOLDOWN" | "DEFEATED"
+
+-- Pluggable attack strategy contract implemented by modules in `Shared/Core/Behaviors/`.
+export type AttackBehavior = {
+	begin: (attackerPos: Vec2, facing: Vec2, rules: any) -> any,
+	stepWindup: (attackState: any, dt: number) -> (boolean, number),
+	isHit: (attackState: any, targetPos: Vec2) -> boolean,
+}
 
 export type EnemyState = {
 	pos: Vec2,
@@ -19,6 +28,7 @@ export type EnemyState = {
 	phaseTimer: number,
 	telegraphCenter: Vec2,
 	telegraphRadius: number,
+	activeAttack: any?,
 }
 
 export type EnemyStepEvent = {
@@ -46,6 +56,32 @@ local MIN_VECTOR_LEN = 1e-5
 local TELEGRAPH_FORWARD_OFFSET_RATIO = 0.45
 
 local EnemyController = {}
+
+-- Default built-in slam fallback so callers/tests without a behavior argument still work seamlessly.
+local defaultSlamBehavior: AttackBehavior = {
+	begin = function(attackerPos: Vec2, facing: Vec2, rules: EnemyRules)
+		return {
+			center = {
+				x = attackerPos.x + facing.x * (rules.telegraphRadius * TELEGRAPH_FORWARD_OFFSET_RATIO),
+				z = attackerPos.z + facing.z * (rules.telegraphRadius * TELEGRAPH_FORWARD_OFFSET_RATIO),
+			},
+			radius = rules.telegraphRadius,
+			windupRemaining = rules.telegraphWindupSeconds,
+			windupDuration = rules.telegraphWindupSeconds,
+		}
+	end,
+	stepWindup = function(slam: any, dt: number): (boolean, number)
+		slam.windupRemaining -= dt
+		local elapsed = slam.windupDuration - math.max(0, slam.windupRemaining)
+		local progress = math.max(0, math.min(1, elapsed / slam.windupDuration))
+		return slam.windupRemaining <= 0, progress
+	end,
+	isHit = function(slam: any, targetPos: Vec2): boolean
+		local dx = targetPos.x - slam.center.x
+		local dz = targetPos.z - slam.center.z
+		return math.sqrt(dx * dx + dz * dz) <= slam.radius
+	end,
+}
 
 -- Helper: computes planar 2D distance between two ground points.
 function EnemyController.distance2D(a: Vec2, b: Vec2): number
@@ -81,6 +117,7 @@ function EnemyController.new(rules: EnemyRules): EnemyState
 		phaseTimer = 0,
 		telegraphCenter = { x = rules.spawnPos.x, z = rules.spawnPos.z },
 		telegraphRadius = rules.telegraphRadius,
+		activeAttack = nil,
 	}
 end
 
@@ -94,19 +131,31 @@ function EnemyController.applyDamage(state: EnemyState, amount: number, rules: E
 	if state.vitality == 0 then
 		state.phase = "DEFEATED"
 		state.phaseTimer = rules.respawnSeconds
+		state.activeAttack = nil
 		return true
 	end
 
 	return false
 end
 
--- Returns true if `targetPos` lies inside the enemy's locked circular slam telegraph.
-function EnemyController.isInsideTelegraph(state: EnemyState, targetPos: Vec2): boolean
+-- Returns true if `targetPos` lies inside the enemy's active attack telegraph zone.
+function EnemyController.isInsideTelegraph(state: EnemyState, targetPos: Vec2, behavior: AttackBehavior?): boolean
+	local strat = behavior or defaultSlamBehavior
+	if state.activeAttack ~= nil then
+		return strat.isHit(state.activeAttack, targetPos)
+	end
 	return EnemyController.distance2D(state.telegraphCenter, targetPos) <= state.telegraphRadius
 end
 
--- Advances the enemy AI state machine by `dt` seconds given the nearest player's 2D position.
-function EnemyController.step(state: EnemyState, dt: number, playerPos: Vec2?, rules: EnemyRules): EnemyStepEvent
+-- Advances the enemy AI state machine by `dt` seconds, delegating attack windups to `behavior`.
+function EnemyController.step(
+	state: EnemyState,
+	dt: number,
+	playerPos: Vec2?,
+	rules: EnemyRules,
+	behavior: AttackBehavior?
+): EnemyStepEvent
+	local strat = behavior or defaultSlamBehavior
 	local event: EnemyStepEvent = {
 		telegraphStarted = false,
 		telegraphImpacted = false,
@@ -114,6 +163,7 @@ function EnemyController.step(state: EnemyState, dt: number, playerPos: Vec2?, r
 		telegraphProgress = 0,
 	}
 
+	-- Handle defeated respawn countdown before processing active states.
 	if state.phase == "DEFEATED" then
 		state.phaseTimer -= dt
 		if state.phaseTimer <= 0 then
@@ -126,11 +176,13 @@ function EnemyController.step(state: EnemyState, dt: number, playerPos: Vec2?, r
 		return event
 	end
 
+	-- Delegate active attack windup to the injected AttackBehavior strategy.
 	if state.phase == "TELEGRAPH" then
-		state.phaseTimer -= dt
-		local elapsed = rules.telegraphWindupSeconds - math.max(0, state.phaseTimer)
-		event.telegraphProgress = math.max(0, math.min(1, elapsed / rules.telegraphWindupSeconds))
-		if state.phaseTimer <= 0 then
+		local attack = state.activeAttack or strat.begin(state.pos, state.facing, rules)
+		state.activeAttack = attack
+		local impacted, progress = strat.stepWindup(attack, dt)
+		event.telegraphProgress = progress
+		if impacted then
 			event.telegraphImpacted = true
 			state.phase = "COOLDOWN"
 			state.phaseTimer = rules.attackCooldownSeconds
@@ -138,15 +190,18 @@ function EnemyController.step(state: EnemyState, dt: number, playerPos: Vec2?, r
 		return event
 	end
 
+	-- Wait out post-attack recovery cooldown before re-evaluating targets.
 	if state.phase == "COOLDOWN" then
 		state.phaseTimer -= dt
 		if state.phaseTimer <= 0 then
 			state.phase = "IDLE"
 			state.phaseTimer = 0
+			state.activeAttack = nil
 		end
 		return event
 	end
 
+	-- Return to idle when no living players are present.
 	if playerPos == nil then
 		state.phase = "IDLE"
 		return event
@@ -157,23 +212,27 @@ function EnemyController.step(state: EnemyState, dt: number, playerPos: Vec2?, r
 		state.pos = { x = state.spawnPos.x, z = state.spawnPos.z }
 		state.vitality = rules.maxVitality
 		state.phase = "IDLE"
+		state.activeAttack = nil
 		return event
 	end
 
 	local dirX, dirZ, distToPlayer = faceTarget(state, playerPos)
 
+	-- Begin attack telegraph when target enters trigger range.
 	if distToPlayer <= rules.attackTriggerRange then
-		state.telegraphCenter = {
-			x = state.pos.x + state.facing.x * (rules.telegraphRadius * TELEGRAPH_FORWARD_OFFSET_RATIO),
-			z = state.pos.z + state.facing.z * (rules.telegraphRadius * TELEGRAPH_FORWARD_OFFSET_RATIO),
-		}
-		state.telegraphRadius = rules.telegraphRadius
+		local attack = strat.begin(state.pos, state.facing, rules)
+		state.activeAttack = attack
+		if attack.center and attack.radius then
+			state.telegraphCenter = attack.center
+			state.telegraphRadius = attack.radius
+		end
 		state.phase = "TELEGRAPH"
 		state.phaseTimer = rules.telegraphWindupSeconds
 		event.telegraphStarted = true
 		return event
 	end
 
+	-- Chase target if inside aggro radius; otherwise idle.
 	if distToPlayer <= rules.aggroRange then
 		state.phase = "CHASE"
 		state.pos.x += dirX * rules.moveSpeed * dt

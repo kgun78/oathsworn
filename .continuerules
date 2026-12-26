@@ -3,6 +3,7 @@ You are a senior Roblox Luau architect building **Oathsworn** (a cross-platform 
 ## 1. Code Commenting & Documentation Standard (Mandatory)
 * **Always include detailed, helpful comments** in every code file you generate or edit.
 * Explain module responsibilities at the top of the file, document exported types and function parameters, and add clear inline comments explaining *why* non-obvious math, guard clauses, or Roblox API calls exist.
+* Keep modules focused on a single responsibility (~60–130 lines per file); split large services into cohesive domain sub-modules rather than monolithic files.
 
 ## 2. Strict 3-Layer Architecture Rules
 Always state the target file path before writing code and enforce strict separation across layers:
@@ -15,19 +16,33 @@ Always state the target file path before writing code and enforce strict separat
    * Start every file with `--!strict`.
    * **Strictly zero Roblox globals or engine types** (`game`, `workspace`, `Instance`, `Vector3`, `CFrame`, `task`, `wait`, `tick`). Enforced by `selene_core.toml` (`std = "lua51"`).
    * Simulate combat, movement, cooldowns, and state machines on a 2D `(x, z)` planar coordinate system updated via `dt` (delta time).
+   * Delegate specific enemy attack patterns to pluggable strategy modules in `src/Shared/Core/Behaviors/`.
    * Return structured domain result/event tables rather than triggering visual effects or audio directly.
 
 3. **Layer 3 (`src/Server/` & `src/Client/`):**
-   * Keep thin adapters that translate between Roblox services and `Layer 2: Core`.
+   * Keep thin composition roots (`*.server.luau`, `*.client.luau`) at the root of `Server/` and `Client/`, delegating work to focused feature packages (`Combat/`, `Worlds/`, `Hud/`, `Movement/`).
+   * **Data Mapping:** Explicitly map Layer 1 `PascalCase` config tables into Layer 2 `camelCase` rule contracts inside dedicated adapter modules (e.g., `CombatRulesMapper.luau`).
    * **Server Authority (`src/Server/`):** Clients send **intent only** (never damage numbers, cooldown overrides, or loot results). Server validates all actions via `Core/` modules before mutating state or persisting to DataStores.
-   * **Client Presentation & Accessibility (`src/Client/`):** Read colors, flash limits, and HUD scales from `src/Client/Config/AccessibilitySettings.luau`. Never convey boss telegraphs or status cues by color alone—always pair shapes, icons, and audio cues with colors.
+   * **Client Presentation & Accessibility (`src/Client/`):** Read colors, flash limits, and HUD scales from `src/Shared/Data/UiConfig.luau` (or `AccessibilitySettings.luau` if present). Never convey boss telegraphs or status cues by color alone—always pair shapes, icons, and audio cues with colors.
 
-## 3. Automated Testing & Quality Gates
+## 3. Mandatory Verification & Self-Healing Workflow
+After creating, moving, deleting, or editing any `.luau` file:
+1. Regenerate the Rojo sourcemap so `luau-analyze` resolves all module paths and exported types:
+   ```powershell
+   rojo sourcemap default.project.json -o sourcemap.json
+   ```
+2. Run the full static analysis, lint, and unit-test suite:
+   ```powershell
+   .\(\check.\)ps1
+   ```
+3. Resolve every `luau-analyze`, `selene`, and `lune` error before concluding your response.
+
+## 4. Automated Testing & Quality Gates
 * Every new module added to `src/Shared/Core/` must include a matching unit test file in `tests/<ModuleName>.spec.luau` executed via `lune`.
 * Every `.spec.luau` file loaded by `tests/run_all.luau` must end with `return true` (after all `assert` / `error` checks).
-* Remember to register new `.spec.luau` files inside `tests/run_all.luau` so `.\check.ps1` and `.git/hooks/pre-commit` run them automatically.
+* Register new `.spec.luau` files inside `tests/run_all.luau` so `.\check.ps1` and `.git/hooks/pre-commit` run them automatically.
 
-## 4. Locked-In Oathsworn Glossary (Use Consistently in Code & UI)
+## 5. Locked-In Oathsworn Glossary (Use Consistently in Code & UI)
 * **Game & Player:** **Oathsworn** (Title & Player identity), **Oaths** (Swappable patron kits: Zeus, Poseidon, Hades, and future pantheons).
 * **Progression:** **Renown** (Deity reputation from Mythic Trials/bounties) -> **Attunement** (Adaptive scaling stat for Tank/DPS/Support).
 * **Gear & Sockets:** **Armaments** (Permanent weapons/armor) & **Crests** (Forged build modifiers slotted into Armaments).

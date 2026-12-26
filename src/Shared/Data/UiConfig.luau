@@ -37,9 +37,9 @@ local UiConfig = {
 	ThumbArcButtons = {
 		{ id = "PRIMARY", key = "LMB", label = "ATK", dx = 0, dy = 0, isPrimary = true },
 		{ id = "DODGE", key = "SPC", label = "DODGE", dx = -74, dy = -4, isPrimary = false },
-		{ id = "SURGE", key = "RMB/Q", label = "SURGE", dx = -68, dy = -56, isPrimary = false },
-		{ id = "OATH_II", key = "E", label = "OATH", dx = -34, dy = -92, isPrimary = false },
-		{ id = "ULTIMATE", key = "R", label = "ULT", dx = 14, dy = -82, isPrimary = false },
+		{ id = "OATH_I", key = "Q", label = "OATH 1", dx = -68, dy = -56, isPrimary = false },
+		{ id = "OATH_II", key = "E", label = "OATH 2", dx = -34, dy = -92, isPrimary = false },
+		{ id = "OATH_III", key = "R", label = "OATH 3", dx = 14, dy = -82, isPrimary = false },
 		{ id = "RALLY", key = "F", label = "RALLY", dx = -126, dy = -4, isPrimary = false },
 	},
 
