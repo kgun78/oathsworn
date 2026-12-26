@@ -1,7 +1,7 @@
 --!strict
--- Layer 3 (Client Presentation): Renders the Minimalist 6-Button Thumb-Arc HUD,
--- sends keyboard combat intents (`Q`, `F`) and HUD button taps to the server,
--- and displays floating damage/heal numbers in 3D space.
+-- Layer 3 (Client Presentation): Renders the Minimalist 6-Button Thumb-Arc HUD anchored
+-- to the bottom-right of the screen (ergonomic for both PC and mobile thumb reach),
+-- sends combat intents (`Q`, `F`, HUD button taps) to the server, and displays floating numbers.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,7 +20,7 @@ local combatFeedbackRemote = remotes:WaitForChild("CombatFeedback") :: RemoteEve
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
--- Build the minimalist bottom-center HUD container matching our Oathsworn isometric layout.
+-- Build the minimalist HUD container anchored to the bottom-right corner of the viewport.
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "OathswornCombatHud"
 screenGui.ResetOnSpawn = false -- Keep HUD intact across character respawns
@@ -28,8 +28,9 @@ screenGui.Parent = playerGui
 
 local hudContainer = Instance.new("Frame")
 hudContainer.Name = "ThumbArcContainer"
+hudContainer.AnchorPoint = Vector2.new(1, 1) -- Anchor by the container's bottom-right corner
 hudContainer.Size = UDim2.new(0, 520, 0, 125)
-hudContainer.Position = UDim2.new(0.5, -260, 1, -140)
+hudContainer.Position = UDim2.new(1, -24, 1, -24) -- 24px margin from bottom and right edges on any screen size
 hudContainer.BackgroundColor3 = Color3.fromRGB(18, 22, 30)
 hudContainer.BackgroundTransparency = 0.2
 hudContainer.Parent = screenGui
@@ -105,7 +106,6 @@ local function createActionButton(keyText: string, titleText: string, index: num
 end
 
 -- Create the 6 minimalist action buttons reflecting Diablo-style Smart LMB + RMB/Q:
--- Note: Touch/Click on the UI buttons directly also fires the action for mobile/accessibility parity.
 createActionButton("LMB", "Move/Atk", 1, function()
 	combatIntentRemote:FireServer("PRIMARY_ATTACK")
 end)
@@ -119,7 +119,7 @@ local rallyButton = createActionButton("F", "Rally (2/2)", 6, function()
 	combatIntentRemote:FireServer("RALLY")
 end)
 
--- Spawns a crisp floating combat text popup in 3D space (damage over dummy, or green heal over hero).
+-- Spawns a crisp floating combat text popup in 3D space (damage over enemy, or heal/damage over hero).
 local function spawnFloatingText(worldPos: Vector3, text: string, color: Color3)
 	local anchor = Instance.new("Part")
 	anchor.Size = Vector3.new(0.2, 0.2, 0.2)
@@ -156,8 +156,6 @@ local function spawnFloatingText(worldPos: Vector3, text: string, color: Color3)
 end
 
 -- Listen for keyboard shortcuts (`Q` Static Surge and `F` Rally).
--- Note: `MouseButton1` (Smart Move/Attack) and `MouseButton2` (Static Surge) are handled in
--- `IsometricMovement.client.luau` so ground raycasting and enemy chasing stay synchronized.
 UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 	if gameProcessed then
 		return
@@ -186,6 +184,18 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 		then Color3.fromRGB(45, 115, 195)
 		else Color3.fromRGB(34, 42, 58)
 	rallyButton.Text = string.format("[F]\nRally (%d/%d)", payload.rallyCharges, payload.maxRallyCharges)
+
+	-- Show red floating damage over the player if caught inside an enemy telegraph slam!
+	if payload.incomingDamage and payload.incomingDamage > 0 and player.Character then
+		local root = player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			spawnFloatingText(
+				root.Position,
+				string.format("-%d Vitality!", payload.incomingDamage),
+				Color3.fromRGB(255, 75, 75)
+			)
+		end
+	end
 
 	local res = payload.result
 	if not res then
@@ -221,7 +231,6 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 			end
 		end
 	else
-		-- Log blocked actions (out of range, low Fervor, or on cooldown) to Studio's Output window.
 		print(string.format("[Combat] %s blocked: %s", res.action, tostring(res.reason)))
 	end
 end)

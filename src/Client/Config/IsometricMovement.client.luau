@@ -1,6 +1,7 @@
 --!strict
 -- Layer 3 (Client Adapter): Diablo-style Smart Left-Click (Move on Ground / Chase & Attack Enemy),
--- Right-Click Signature Ability (Static Surge), WASD override, 2-Charge Dash, and 45° Isometric Camera.
+-- Target Selection Highlight + Ground Ring, Right-Click Signature Ability (Static Surge),
+-- WASD override, 2-Charge Dash, and 45° Isometric Camera.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -52,9 +53,10 @@ local state =
 
 local smoothedCamPos: Vector3? = nil
 local activeTargetY: number = 0
-local chasedEnemyModel: Model? = nil -- Tracks the live enemy Model while chasing/attacking via Left-Click
+local chasedEnemyModel: Model? = nil -- Active enemy being chased to attack on this click
+local selectedEnemyModel: Model? = nil -- Currently highlighted/selected enemy target
 
--- Glowing cyan ring marker for ground movement destinations.
+-- Glowing cyan ring marker for empty-ground movement destinations.
 local clickMarker = Instance.new("Part")
 clickMarker.Name = "ClickMoveMarker"
 clickMarker.Shape = Enum.PartType.Cylinder
@@ -66,6 +68,41 @@ clickMarker.Material = Enum.Material.Neon
 clickMarker.Color = Color3.fromRGB(80, 210, 255)
 clickMarker.Transparency = 1
 clickMarker.Parent = Workspace
+
+-- Target Selection Visuals (Accessibility: pairs 3D model Highlight outline + ground ring under target).
+local targetHighlight = Instance.new("Highlight")
+targetHighlight.Name = "SelectedTargetHighlight"
+targetHighlight.FillColor = Color3.fromRGB(255, 195, 65)
+targetHighlight.FillTransparency = 0.85
+targetHighlight.OutlineColor = Color3.fromRGB(255, 215, 90)
+targetHighlight.OutlineTransparency = 0
+targetHighlight.Enabled = false
+targetHighlight.Parent = Workspace
+
+local targetRing = Instance.new("Part")
+targetRing.Name = "SelectedTargetRing"
+targetRing.Shape = Enum.PartType.Cylinder
+targetRing.Size = Vector3.new(0.12, 5.6, 5.6)
+targetRing.Anchored = true
+targetRing.CanCollide = false
+targetRing.CanQuery = false
+targetRing.Material = Enum.Material.Neon
+targetRing.Color = Color3.fromRGB(255, 195, 65)
+targetRing.Transparency = 1
+targetRing.Parent = Workspace
+
+-- Helper: sets or clears the highlighted target model and ground ring.
+local function setSelectedTarget(enemyModel: Model?)
+	selectedEnemyModel = enemyModel
+	if enemyModel then
+		targetHighlight.Adornee = enemyModel
+		targetHighlight.Enabled = true
+	else
+		targetHighlight.Adornee = nil
+		targetHighlight.Enabled = false
+		targetRing.Transparency = 1
+	end
+end
 
 -- Disable jumping so Spacebar strictly triggers our horizontal Dash.
 local function setupCharacter(character: Model)
@@ -79,7 +116,6 @@ if player.Character then
 	setupCharacter(player.Character)
 end
 player.CharacterAdded:Connect(setupCharacter)
-
 -- Reads WASD / Arrow keys rotated to match our 45-degree isometric camera.
 local function getCameraRelativeInput(): (number, number)
 	local moveVector = Vector3.zero
@@ -104,17 +140,21 @@ local function getCameraRelativeInput(): (number, number)
 	return rotated.X, rotated.Z
 end
 
--- Helper: checks whether a clicked Instance belongs to an enemy target (like TempleMinotaur).
+-- Helper: checks whether a clicked Instance belongs to an active, visible enemy model.
 local function findClickedEnemy(hitInstance: Instance): Model?
 	local model = hitInstance:FindFirstAncestorOfClass("Model")
 	if model and model.Name == "TempleMinotaur" then
-		return model
+		local primary = model.PrimaryPart
+		-- Ignore invisible/defeated enemy parts while waiting for respawn
+		if primary and primary.Transparency < 1 then
+			return model
+		end
 	end
 	return nil
 end
 
 -- Smart Left-Click / Screen Tap handler:
--- If the ray hits TempleMinotaur, walk into melee range and strike; otherwise walk to the ground point.
+-- Clicking an enemy selects/highlights it and walks into melee range; clicking ground clears target and walks there.
 local function handleSmartLeftClick(screenPos: Vector2)
 	local ray = camera:ScreenPointToRay(screenPos.X, screenPos.Y)
 	local params = RaycastParams.new()
@@ -132,6 +172,8 @@ local function handleSmartLeftClick(screenPos: Vector2)
 	if enemyModel then
 		local enemyRoot = enemyModel.PrimaryPart or result.Instance
 		chasedEnemyModel = enemyModel
+		setSelectedTarget(enemyModel)
+
 		MovementController.setEnemyTarget(
 			state,
 			{ x = enemyRoot.Position.X, z = enemyRoot.Position.Z },
@@ -140,8 +182,10 @@ local function handleSmartLeftClick(screenPos: Vector2)
 		activeTargetY = enemyRoot.Position.Y
 		clickMarker.Transparency = 1
 	else
-		-- Clicked empty ground: walk to exact coordinates and display cyan marker.
+		-- Clicked empty ground: clear selection highlight, walk to exact coordinates, and show cyan marker.
 		chasedEnemyModel = nil
+		setSelectedTarget(nil)
+
 		MovementController.setMoveTarget(
 			state,
 			{ x = result.Position.X, z = result.Position.Z },
@@ -155,7 +199,7 @@ local function handleSmartLeftClick(screenPos: Vector2)
 end
 
 -- Listen for Diablo-style inputs:
--- LMB / Tap = Smart Move or Attack Enemy | RMB = Cast Static Surge (Q) | Space = 2-Charge Dodge.
+-- LMB / Tap = Smart Move or Select/Attack Enemy | RMB = Cast Static Surge (Q) | Space = 2-Charge Dodge.
 UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 	if gameProcessed then
 		return
@@ -186,12 +230,24 @@ RunService.RenderStepped:Connect(function(dt: number)
 	state.pos.x = rootPart.Position.X
 	state.pos.z = rootPart.Position.Z
 
-	local inX, inZ = getCameraRelativeInput()
-	if inX ~= 0 or inZ ~= 0 then
-		chasedEnemyModel = nil -- Manual WASD movement cancels auto-chase
+	-- Keep the target selection ring synced beneath the selected enemy's feet (or hide if defeated).
+	if selectedEnemyModel and selectedEnemyModel.PrimaryPart then
+		local selRoot = selectedEnemyModel.PrimaryPart
+		if selRoot.Transparency >= 1 then
+			setSelectedTarget(nil)
+		else
+			targetRing.CFrame = CFrame.new(selRoot.Position.X, 0.06, selRoot.Position.Z)
+				* CFrame.Angles(0, 0, math.rad(90))
+			targetRing.Transparency = 0.35
+		end
 	end
 
-	-- Keep targetPos locked onto the moving TempleMinotaur while chasing it!
+	local inX, inZ = getCameraRelativeInput()
+	if inX ~= 0 or inZ ~= 0 then
+		chasedEnemyModel = nil -- Manual WASD movement cancels auto-chase (keeps target highlight active)
+	end
+
+	-- Keep targetPos locked onto the moving TempleMinotaur while chasing it.
 	if chasedEnemyModel and chasedEnemyModel.PrimaryPart then
 		local enemyRoot = chasedEnemyModel.PrimaryPart
 		MovementController.setEnemyTarget(

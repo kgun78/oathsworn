@@ -303,6 +303,10 @@ combatIntentRemote.OnServerEvent:Connect(function(player: Player, intent: unknow
 	if not state or not rootPart or not humanoid then
 		return
 	end
+	-- Server Authority Guard: prevent defeated players (0 Vitality) from attacking or casting Rally.
+	if state.vitality <= 0 then
+		return
+	end
 
 	local attackerPos = { x = rootPart.Position.X, z = rootPart.Position.Z }
 	local targetPos = { x = enemyState.pos.x, z = enemyState.pos.z }
