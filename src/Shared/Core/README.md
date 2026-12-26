@@ -1,8 +1,14 @@
-# Layer 2: Pure Game Rules & State Machines (`Shared/Core/`)
-**Intent:** Deterministic, engine-agnostic simulation logic for player combat, movement, enemy AI, and quest progression.
-**Current Modules:**
-- `CombatController.luau` — 3-hit primary weapon combo, Fervor generation, Zeus Static Surge, and Rally charges.
-- `EnemyController.luau` — Universal enemy lifecycle engine (idle, chase, leash, telegraph windup, cooldown, defeat/respawn).
-- `MovementController.luau` — Planar 2D movement, smart click-to-move / enemy-chase, 2-charge dodge, and camera lead.
-**Planned Modules:**
-- `QuestTracker.luau` — Pure Luau quest objective progress, kill-credit matching, and unlock state machine.
+# Layer 2: `src/Shared/Core/`
+
+Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` planar coordinate system.
+
+## Rules
+* **Strict Typing & Isolation:** Every file begins with `--!strict` and contains **zero** Roblox globals (`game`, `workspace`, `Instance`, `Vector3`, `CFrame`, `task`). Enforced by `selene --config selene_core.toml`.
+* **Event-Driven Output:** Return structured domain result tables rather than spawning VFX, UI, or audio directly.
+* **Mandatory Unit Tests:** Every module here must have a matching `<ModuleName>.spec.luau` file registered in `tests/run_all.luau`.
+
+## Modules
+* **`CombatController.luau`:** Player combat state, 3-hit primary combo sequencing, Fervor builder/Surge spender validation, Rally healing, and Burden stacks.
+* **`EnemyController.luau`:** Enemy aggro, chase movement, leash resets, and attack cooldown state machine.
+* **`MovementController.luau`:** Planar `WASD` + click-to-move/enemy-chase pathing, 2-charge dodge bursts, and camera lead interpolation.
+* **`Behaviors/SlamBehavior.luau`:** Pluggable circular AoE slam telegraph windup, lock-in, and impact resolution.

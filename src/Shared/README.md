@@ -1,6 +1,14 @@
-# Shared Layer (ReplicatedStorage.Shared)
-**Architecture Role:** Cross-platform, engine-agnostic game rules (`Core/`) and pure primitive configuration (`Data/`).
-**Strict Rules:**
-- **Zero Roblox Runtime Globals** (`Workspace`, `Vector3`, `CFrame`, `task`, `script`) in `Data/` or `Core/`.
-- Must pass `selene --config selene_core.toml` (`std = "lua51"`) and run headlessly in Lune (`lune run tests/run_all.luau`).
-- Never require anything from `Server/` or `Client/`.
+# Layer 1: `src/Shared/Data/`
+
+Pure primitive Luau configuration tables mirroring JSON schemas.
+
+## Rules
+* **Zero Roblox Types or Globals:** Do not reference `Vector3`, `CFrame`, `Color3`, `Instance`, `game`, or `workspace`.
+* **Primitive Values Only:** Store numbers, strings, booleans, RGB arrays (`{ r, g, b }`), and plain nested tables.
+
+## Modules
+* **`ArenaConfig.luau`:** Courtyard dimensions, Waystone coordinates, spawn points, and dummy/boss placements.
+* **`CombatConfig.luau`:** Vitality, Primary 3-hit combo multipliers, Fervor generation/Surge costs, and Rally charge tuning.
+* **`EnemyConfig.luau`:** Enemy stats, leash/aggro radii, and slam telegraph windup/radius parameters.
+* **`MovementConfig.luau`:** Walk speed, click-stop threshold, 2-charge dodge tuning, and 45° isometric camera angles/distance.
+* **`UiConfig.luau`:** Accessible color palette, HUD scale bounds, and 6-button Thumb Arc layout definitions.
