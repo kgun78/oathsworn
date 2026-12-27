@@ -31,8 +31,8 @@ src/
 └── Client/
     ├── CombatHud.client.luau
     ├── IsometricMovement.client.luau
-    ├── Movement/             # IsometricCamera, MovementInput, ClickMoveInput, TargetingResolver,
-    │                         # ClickMoveTargeter, MovementRulesMapper
+    ├── Movement/             # IsometricCamera, MovementInput, DodgeRequestBridge, ClickMoveInput,
+    │                         # TargetingResolver, ClickMoveTargeter, MovementRulesMapper
     └── Hud/                  # UiStyle, Widgets/, Targeting/, Effects/
 tests/                        # Lune specs: CombatController, EnemyController, MovementController,
                               # TargetingResolver, EncounterState (auto-discovered by run_all.luau)

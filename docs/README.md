@@ -8,11 +8,11 @@ A cross-platform PC & Mobile tactical live-action isometric MMO/ARPG built in st
 
 | Action | Desktop (PC) | Mobile / Touch |
 | :--- | :--- | :--- |
-| **Move / Primary Strike** | `LMB` (Smart ground move or enemy chase + auto-attack) or `WASD` / `Arrows` | Tap ground/enemy or HUD `STRIKE` button |
+| **Move / Primary Strike** | `LMB` (Smart ground move or enemy chase + auto-attack) or `WASD` / `Arrows` | Tap ground/enemy or HUD `ATK` button |
 | **Fervor Surge (Spender)** | `RMB` (Right-Click) | HUD `SURGE` button |
-| **Dodge / Evade (2 Charges)** | `Spacebar` | HUD Dodge / Mobility gesture |
+| **Dodge / Evade (2 Charges)** | `Spacebar` | HUD `DODGE` button |
 | **Rally (Charge Heal)** | `F` | HUD `RALLY` button |
-| **Oath Abilities 1–3** | `Q`, `E`, `R` *(Reserved for active Oath kits)* | HUD `OATH 1–3` buttons |
+| **Oath Abilities 1–3** | `Q`, `E`, `R` *(Reserved; no active handler yet)* | HUD `OATH 1–3` buttons *(reserved, rendered disabled/locked)* |
 | **Clear Target** | `Esc` | Tap empty ground |
 
 ---
@@ -46,8 +46,8 @@ src/
 └── Client/
     ├── CombatHud.client.luau
     ├── IsometricMovement.client.luau
-    ├── Movement/             # IsometricCamera, MovementInput, ClickMoveInput, TargetingResolver,
-    │                         # ClickMoveTargeter, MovementRulesMapper
+    ├── Movement/             # IsometricCamera, MovementInput, DodgeRequestBridge, ClickMoveInput,
+    │                         # TargetingResolver, ClickMoveTargeter, MovementRulesMapper
     └── Hud/                  # UiStyle, Widgets/, Targeting/, Effects/
 tests/                        # Lune specs: CombatController, EnemyController, MovementController,
                               # TargetingResolver, EncounterState (auto-discovered by run_all.luau)

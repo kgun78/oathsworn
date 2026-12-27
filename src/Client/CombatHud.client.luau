@@ -9,6 +9,8 @@ local UserInputService = game:GetService("UserInputService")
 -- Require Layer 1 Config and Layer 3 HUD sub-packages via static dot paths for luau-lsp.
 local CombatConfig = require(ReplicatedStorage.Shared.Data.CombatConfig)
 local UiConfig = require(ReplicatedStorage.Shared.Data.UiConfig)
+local MovementFolder = script.Parent.Movement
+local DodgeRequestBridge = require(MovementFolder.DodgeRequestBridge)
 local HudFolder = script.Parent.Hud
 local FloatingText = require(HudFolder.Effects.FloatingText)
 local TargetSelector = require(HudFolder.Targeting.TargetSelector)
@@ -47,6 +49,11 @@ local thumbArc = ThumbArc.new(screenGui, {
 	end,
 	onCastSurge = function()
 		combatIntentRemote:FireServer("CAST_Q")
+	end,
+	onDodge = function()
+		-- Forward to the Movement package bridge so mobile Dodge shares Spacebar's
+		-- MovementController.tryDodge path; HUD stores no dodge state or charges.
+		DodgeRequestBridge.requestDodge()
 	end,
 	onRally = function()
 		combatIntentRemote:FireServer("RALLY")

@@ -15,6 +15,7 @@ ThumbArc.__index = ThumbArc
 export type ThumbArcCallbacks = {
 	onPrimaryAttack: () -> (),
 	onCastSurge: () -> (),
+	onDodge: () -> (),
 	onRally: () -> (),
 }
 
@@ -40,6 +41,7 @@ function ThumbArc.new(parent: ScreenGui, callbacks: ThumbArcCallbacks): ThumbArc
 
 	local buttons: { [string]: TextButton } = {}
 	for _, def in ipairs(UiConfig.ThumbArcButtons) do
+		local isReserved = def.reserved == true
 		local diameter = if def.isPrimary then UiConfig.PrimaryButtonSize else UiConfig.SecondaryButtonSize
 
 		local btn = Instance.new("TextButton")
@@ -47,14 +49,25 @@ function ThumbArc.new(parent: ScreenGui, callbacks: ThumbArcCallbacks): ThumbArc
 		btn.AnchorPoint = Vector2.new(1, 1)
 		btn.Size = UDim2.new(0, diameter, 0, diameter)
 		btn.Position = UDim2.new(1, def.dx, 1, def.dy)
-		btn.BackgroundColor3 = UiStyle.rgb(palette.ButtonIdleRGB)
+		-- Reserved buttons use the disabled palette plus muted text and an appended
+		-- "LOCKED" line so disabled state is never conveyed by color alone.
+		btn.BackgroundColor3 = UiStyle.rgb(if isReserved then palette.ButtonDisabledRGB else palette.ButtonIdleRGB)
 		btn.BackgroundTransparency = 0.1
-		btn.TextColor3 = UiStyle.rgb(palette.TextPrimaryRGB)
+		btn.TextColor3 = UiStyle.rgb(if isReserved then palette.TextMutedRGB else palette.TextPrimaryRGB)
 		btn.Font = Enum.Font.GothamBold
-		btn.TextSize = if def.isPrimary then 12 else 10
-		btn.Text = string.format("%s\n[%s]", def.label, def.key)
+		btn.TextSize = if isReserved then UiConfig.ReservedButtonTextSize elseif def.isPrimary then 12 else 10
+		btn.Text = if isReserved
+			then string.format("%s\n[%s]\n%s", def.label, def.key, UiConfig.ReservedButtonTag)
+			else string.format("%s\n[%s]", def.label, def.key)
 		btn.Parent = anchor
 		UiStyle.addCorner(btn, UDim.new(1, 0))
+
+		if isReserved then
+			-- Reserve-only slots stay visible but inert: no Activated binding is attached,
+			-- and Active/AutoButtonColor off prevents hover/press affordances or taps.
+			btn.Active = false
+			btn.AutoButtonColor = false
+		end
 
 		local strokeColor = if def.isPrimary
 			then UiStyle.rgb(palette.BronzeBorderRGB)
@@ -65,11 +78,16 @@ function ThumbArc.new(parent: ScreenGui, callbacks: ThumbArcCallbacks): ThumbArc
 		buttons[def.id] = btn
 	end
 
+	-- Bind every enabled arc button to its callback; lookup guards keep the widget safe
+	-- if future layout edits remove a button definition.
 	if buttons["PRIMARY"] then
 		buttons["PRIMARY"].Activated:Connect(callbacks.onPrimaryAttack)
 	end
 	if buttons["SURGE"] then
 		buttons["SURGE"].Activated:Connect(callbacks.onCastSurge)
+	end
+	if buttons["DODGE"] then
+		buttons["DODGE"].Activated:Connect(callbacks.onDodge)
 	end
 	if buttons["RALLY"] then
 		buttons["RALLY"].Activated:Connect(callbacks.onRally)

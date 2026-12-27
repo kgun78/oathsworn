@@ -1,15 +1,17 @@
 --!strict
 -- Layer 3 (Client Input Acquisition - Single Responsibility):
 -- Sole keyboard/pointer acquisition module for hero movement. Reads WASD/Arrow keys into a
--- planar (x, z) axis and emits structured intent tables for Spacebar dodge, Right-Click
--- Fervor Surge (`CAST_Q`), and Left-Click/Touch pointer taps. Performs no raycasts and reads
--- no scene state so PC and mobile inputs share one symmetric intent pipeline.
+-- planar (x, z) axis and emits structured intent tables for Spacebar dodge (plus HUD/touch
+-- Dodge requests arriving through `DodgeRequestBridge`), Right-Click Fervor Surge
+-- (`CAST_Q`), and Left-Click/Touch pointer taps. Performs no raycasts and reads no scene
+-- state so PC and mobile inputs share one symmetric intent pipeline.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage.Shared
 local MovementController = require(Shared.Core.MovementController)
+local DodgeRequestBridge = require(script.Parent.DodgeRequestBridge)
 
 local MovementInput = {}
 MovementInput.__index = MovementInput
@@ -27,6 +29,7 @@ export type MovementInput = typeof(setmetatable(
 	{} :: {
 		listener: IntentListener,
 		connection: RBXScriptConnection?,
+		dodgeSubscription: DodgeRequestBridge.DodgeRequestSubscription?,
 		started: boolean,
 	},
 	MovementInput
@@ -57,6 +60,7 @@ function MovementInput.new(listener: IntentListener): MovementInput
 	return setmetatable({
 		listener = listener,
 		connection = nil,
+		dodgeSubscription = nil,
 		started = false,
 	}, MovementInput)
 end
@@ -101,6 +105,13 @@ function MovementInput.start(self: MovementInput)
 			emit(self, intent)
 		end
 	end)
+
+	-- HUD/touch Dodge requests enter the exact same structured intent pipeline as
+	-- Spacebar; held WASD direction is reused, falling back to facing on mobile.
+	self.dodgeSubscription = DodgeRequestBridge.connect(function()
+		local intent: MovementIntent = { kind = "DODGE", axis = MovementInput.readKeyboardAxis() }
+		emit(self, intent)
+	end)
 end
 
 -- Disconnects all listeners and makes the reader inert; safe to call multiple times.
@@ -109,6 +120,10 @@ function MovementInput.destroy(self: MovementInput)
 	if self.connection then
 		self.connection:Disconnect()
 		self.connection = nil
+	end
+	if self.dodgeSubscription then
+		self.dodgeSubscription.disconnect()
+		self.dodgeSubscription = nil
 	end
 end
 
