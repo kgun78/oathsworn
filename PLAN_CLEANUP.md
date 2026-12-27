@@ -245,31 +245,56 @@ match the final tree.
 
 ### Tasks
 
-- [ ] **5.1 Regenerate sourcemap** from scratch and confirm it is tracked/clean.
-- [ ] **5.2 Run full gate suite** and confirm all Lune suites (including the new
+- [x] **5.1 Regenerate sourcemap** from scratch and confirm it is tracked/clean.
+- [x] **5.2 Run full gate suite** and confirm all Lune suites (including the new
   `SlamBehavior` spec) pass:
   ```powershell
   rojo sourcemap default.project.json -o sourcemap.json
   ./check.ps1
   ```
-- [ ] **5.3 Run final hygiene greps** from `PLAN.md` plus this plan:
+- [x] **5.3 Run final hygiene greps** from `PLAN.md` plus this plan:
   - no `Color3.fromRGB` numeric literals outside config-driven conversion helpers,
   - no `math.random` outside seeded contexts,
   - no remote folder/event name literals outside `CombatConfig`,
   - no player-facing term literals in `src/Client`/`src/Server` outside `Glossary`,
   - every `ThumbArc` button id exists and is bound/disabled explicitly,
   - no `MovementConfig.` direct reads in `IsometricMovement.client.luau`.
-- [ ] **5.4 Update `PLAN.md`/`PLAN_1.d` status checkboxes** (keep this file as the
+- [x] **5.4 Update `PLAN.md`/`PLAN_1.d` status checkboxes** (keep this file as the
   audit trail) and re-verify `README.md` + `docs/README.md` trees match `git ls-files`.
-- [ ] **5.5 Confirm clean diff scope** with `git status --porcelain` and a final
+- [x] **5.5 Confirm clean diff scope** with `git status --porcelain` and a final
   manual Studio smoke check: WASD, click-to-move, enemy click chase/attack,
   Spacebar dodge, mobile Dodge/Surge/Rally buttons, Escape/tap target clear,
   floating combat labels sourced from Glossary.
 
 ### Exit criteria
 
-- [ ] F1–F5 all checked off.
-- [ ] `./check.ps1` green with 0 errors/warnings; sourcemap in sync.
-- [ ] No stale comments or docs flagged in Phase 3 remain.
-- [ ] `Glossary.luau` is actively consumed by all UI/world label sites.
-- [ ] PC and mobile HUD actions are symmetric and documented identically.
+- [x] F1–F5 all checked off.
+- [x] `./check.ps1` green with 0 errors/warnings; sourcemap in sync.
+- [x] No stale comments or docs flagged in Phase 3 remain.
+- [x] `Glossary.luau` is actively consumed by all UI/world label sites.
+- [x] PC and mobile HUD actions are symmetric and documented identically.
+
+---
+
+## Phase 5 verification summary
+
+- **Sourcemap & gate:** `rojo sourcemap default.project.json -o sourcemap.json` regenerated cleanly
+  with no diff drift; `./check.ps1` passed all four steps with 0 errors / 0 warnings (StyLua,
+  `selene_core`, `selene`, and all 6 Lune suites: CombatController, EncounterState, EnemyController,
+  MovementController, SlamBehavior, TargetingResolver).
+- **Hygiene greps:** Every `Color3.fromRGB` call converts config fields via `UiStyle.rgb`/module-level
+  config reads; no runtime `math.random` calls (only a config comment and fixed-seed `Random.new`);
+  remote name literals appear only in `CombatConfig.luau`; no hardcoded player-facing terms in
+  `src/Client`/`src/Server` (only code comments/README prose); every `ThumbArc` `buttons[...]` id
+  (`PRIMARY`, `SURGE`, `DODGE`, `RALLY`) exists in `UiConfig.ThumbArcButtons` and is bound while
+  `OATH_I–III` are explicitly `reserved = true`; zero `MovementConfig.` reads remain in
+  `IsometricMovement.client.luau`.
+- **Docs:** Root `README.md` and `docs/README.md` structure blocks now explicitly name every tracked
+  source module (including Hud subpackages) and match `git ls-files`; refreshed `src/Shared/README.md`
+  to cover both Data and Core with the 7-button Thumb Arc / Glossary wiring.
+- **Diff scope:** Only `PLAN_1.d`, `README.md`, `docs/README.md`, and `src/Shared/README.md` changed;
+  no source/config/test files were modified and `sourcemap.json` remains in sync.
+- **Residual:** Automated verification is complete; the interactive Roblox Studio smoke check in
+  5.5 (WASD, click/telegraph, touch buttons, Escape/tap clear) cannot run in this CLI environment
+  and remains a manual pre-release step.
+

@@ -49,7 +49,8 @@ src/
     ├── IsometricMovement.client.luau
     ├── Movement/             # IsometricCamera, MovementInput, DodgeRequestBridge, ClickMoveInput,
     │                         # TargetingResolver, ClickMoveTargeter, MovementRulesMapper
-    └── Hud/                  # UiStyle, Widgets/, Targeting/, Effects/
+    └── Hud/                  # UiStyle, Effects/FloatingText, Targeting/TargetSelector,
+                              # Widgets/{HeroFrame, ResourceBar, TargetBar, ThumbArc}
 tests/                        # Lune specs: CombatController, EnemyController, MovementController,
                               # TargetingResolver, EncounterState, SlamBehavior (auto-discovered by run_all.luau)
 ```
