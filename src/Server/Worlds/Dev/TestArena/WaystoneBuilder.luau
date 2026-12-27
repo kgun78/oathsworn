@@ -19,6 +19,8 @@ local DARK_SLATE_TRIM =
 	Color3.fromRGB(ArenaConfig.DarkSlateTrimRGB.r, ArenaConfig.DarkSlateTrimRGB.g, ArenaConfig.DarkSlateTrimRGB.b)
 local WAYSTONE_CYAN =
 	Color3.fromRGB(ArenaConfig.WaystoneCyanRGB.r, ArenaConfig.WaystoneCyanRGB.g, ArenaConfig.WaystoneCyanRGB.b)
+local WAYSTONE_LABEL =
+	Color3.fromRGB(ArenaConfig.WaystoneLabelRGB.r, ArenaConfig.WaystoneLabelRGB.g, ArenaConfig.WaystoneLabelRGB.b)
 
 -- Builds the Waystone inside `zoneFolder` and automatically disconnects its animation when `zoneFolder` is destroyed.
 function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: number }?)
@@ -74,7 +76,7 @@ function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: 
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.TextColor3 = Color3.fromRGB(145, 240, 255)
+	label.TextColor3 = WAYSTONE_LABEL
 	label.TextStrokeTransparency = 0.2
 	label.Font = Enum.Font.GothamBold
 	label.TextSize = 14

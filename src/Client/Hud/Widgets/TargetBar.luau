@@ -53,7 +53,7 @@ function TargetBar.new(parent: ScreenGui): TargetBar
 	local icon = Instance.new("TextLabel")
 	icon.Size = UDim2.fromScale(1, 1)
 	icon.BackgroundTransparency = 1
-	icon.TextColor3 = Color3.fromRGB(235, 95, 75)
+	icon.TextColor3 = UiStyle.rgb(palette.TargetIconRGB)
 	icon.Font = Enum.Font.GothamBlack
 	icon.TextSize = 16
 	icon.Text = "🎯"
@@ -81,7 +81,7 @@ function TargetBar.new(parent: ScreenGui): TargetBar
 
 	local fill = Instance.new("Frame")
 	fill.Size = UDim2.fromScale(1, 1)
-	fill.BackgroundColor3 = Color3.fromRGB(198, 56, 52)
+	fill.BackgroundColor3 = UiStyle.rgb(palette.TargetHealthFillRGB)
 	fill.BorderSizePixel = 0
 	fill.Parent = track
 	UiStyle.addCorner(fill, UDim.new(0, 4))

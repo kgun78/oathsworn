@@ -12,6 +12,7 @@ local UiConfig = require(ReplicatedStorage.Shared.Data.UiConfig)
 local HudFolder = script.Parent.Hud
 local FloatingText = require(HudFolder.Effects.FloatingText)
 local TargetSelector = require(HudFolder.Targeting.TargetSelector)
+local UiStyle = require(HudFolder.UiStyle)
 local HeroFrame = require(HudFolder.Widgets.HeroFrame)
 local ResourceBar = require(HudFolder.Widgets.ResourceBar)
 local TargetBar = require(HudFolder.Widgets.TargetBar)
@@ -94,7 +95,7 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 			FloatingText.spawn(
 				root.Position,
 				string.format("-%d Vitality!", payload.incomingDamage),
-				Color3.fromRGB(255, 75, 75)
+				UiStyle.rgb(UiConfig.FloatingTextPalette.IncomingDamageRGB)
 			)
 		end
 	end
@@ -109,7 +110,9 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 			local label = if res.action == "CAST_Q"
 				then string.format("⚡ %d!", res.damageDealt)
 				else string.format("%d (Hit %d)", res.damageDealt, res.comboStepExecuted or 1)
-			local col = if res.action == "CAST_Q" then Color3.fromRGB(95, 215, 255) else Color3.fromRGB(255, 225, 110)
+			local col = if res.action == "CAST_Q"
+				then UiStyle.rgb(UiConfig.FloatingTextPalette.StaticSurgeRGB)
+				else UiStyle.rgb(UiConfig.FloatingTextPalette.PrimaryDamageRGB)
 			FloatingText.spawn(payload.dummyWorldPos, label, col)
 		elseif res.healingDone > 0 and player.Character then
 			local root = player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -117,7 +120,7 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 				FloatingText.spawn(
 					root.Position,
 					string.format("+%d Vitality", res.healingDone),
-					Color3.fromRGB(90, 240, 130)
+					UiStyle.rgb(UiConfig.FloatingTextPalette.HealingRGB)
 				)
 			end
 		end
@@ -128,7 +131,7 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 				FloatingText.spawn(
 					root.Position + Vector3.new(0, 1.5, 0),
 					"+1 Rally Charge!",
-					Color3.fromRGB(255, 210, 80)
+					UiStyle.rgb(UiConfig.FloatingTextPalette.RallyChargeRGB)
 				)
 			end
 		end

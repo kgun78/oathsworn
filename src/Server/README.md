@@ -17,7 +17,7 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
 * **`CombatServer.server.luau` → `Combat/`:**
   * `CombatRulesMapper.luau`: Maps `CombatConfig` and `EnemyConfig` into `Core` rule structs.
   * `EncounterService.luau`: Thin orchestrator (≤130 lines) that wires player sessions, enemy registration, heartbeat stepping, snapshot broadcasts, and intent dispatch.
-  * `EncounterState.luau`: Owns typed encounter state tables (player combat states, active targets, enemies, last phases) with safe `or` fallback defaults.
+  * `EncounterState.luau`: Thin Roblox `Player`-keyed adapter over Core `EncounterState`, injecting controllers/behaviors while Core owns typed encounter tables and safe `or` fallback defaults.
   * `SnapshotBuilder.luau`: Builds authoritative HUD/combat feedback payloads from encounter state without firing remotes.
   * `WaystoneService.luau`: Applies Sanctuary Waystone recovery ticks using `CombatConfig.WaystoneHealPerSecond` and `ArenaConfig` aura bounds.
   * `IntentRouter.luau`: Validates all five client intents and dispatches them through `CombatController` / `EnemyController`; logs rejected payloads at a rate-limited cadence.

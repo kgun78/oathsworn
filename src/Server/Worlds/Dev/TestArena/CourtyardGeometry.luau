@@ -22,6 +22,18 @@ local GILDED_BRONZE =
 	Color3.fromRGB(ArenaConfig.GildedBronzeRGB.r, ArenaConfig.GildedBronzeRGB.g, ArenaConfig.GildedBronzeRGB.b)
 local DARK_SLATE_TRIM =
 	Color3.fromRGB(ArenaConfig.DarkSlateTrimRGB.r, ArenaConfig.DarkSlateTrimRGB.g, ArenaConfig.DarkSlateTrimRGB.b)
+-- Brazier flame/light palette also comes from ArenaConfig; converted once at module load.
+local BRAZIER_EMBER =
+	Color3.fromRGB(ArenaConfig.BrazierEmberRGB.r, ArenaConfig.BrazierEmberRGB.g, ArenaConfig.BrazierEmberRGB.b)
+local BRAZIER_FIRE =
+	Color3.fromRGB(ArenaConfig.BrazierFireRGB.r, ArenaConfig.BrazierFireRGB.g, ArenaConfig.BrazierFireRGB.b)
+local BRAZIER_FIRE_SECONDARY = Color3.fromRGB(
+	ArenaConfig.BrazierFireSecondaryRGB.r,
+	ArenaConfig.BrazierFireSecondaryRGB.g,
+	ArenaConfig.BrazierFireSecondaryRGB.b
+)
+local BRAZIER_LIGHT =
+	Color3.fromRGB(ArenaConfig.BrazierLightRGB.r, ArenaConfig.BrazierLightRGB.g, ArenaConfig.BrazierLightRGB.b)
 
 -- Helper: constructs a lit bronze fire brazier at (bx, bz).
 local function buildBrazier(parent: Instance, index: number, bx: number, bz: number)
@@ -39,7 +51,7 @@ local function buildBrazier(parent: Instance, index: number, bx: number, bz: num
 		"BrazierFlame_" .. tostring(index),
 		Vector3.new(2.1, 0.8, 2.1),
 		CFrame.new(bx, 2.8, bz),
-		Color3.fromRGB(255, 145, 45),
+		BRAZIER_EMBER,
 		Enum.Material.Neon,
 		Enum.PartType.Ball,
 		false
@@ -48,12 +60,12 @@ local function buildBrazier(parent: Instance, index: number, bx: number, bz: num
 	local fire = Instance.new("Fire")
 	fire.Heat = 6
 	fire.Size = 4
-	fire.Color = Color3.fromRGB(255, 165, 55)
-	fire.SecondaryColor = Color3.fromRGB(255, 85, 25)
+	fire.Color = BRAZIER_FIRE
+	fire.SecondaryColor = BRAZIER_FIRE_SECONDARY
 	fire.Parent = ember
 
 	local pointLight = Instance.new("PointLight")
-	pointLight.Color = Color3.fromRGB(255, 175, 85)
+	pointLight.Color = BRAZIER_LIGHT
 	pointLight.Brightness = 1.6
 	pointLight.Range = 26
 	pointLight.Parent = ember

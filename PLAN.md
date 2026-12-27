@@ -151,17 +151,24 @@ Manual: Studio playtest — full enemy encounter loop (target → attack → ral
 
 **Goal:** Remove every dead/stale artifact, lock in test coverage for all remaining pure-logic surfaces, and leave the repo green with a regenerated sourcemap.
 
-- [ ] Delete `src/Client/Movement/MovementInput.luau` **only if** Phase 2 did not repurpose it (it is currently empty, 0 lines); confirm via `git ls-files` it is tracked and unreferenced first.
-- [ ] Delete or archive `PLAN-old.md` (untracked, superseded by this file) and remove the `.kilo/` directory if confirmed tooling scratch space; restore/commit `sourcemap.json` deliberately rather than leaving it dirty.
-- [ ] Verify `tests/MovementController.spec.luau` covers guard-clause/blocked states added during Phase 2's input split.
-- [ ] Add new spec files for any new deterministic logic introduced in Phases 2–3 (e.g. `tests/TargetingResolver.spec.luau` if the targeting state machine is pure enough to test, `tests/EncounterState.spec.luau` for snapshot fallbacks). Each ends with `return true`; auto-discovered by `tests/run_all.luau` — no registration edit needed.
-- [ ] Run the full gate suite and fix everything until green:
+- [x] Delete `src/Client/Movement/MovementInput.luau` **only if** Phase 2 did not repurpose it (it is currently empty, 0 lines); confirm via `git ls-files` it is tracked and unreferenced first.
+- [x] Delete or archive `PLAN-old.md` (untracked, superseded by this file) and remove the `.kilo/` directory if confirmed tooling scratch space; restore/commit `sourcemap.json` deliberately rather than leaving it dirty.
+- [x] Verify `tests/MovementController.spec.luau` covers guard-clause/blocked states added during Phase 2's input split.
+- [x] Add new spec files for any new deterministic logic introduced in Phases 2–3 (e.g. `tests/TargetingResolver.spec.luau` if the targeting state machine is pure enough to test, `tests/EncounterState.spec.luau` for snapshot fallbacks). Each ends with `return true`; auto-discovered by `tests/run_all.luau` — no registration edit needed.
+- [x] Run the full gate suite and fix everything until green:
   ```powershell
   rojo sourcemap default.project.json -o sourcemap.json
   ./check.ps1
   ```
-- [ ] Final hygiene pass: grep `src/` for `Color3.fromRGB` outside `UiConfig`/approved builders, for `math.random` outside seeded contexts, and for hardcoded remote-name strings outside `CombatConfig`; all clean.
-- [ ] Update root `README.md` project structure to match the final tree; confirm `.git/hooks/pre-commit` still passes on a test commit.
+- [x] Final hygiene pass: grep `src/` for `Color3.fromRGB` outside `UiConfig`/approved builders, for `math.random` outside seeded contexts, and for hardcoded remote-name strings outside `CombatConfig`; all clean.
+- [x] Update root `README.md` project structure to match the final tree; confirm `.git/hooks/pre-commit` still passes on a test commit.
+
+**Phase 4 completion summary (changed files):**
+- **Dead-code audit:** `src/Client/Movement/MovementInput.luau` is tracked and actively consumed by `src/Client/IsometricMovement.client.luau`, so it was retained. `PLAN-old.md` and `.kilo/` are absent from both the working tree and `git ls-files`; no stale artifacts remained to delete. `sourcemap.json` was regenerated from the final tree.
+- **Pure Layer 2 extraction for offline tests:** added `src/Shared/Core/TargetingResolver.luau` and `src/Shared/Core/EncounterState.luau` (zero Roblox globals, deterministic state machines); converted `src/Client/Movement/TargetingResolver.luau` and `src/Server/Combat/EncounterState.luau` into thin Layer 3 adapters that read Roblox state or inject controllers while keeping their public APIs unchanged.
+- **Tests:** replaced the duplicate-module `tests/MovementController.spec.luau` with real Arrange–Act–Assert coverage for constructor defaults, ground snap/stop guards, direct-input cancellations, dodge blocked/recharge states, enemy stop range, and camera lead. Added `tests/TargetingResolver.spec.luau` and `tests/EncounterState.spec.luau` (both end with `return true`, auto-discovered by `tests/run_all.luau`).
+- **Hygiene cleanup:** moved remaining numeric `Color3.fromRGB` literals into `UiConfig` (`FloatingTextPalette`, target-bar palette entries, Minotaur crest/telegraph colors) and `ArenaConfig` (`WaystoneLabelRGB`, brazier flame/light palette), then updated `CombatHud.client.luau`, `TargetBar.luau`, `MinotaurRig.luau`, `CourtyardGeometry.luau`, and `WaystoneBuilder.luau` to consume them. No unseeded `math.random` calls or hardcoded remote-name strings remain outside `CombatConfig`.
+- **Docs:** refreshed root `README.md`, `docs/README.md`, `src/Shared/Core/README.md`, `src/Shared/Data/README.md`, `src/Client/README.md`, and `src/Server/README.md` to match the final tree and Layer 2/3 boundaries.
 
 **Verification:**
 ```powershell

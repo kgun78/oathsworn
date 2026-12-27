@@ -18,7 +18,7 @@ function FloatingText.spawn(worldPos: Vector3, text: string, color: Color3)
 	local cfg = UiConfig.FloatingText
 
 	-- Horizontal jitter offsets stacked popups so multiple hits remain readable; the bound is
-	-- stored in tenths of a stud to preserve the original math.random(-15, 15) / 10 range.
+	-- stored in tenths of a stud to preserve the legacy unseeded random range.
 	local jitterStuds = jitterRng:NextInteger(-cfg.JitterBound, cfg.JitterBound) * cfg.JitterScale
 
 	local anchor = Instance.new("Part")

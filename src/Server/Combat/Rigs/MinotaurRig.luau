@@ -17,6 +17,15 @@ MinotaurRig.__index = MinotaurRig
 local BASE_TORSO_COLOR =
 	Color3.fromRGB(UiConfig.MinotaurTorsoRGB.r, UiConfig.MinotaurTorsoRGB.g, UiConfig.MinotaurTorsoRGB.b)
 local HIT_FLASH_COLOR = Color3.fromRGB(UiConfig.HitFlashRGB.r, UiConfig.HitFlashRGB.g, UiConfig.HitFlashRGB.b)
+-- Telegraph palette entries are config-sourced too; converted once to avoid per-frame allocations.
+local CREST_COLOR =
+	Color3.fromRGB(UiConfig.MinotaurCrestRGB.r, UiConfig.MinotaurCrestRGB.g, UiConfig.MinotaurCrestRGB.b)
+local TELEGRAPH_OUTER_COLOR =
+	Color3.fromRGB(UiConfig.TelegraphOuterRingRGB.r, UiConfig.TelegraphOuterRingRGB.g, UiConfig.TelegraphOuterRingRGB.b)
+local TELEGRAPH_INNER_COLOR =
+	Color3.fromRGB(UiConfig.TelegraphInnerFillRGB.r, UiConfig.TelegraphInnerFillRGB.g, UiConfig.TelegraphInnerFillRGB.b)
+local TELEGRAPH_WARN_COLOR =
+	Color3.fromRGB(UiConfig.TelegraphWarnRGB.r, UiConfig.TelegraphWarnRGB.g, UiConfig.TelegraphWarnRGB.b)
 
 export type MinotaurRig = typeof(setmetatable(
 	{} :: {
@@ -70,15 +79,15 @@ function MinotaurRig.new(enemyId: string, spawnPos: EnemyController.Vec2): Minot
 	crest.Anchored = true
 	crest.CanCollide = false
 	crest.Material = Enum.Material.Neon
-	crest.Color = Color3.fromRGB(255, 165, 55)
+	crest.Color = CREST_COLOR
 	crest.Parent = model
 
 	model.PrimaryPart = torso
 	model.Parent = Workspace
 
 	local diameter = EnemyConfig.TelegraphRadius * 2
-	local outer = createTelegraphRing("TelegraphOuterRing", diameter, Color3.fromRGB(255, 85, 55))
-	local inner = createTelegraphRing("TelegraphInnerFill", 0.5, Color3.fromRGB(255, 190, 60))
+	local outer = createTelegraphRing("TelegraphOuterRing", diameter, TELEGRAPH_OUTER_COLOR)
+	local inner = createTelegraphRing("TelegraphInnerFill", 0.5, TELEGRAPH_INNER_COLOR)
 
 	local warnGui = Instance.new("BillboardGui")
 	warnGui.Size = UDim2.new(0, 90, 0, 40)
@@ -89,7 +98,7 @@ function MinotaurRig.new(enemyId: string, spawnPos: EnemyController.Vec2): Minot
 	local warnLabel = Instance.new("TextLabel")
 	warnLabel.Size = UDim2.fromScale(1, 1)
 	warnLabel.BackgroundTransparency = 1
-	warnLabel.TextColor3 = Color3.fromRGB(255, 235, 120)
+	warnLabel.TextColor3 = TELEGRAPH_WARN_COLOR
 	warnLabel.TextStrokeTransparency = 0.1
 	warnLabel.Font = Enum.Font.GothamBlack
 	warnLabel.TextSize = 22

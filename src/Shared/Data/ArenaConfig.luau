@@ -22,12 +22,17 @@ local ArenaConfig = {
 	WaystonePos = { x = 0, z = 58 },
 	WaystoneHealRadius = 14,
 
-	-- TestArena world material palette (shared by CourtyardGeometry, WaystoneBuilder, and future zones)
+	-- TestArena world material palette (shared by CourtyardGeometry and WaystoneBuilder)
 	IvoryMarbleRGB = { r = 224, g = 216, b = 202 },
 	WarmLimestoneRGB = { r = 192, g = 180, b = 162 },
 	GildedBronzeRGB = { r = 186, g = 142, b = 74 },
 	DarkSlateTrimRGB = { r = 64, g = 68, b = 78 },
 	WaystoneCyanRGB = { r = 70, g = 225, b = 255 },
+	WaystoneLabelRGB = { r = 145, g = 240, b = 255 },
+	BrazierEmberRGB = { r = 255, g = 145, b = 45 },
+	BrazierFireRGB = { r = 255, g = 165, b = 55 },
+	BrazierFireSecondaryRGB = { r = 255, g = 85, b = 25 },
+	BrazierLightRGB = { r = 255, g = 175, b = 85 },
 
 	-- Golden-hour Mediterranean Lighting & Atmosphere
 	SunClockTime = 16.6,

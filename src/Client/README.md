@@ -13,7 +13,7 @@ Client-side isometric camera, input handling, and accessible HUD widgets.
   * `MovementRulesMapper.luau`: Layer 1 `MovementConfig` (PascalCase) -> Layer 2 `MovementController.StepConfig` (camelCase) adapter.
   * `MovementInput.luau`: Sole input-acquisition module. Reads `WASD`/Arrow axis, Spacebar dodge, RMB `CAST_Q`, and LMB/Touch pointer taps, emitting structured intent tables only (no raycasts or scene reads).
   * `ClickMoveInput.luau`: Screen-point -> world-coordinate raycast translation with cached `RaycastParams` (pure input-to-geometry math).
-  * `TargetingResolver.luau`: Mutable gameplay targeting state (`chasedEnemyId`, `pendingAttackOnArrive`) and deterministic chase/arrive/auto-attack state machine, emitting `TARGET_SELECT` / `PRIMARY_ATTACK` intents.
+  * `TargetingResolver.luau`: Thin Roblox adapter over Core `TargetingResolver`—reads world enemy hits, applies movement commands, and forwards `TARGET_SELECT` / `PRIMARY_ATTACK` intents.
   * `ClickMoveTargeter.luau`: Visual-only feedback—cyan circular destination ring and distinct cyan diamond chase frame using `UiConfig.SelectionRingRGB` (shape paired with color).
 * **`CombatHud.client.luau` -> `Hud/`:**
   * `Widgets/`: `HeroFrame`, `TargetBar`, `ResourceBar`, and `ThumbArc` (`STRIKE [LMB]`, `SURGE [RMB]`, `RALLY [F]`, `OATH 1–3 [Q/E/R]`).

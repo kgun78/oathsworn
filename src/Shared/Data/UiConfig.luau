@@ -67,9 +67,22 @@ local UiConfig = {
 		LifetimeSeconds = 0.6, -- Total lifetime before the anchor is destroyed (24 * 0.025s)
 	},
 
-	-- Minotaur 3D rig colors (sourced by Server/Combat/Rigs/MinotaurRig.luau).
+	-- Floating 3D combat text popup colors consumed by `Client/CombatHud.client.luau`.
+	FloatingTextPalette = {
+		IncomingDamageRGB = { r = 255, g = 75, b = 75 }, -- Hero takes slam damage
+		StaticSurgeRGB = { r = 95, g = 215, b = 255 }, -- CAST_Q damage popup tint
+		PrimaryDamageRGB = { r = 255, g = 225, b = 110 }, -- Primary combo hit damage tint
+		HealingRGB = { r = 90, g = 240, b = 130 }, -- Rally Vitality restore popup
+		RallyChargeRGB = { r = 255, g = 210, b = 80 }, -- Rally charge restored popup
+	},
+
+	-- Minotaur 3D rig & telegraph colors (sourced by Server/Combat/Rigs/MinotaurRig.luau).
 	MinotaurTorsoRGB = { r = 165, g = 65, b = 55 },
+	MinotaurCrestRGB = { r = 255, g = 165, b = 55 },
 	HitFlashRGB = { r = 255, g = 225, b = 130 },
+	TelegraphOuterRingRGB = { r = 255, g = 85, b = 55 },
+	TelegraphInnerFillRGB = { r = 255, g = 190, b = 60 },
+	TelegraphWarnRGB = { r = 255, g = 235, b = 120 },
 
 	-- Painterly Greek-Mythology Color Palette (Swappable per Divine Patron later)
 	Palette = {
@@ -80,6 +93,8 @@ local UiConfig = {
 		BronzeTrimRGB = { r = 145, g = 108, b = 52 },
 		VitalityFillRGB = { r = 64, g = 188, b = 96 }, -- Crisp emerald green like PDF mockup
 		VitalityLowRGB = { r = 215, g = 62, b = 62 }, -- Shifts crimson below 30% Vitality
+		TargetIconRGB = { r = 235, g = 95, b = 75 }, -- Boss bar crosshair emblem tint
+		TargetHealthFillRGB = { r = 198, g = 56, b = 52 }, -- Selected enemy health fill
 		FervorFillRGB = { r = 238, g = 178, b = 48 }, -- Warm Zeus gold/amber
 		SurgeReadyRGB = { r = 48, g = 135, b = 225 }, -- Electric storm-blue highlight when Fervor >= 35
 		RallyReadyRGB = { r = 46, g = 128, b = 88 }, -- Emerald flask glow when Rally charges > 0

@@ -11,4 +11,6 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **`CombatController.luau`:** Player combat state, 3-hit primary combo sequencing, Fervor builder/Surge spender validation, Rally healing, and Burden stacks.
 * **`EnemyController.luau`:** Enemy aggro, chase movement, leash resets, and attack cooldown state machine.
 * **`MovementController.luau`:** Planar `WASD` + click-to-move/enemy-chase pathing, 2-charge dodge bursts, and camera lead interpolation.
+* **`TargetingResolver.luau`:** Pure click/chase/arrive targeting state machine emitting structured resolution, movement, and intent commands; adapted by `Client/Movement/TargetingResolver.luau`.
+* **`EncounterState.luau`:** Pure encounter-session store (player states, targets, enemy entries, last phases) with fallback defaults; adapted by `Server/Combat/EncounterState.luau`.
 * **`Behaviors/SlamBehavior.luau`:** Pluggable circular AoE slam telegraph windup, lock-in, and impact resolution.
