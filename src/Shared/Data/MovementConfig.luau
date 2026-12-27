@@ -6,6 +6,8 @@ local MovementConfig = {
 	-- Base planar movement settings (measured in Roblox studs per second)
 	WalkSpeed = 18,
 	StopThreshold = 0.35, -- How close (in studs) the character gets to a click-to-move point before stopping
+	DefaultStopThreshold = 0.35, -- Fallback ground stop distance (studs) used when the controller target omits an explicit threshold
+	EnemyStopRangeRatio = 0.85, -- Fraction of enemy attack range used as the enemy-chase stop distance (stops just inside reach)
 
 	-- 2-Charge Dodge Roll/Dash settings
 	MaxDodgeCharges = 2, -- Total dodge charges stored at once
@@ -22,6 +24,7 @@ local MovementConfig = {
 	CameraLeadSmoothSpeed = 5, -- How smoothly the look-ahead lead shifts when you start/stop moving
 	CameraDefaultFOV = 70, -- Scriptable camera FieldOfView applied every frame by IsometricCamera
 	CameraLerpSharpness = 18, -- Multiplier for dt in `math.min(1, sharpness * dt)` when turning the hero root
+	CameraFocusHeightOffset = 1.5, -- Vertical offset (studs) added to the hero root Y to frame the camera focus point
 }
 
 return MovementConfig

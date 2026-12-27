@@ -71,7 +71,8 @@ function IsometricCamera.update(self: IsometricCamera, dt: number, rootPos: Vect
 		return
 	end
 
-	local desiredFocus = Vector3.new(rootPos.X + lead.x, rootPos.Y + 1.5, rootPos.Z + lead.z)
+	local desiredFocus =
+		Vector3.new(rootPos.X + lead.x, rootPos.Y + MovementConfig.CameraFocusHeightOffset, rootPos.Z + lead.z)
 	local prevFocus = self.currentFocus or desiredFocus
 	local alpha = 1 - math.exp(-MovementConfig.CameraSmoothSpeed * dt)
 	local smoothedFocus = prevFocus:Lerp(desiredFocus, alpha)

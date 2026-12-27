@@ -11,7 +11,9 @@ export type MovementState = {
 	pos: Vec2, -- Current planar position on the ground
 	facing: Vec2, -- Last non-zero normalized direction the character faced
 	targetPos: Vec2?, -- Destination set by Click/Tap-to-Move (`nil` when not auto-walking)
-	stopDistance: number, -- Distance (in studs) from `targetPos` at which to stop (0.35 for ground, PrimaryRange for enemies)
+	stopDistance: number, -- Distance (in studs) from `targetPos` at which to stop (DefaultStopThreshold for ground, attack-range ratio for enemies)
+	defaultStopThreshold: number, -- Configured fallback ground stop distance (in studs) when setMoveTarget omits an override
+	enemyStopRangeRatio: number, -- Configured fraction of enemy attack range used as the chase stop distance
 	isChasingEnemy: boolean, -- True when `targetPos` is an enemy the player left-clicked to attack
 	dodgeCharges: number, -- Current available dodge charges
 	maxDodgeCharges: number, -- Maximum dodge charges allowed
@@ -25,6 +27,8 @@ export type MovementState = {
 export type StepConfig = {
 	walkSpeed: number,
 	stopThreshold: number,
+	defaultStopThreshold: number, -- Fallback ground stop distance seeded into MovementState by MovementController.new
+	enemyStopRangeRatio: number, -- Fraction of enemy attack range used by MovementController.setEnemyTarget
 	dodgeSpeed: number,
 	dodgeDuration: number,
 	cameraLeadDistance: number,
@@ -33,20 +37,37 @@ export type StepConfig = {
 
 local MovementController = {}
 
+-- Pure local math invariant (not gameplay tuning): vectors shorter than this are treated as
+-- zero so normalization never divides by ~0 or produces NaN facing directions.
+local MIN_VECTOR_LENGTH = 1e-5
+
+-- Pure local math invariant (not gameplay tuning): hard floor for the enemy-chase stop
+-- distance so point-blank attack ranges never collapse to a zero/negative stopping ring.
+local MIN_ENEMY_STOP_DISTANCE = 0.5
+
 local function normalize(x: number, z: number): (number, number, number)
 	local len = math.sqrt(x * x + z * z)
-	if len <= 1e-5 then
+	if len <= MIN_VECTOR_LENGTH then
 		return 0, 0, 0
 	end
 	return x / len, z / len, len
 end
 
-function MovementController.new(startPos: Vec2, maxCharges: number, rechargeSeconds: number): MovementState
+-- Constructs movement state; stop defaults are injected from MovementConfig via the client mapper so no tuning lives here.
+function MovementController.new(
+	startPos: Vec2,
+	maxCharges: number,
+	rechargeSeconds: number,
+	defaultStopThreshold: number,
+	enemyStopRangeRatio: number
+): MovementState
 	return {
 		pos = { x = startPos.x, z = startPos.z },
 		facing = { x = 0, z = -1 },
 		targetPos = nil,
-		stopDistance = 0.35,
+		stopDistance = defaultStopThreshold,
+		defaultStopThreshold = defaultStopThreshold,
+		enemyStopRangeRatio = enemyStopRangeRatio,
 		isChasingEnemy = false,
 		dodgeCharges = maxCharges,
 		maxDodgeCharges = maxCharges,
@@ -59,17 +80,24 @@ function MovementController.new(startPos: Vec2, maxCharges: number, rechargeSeco
 end
 
 -- Sets an empty-ground destination from Left-Click / Screen Tap.
+-- An omitted `stopThreshold` falls back to the configured default stored on the state.
 function MovementController.setMoveTarget(state: MovementState, destination: Vec2, stopThreshold: number?)
 	state.targetPos = { x = destination.x, z = destination.z }
-	state.stopDistance = stopThreshold or 0.35
+	state.stopDistance = stopThreshold or state.defaultStopThreshold
 	state.isChasingEnemy = false
 end
 
--- Sets an enemy target from Left-Click / Tap; walks until within `attackRange` so the hero can strike.
-function MovementController.setEnemyTarget(state: MovementState, enemyPos: Vec2, attackRange: number)
+-- Sets an enemy target from Left-Click / Tap; walks until within a configured fraction of `attackRange` so the hero can strike.
+function MovementController.setEnemyTarget(
+	state: MovementState,
+	enemyPos: Vec2,
+	attackRange: number,
+	stopRangeRatio: number?
+)
 	state.targetPos = { x = enemyPos.x, z = enemyPos.z }
-	-- Stop slightly inside `attackRange` (e.g., 85% of max reach) so server range checks never fail on edge distance.
-	state.stopDistance = math.max(0.5, attackRange * 0.85)
+	-- Stop slightly inside `attackRange` (configured ratio, e.g. 85%) so server range checks never fail on edge distance.
+	local ratio = stopRangeRatio or state.enemyStopRangeRatio
+	state.stopDistance = math.max(MIN_ENEMY_STOP_DISTANCE, attackRange * ratio)
 	state.isChasingEnemy = true
 end
 

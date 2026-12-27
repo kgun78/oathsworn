@@ -9,7 +9,6 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CombatConfig = require(Shared:WaitForChild("Data"):WaitForChild("CombatConfig"))
-local MovementConfig = require(Shared:WaitForChild("Data"):WaitForChild("MovementConfig"))
 local MovementController = require(Shared:WaitForChild("Core"):WaitForChild("MovementController"))
 
 local MovementFolder = script.Parent:WaitForChild("Movement")
@@ -20,12 +19,19 @@ local MovementInput = require(MovementFolder:WaitForChild("MovementInput"))
 local MovementRulesMapper = require(MovementFolder:WaitForChild("MovementRulesMapper"))
 local TargetingResolver = require(MovementFolder:WaitForChild("TargetingResolver"))
 
--- Layer 1 PascalCase MovementConfig is adapted to the Layer 2 camelCase StepConfig here.
-local STEP_CONFIG = MovementRulesMapper.getStepConfig()
+-- All Layer 1 MovementConfig reads flow through MovementRulesMapper; the composition
+-- root consumes only this mapped setup and its typed StepConfig.
+local MOVEMENT_SETUP = MovementRulesMapper.getMovementSetup()
+local STEP_CONFIG = MOVEMENT_SETUP.stepConfig
 
 local localPlayer = Players.LocalPlayer
-local state =
-	MovementController.new({ x = 0, z = 0 }, MovementConfig.MaxDodgeCharges, MovementConfig.DodgeRechargeSeconds)
+local state = MovementController.new(
+	{ x = 0, z = 0 },
+	MOVEMENT_SETUP.maxDodgeCharges,
+	MOVEMENT_SETUP.dodgeRechargeSeconds,
+	STEP_CONFIG.defaultStopThreshold,
+	STEP_CONFIG.enemyStopRangeRatio
+)
 local cameraRig = IsometricCamera.new()
 local clickInput = ClickMoveInput.new()
 local humanoid: Humanoid? = nil
@@ -38,7 +44,7 @@ local function bindCharacter(character: Model)
 	local hum = character:WaitForChild("Humanoid") :: Humanoid
 	local root = character:WaitForChild("HumanoidRootPart") :: BasePart
 	hum.AutoRotate = false
-	hum.WalkSpeed = MovementConfig.WalkSpeed
+	hum.WalkSpeed = MOVEMENT_SETUP.walkSpeed
 	hum.JumpPower = 0
 	hum.JumpHeight = 0
 	humanoid = hum
@@ -79,15 +85,15 @@ RunService.RenderStepped:Connect(function(dt: number)
 
 	local rawInput = MovementInput.readKeyboardAxis()
 	local moveDir = MovementController.step(state, dt, rawInput, STEP_CONFIG)
-	hum.WalkSpeed = if state.dodgeRemaining > 0 then MovementConfig.DodgeSpeed else MovementConfig.WalkSpeed
+	hum.WalkSpeed = if state.dodgeRemaining > 0 then MOVEMENT_SETUP.dodgeSpeed else MOVEMENT_SETUP.walkSpeed
 	hum:Move(Vector3.new(moveDir.x, 0, moveDir.z), false)
 	local face = state.facing
 	if face.x * face.x + face.z * face.z > 1e-4 then
 		local lookTarget = root.Position + Vector3.new(face.x, 0, face.z)
-		-- Sharpness comes from Layer 1 MovementConfig; clamping to 1 avoids overshoot on long frames.
+		-- Sharpness is mapped from MovementConfig by MovementRulesMapper; clamping to 1 avoids overshoot on long frames.
 		root.CFrame = root.CFrame:Lerp(
 			CFrame.lookAt(root.Position, lookTarget),
-			math.min(1, MovementConfig.CameraLerpSharpness * dt)
+			math.min(1, MOVEMENT_SETUP.cameraLerpSharpness * dt)
 		)
 	end
 	cameraRig:update(dt, root.Position, state.cameraLead)
@@ -108,7 +114,7 @@ task.spawn(function()
 	-- Routes structured input intents into simulation, targeting, or server intent remotes.
 	local function handleIntent(intent: MovementInput.MovementIntent)
 		if intent.kind == "DODGE" then
-			if MovementController.tryDodge(state, intent.axis, MovementConfig.DodgeDuration) then
+			if MovementController.tryDodge(state, intent.axis, STEP_CONFIG.dodgeDuration) then
 				-- A successful dodge cancels click-to-move/chase targets by design.
 				activeTargeter:hideMoveMarker()
 				activeTargeter:hideSelectionRing()

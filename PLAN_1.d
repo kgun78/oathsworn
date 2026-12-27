@@ -197,29 +197,29 @@ without changing gameplay values.
 
 ### Tasks
 
-- [ ] **4.1 Extend `src/Shared/Data/MovementConfig.luau`** with entries matching
+- [x] **4.1 Extend `src/Shared/Data/MovementConfig.luau`** with entries matching
   existing literals exactly:
   - `DefaultStopThreshold = 0.35` (from `MovementController.new` / `setMoveTarget`)
   - `EnemyStopRangeRatio = 0.85` (from `MovementController.setEnemyTarget`)
   - `MinVectorLength = 1e-5` (optional local invariant alternative; keep it config
     if treated as tuning)
   - `CameraFocusHeightOffset = 1.5` (from `IsometricCamera.update` line 74)
-- [ ] **4.2 Extend `MovementRulesMapper.luau`** to map a complete movement rules
+- [x] **4.2 Extend `MovementRulesMapper.luau`** to map a complete movement rules
   contract (either expand `StepConfig` with the new fields or add
   `getMovementSetup()` returning constructor args + step config) so
   `IsometricMovement.client.luau` no longer reads `MovementConfig.MaxDodgeCharges`,
   `DodgeRechargeSeconds`, `WalkSpeed`, or `DodgeSpeed` directly; it should consume
   mapper output only.
-- [ ] **4.3 Update `Shared/Core/MovementController.luau`** to take stop parameters
+- [x] **4.3 Update `Shared/Core/MovementController.luau`** to take stop parameters
   from `StepConfig` (or constructor/rules input) instead of hardcoded `0.35`/`0.85`;
   keep local math invariants as module-top `UPPER_SNAKE_CASE` constants with
   comments. Preserve existing behavior exactly.
-- [ ] **4.4 Update `src/Client/Movement/IsometricCamera.luau`** to use
+- [x] **4.4 Update `src/Client/Movement/IsometricCamera.luau`** to use
   `MovementConfig.CameraFocusHeightOffset` instead of `rootPos.Y + 1.5`.
-- [ ] **4.5 Update `tests/MovementController.spec.luau`** `STEP_CONFIG` and
+- [x] **4.5 Update `tests/MovementController.spec.luau`** `STEP_CONFIG` and
   expectations for the new fields; keep existing test coverage and ensure tests
   explicitly override the config values they verify (so tests catch broken wiring).
-- [ ] **4.6 Update `src/Shared/Data/README.md`** descriptions for the added
+- [x] **4.6 Update `src/Shared/Data/README.md`** descriptions for the added
   `MovementConfig` entries. No other presentation module refactors in this phase.
 
 ### Verification
