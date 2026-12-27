@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local CombatConfig = require(Shared.Data.CombatConfig)
+local Glossary = require(Shared.Data.Glossary)
 local UiConfig = require(Shared.Data.UiConfig)
 local UiStyle = require(script.Parent.Parent.UiStyle)
 
@@ -50,7 +51,7 @@ function HeroFrame.new(parent: ScreenGui): HeroFrame
 	glyph.Text = "⚡"
 	glyph.Parent = portrait
 
-	-- Nameplate banner ("OATHSWORN [Lv. 1]")
+	-- Nameplate banner: game title sourced from Glossary with the fixed Level 1 suffix
 	local nameBanner = Instance.new("Frame")
 	nameBanner.Position = UDim2.new(0, UiConfig.PortraitDiameter + 8, 0, 6)
 	nameBanner.Size = UDim2.new(0, UiConfig.TopLeftBarWidth, 0, UiConfig.TopLeftNameHeight)
@@ -68,7 +69,7 @@ function HeroFrame.new(parent: ScreenGui): HeroFrame
 	nameLabel.TextColor3 = UiStyle.rgb(palette.TextPrimaryRGB)
 	nameLabel.Font = Enum.Font.GothamBold
 	nameLabel.TextSize = 11
-	nameLabel.Text = UiConfig.HeroTitleText
+	nameLabel.Text = string.format("%s [Lv. 1]", Glossary.GameTitle)
 	nameLabel.Parent = nameBanner
 
 	-- Sleek Vitality bar beneath the nameplate

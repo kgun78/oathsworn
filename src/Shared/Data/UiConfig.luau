@@ -18,7 +18,6 @@ local UiConfig = {
 	TopLeftBarWidth = 178, -- Width of nameplate + Vitality bar next to portrait
 	TopLeftNameHeight = 18,
 	TopLeftVitalityHeight = 14,
-	HeroTitleText = "OATHSWORN [Lv. 1]",
 
 	-- 1b. Top-Center Boss Health Bar (Replaces floating 3D BillboardGui over Minotaur)
 	BossBarWidth = 340,
@@ -32,22 +31,23 @@ local UiConfig = {
 
 	-- 3. Bottom-Right Compact 7-Button Thumb Arc
 	-- Coordinates are offsets (dx, dy) from the bottom-right anchor point (0, 0).
+	-- Layout stays text-free: ThumbArc composes button labels/keys and the reserved
+	-- tag from Glossary so player-facing words have a single source of truth.
 	-- `reserved = true` marks declared-but-unimplemented buttons (Oath 1-3) that render
 	-- visibly disabled with an explicit text tag; they never bind tap handlers.
 	PrimaryButtonSize = 62, -- Large anchor button in bottom-right corner
 	SecondaryButtonSize = 46, -- Compact satellite buttons curving around Primary
-	ReservedButtonTag = "LOCKED", -- Text cue paired with disabled colors (never color alone)
 	ReservedButtonTextSize = 8, -- Smaller font so 3-line reserved labels fit the circle
 	ThumbArcButtons = {
-		{ id = "PRIMARY", key = "LMB", label = "ATK", dx = 0, dy = 0, isPrimary = true, reserved = false },
+		{ id = "PRIMARY", dx = 0, dy = 0, isPrimary = true, reserved = false },
 		-- Surge sits above Rally on the left arc (inside the 180x150 frame, disjoint from
 		-- RALLY and OATH_I) so RMB Fervor Surge has an explicit mobile touch equivalent.
-		{ id = "SURGE", key = "RMB", label = "SURGE", dx = -126, dy = -56, isPrimary = false, reserved = false },
-		{ id = "DODGE", key = "SPC", label = "DODGE", dx = -74, dy = -4, isPrimary = false, reserved = false },
-		{ id = "OATH_I", key = "Q", label = "OATH 1", dx = -68, dy = -56, isPrimary = false, reserved = true },
-		{ id = "OATH_II", key = "E", label = "OATH 2", dx = -34, dy = -92, isPrimary = false, reserved = true },
-		{ id = "OATH_III", key = "R", label = "OATH 3", dx = 14, dy = -82, isPrimary = false, reserved = true },
-		{ id = "RALLY", key = "F", label = "RALLY", dx = -126, dy = -4, isPrimary = false, reserved = false },
+		{ id = "SURGE", dx = -126, dy = -56, isPrimary = false, reserved = false },
+		{ id = "DODGE", dx = -74, dy = -4, isPrimary = false, reserved = false },
+		{ id = "OATH_I", dx = -68, dy = -56, isPrimary = false, reserved = true },
+		{ id = "OATH_II", dx = -34, dy = -92, isPrimary = false, reserved = true },
+		{ id = "OATH_III", dx = 14, dy = -82, isPrimary = false, reserved = true },
+		{ id = "RALLY", dx = -126, dy = -4, isPrimary = false, reserved = false },
 	},
 
 	-- 4. 3D World Targeting & World-Space Feedback Visuals

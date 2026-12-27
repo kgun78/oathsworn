@@ -103,7 +103,7 @@ combat text, and world labels read from `src/Shared/Data/Glossary.luau`.
 
 ### Tasks
 
-- [ ] **2.1 Add `--!strict`** to `src/Shared/Data/Glossary.luau` (consistency with
+- [x] **2.1 Add `--!strict`** to `src/Shared/Data/Glossary.luau` (consistency with
   sibling Data modules) and add only the keys required by existing UI strings
   (no speculative keys):
   - existing: `GameTitle`, `HeroRole`, `PatronKit`, `Health`, `ClassResource`,
@@ -113,12 +113,12 @@ combat text, and world labels read from `src/Shared/Data/Glossary.luau`.
     (`"Surge"`/`"SURGE"`), Dodge label, primary attack short label, Oath prefix,
     enemy slam warning (`"SLAM"`), Waystone label/banner, and any formatting
     fragments introduced in Phase 1.
-- [ ] **2.2 Move player-facing strings out of `UiConfig.luau`** so Data layout stays
+- [x] **2.2 Move player-facing strings out of `UiConfig.luau`** so Data layout stays
   layout-only: `HeroTitleText` and the `label`/`key` text in `ThumbArcButtons`
   should be composed from `Glossary` at the widget layer (e.g., `ThumbArc` maps
   button `id` → `Glossary` label via a small local lookup table), leaving
   coordinates/ids in `UiConfig`.
-- [ ] **2.3 Replace hardcoded label literals** with `Glossary` lookups/formatters:
+- [x] **2.3 Replace hardcoded label literals** with `Glossary` lookups/formatters:
   - `src/Client/Hud/Widgets/ResourceBar.luau` (`FERVOR  %d / %d`)
   - `src/Client/Hud/Widgets/ThumbArc.luau` (`RALLY (%d)\n[F]`, button labels)
   - `src/Client/Hud/Widgets/HeroFrame.luau` (nameplate title from `Glossary`)
@@ -127,9 +127,9 @@ combat text, and world labels read from `src/Shared/Data/Glossary.luau`.
   - `src/Server/Worlds/Dev/TestArena/WaystoneBuilder.luau` (Waystone banner label
     built from `Glossary.SocialHub` + `Glossary.Checkpoint`)
   - `src/Server/Combat/Rigs/MinotaurRig.luau` (`⚠ SLAM` label from `Glossary`)
-- [ ] **2.4 Keep worlds/TestArena palette handling untouched**; only string labels
+- [x] **2.4 Keep worlds/TestArena palette handling untouched**; only string labels
   move to `Glossary`.
-- [ ] **2.5 Documentation sync:** update `src/Shared/Data/README.md` Glossary row and
+- [x] **2.5 Documentation sync:** update `src/Shared/Data/README.md` Glossary row and
   `docs/README.md` glossary section if new canonical keys are added.
 
 ### Verification

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local EnemyConfig = require(ReplicatedStorage.Shared.Data.EnemyConfig)
+local Glossary = require(ReplicatedStorage.Shared.Data.Glossary)
 local UiConfig = require(ReplicatedStorage.Shared.Data.UiConfig)
 local EnemyController = require(ReplicatedStorage.Shared.Core.EnemyController)
 
@@ -102,7 +103,8 @@ function MinotaurRig.new(enemyId: string, spawnPos: EnemyController.Vec2): Minot
 	warnLabel.TextStrokeTransparency = 0.1
 	warnLabel.Font = Enum.Font.GothamBlack
 	warnLabel.TextSize = 22
-	warnLabel.Text = "⚠ SLAM"
+	-- Warning glyph + Glossary.SlamWarning keeps the telegraph readable by shape/icon and text.
+	warnLabel.Text = string.format("⚠ %s", Glossary.SlamWarning)
 	warnLabel.Visible = false
 	warnLabel.Parent = warnGui
 

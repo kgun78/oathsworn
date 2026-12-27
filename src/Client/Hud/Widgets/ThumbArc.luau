@@ -6,11 +6,35 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local CombatConfig = require(Shared.Data.CombatConfig)
+local Glossary = require(Shared.Data.Glossary)
 local UiConfig = require(Shared.Data.UiConfig)
 local UiStyle = require(script.Parent.Parent.UiStyle)
 
 local ThumbArc = {}
 ThumbArc.__index = ThumbArc
+
+-- Compose player-facing button labels and PC key hints from Glossary at the widget layer.
+-- UiConfig only owns canonical ids and arc coordinates, so renaming a term in Glossary
+-- updates every button and updateStates label without touching layout data.
+local BUTTON_LABELS: { [string]: string } = {
+	PRIMARY = string.upper(Glossary.PrimaryAttack),
+	SURGE = string.upper(Glossary.SurgeAbility),
+	DODGE = string.upper(Glossary.Dodge),
+	OATH_I = string.format("%s 1", string.upper(Glossary.PatronKit)),
+	OATH_II = string.format("%s 2", string.upper(Glossary.PatronKit)),
+	OATH_III = string.format("%s 3", string.upper(Glossary.PatronKit)),
+	RALLY = string.upper(Glossary.HealAbility),
+}
+
+local BUTTON_KEYS: { [string]: string } = {
+	PRIMARY = Glossary.PrimaryAttackKey,
+	SURGE = Glossary.SurgeKey,
+	DODGE = Glossary.DodgeKey,
+	OATH_I = Glossary.OathOneKey,
+	OATH_II = Glossary.OathTwoKey,
+	OATH_III = Glossary.OathThreeKey,
+	RALLY = Glossary.RallyKey,
+}
 
 export type ThumbArcCallbacks = {
 	onPrimaryAttack: () -> (),
@@ -56,9 +80,13 @@ function ThumbArc.new(parent: ScreenGui, callbacks: ThumbArcCallbacks): ThumbArc
 		btn.TextColor3 = UiStyle.rgb(if isReserved then palette.TextMutedRGB else palette.TextPrimaryRGB)
 		btn.Font = Enum.Font.GothamBold
 		btn.TextSize = if isReserved then UiConfig.ReservedButtonTextSize elseif def.isPrimary then 12 else 10
+		-- Fall back to the canonical id only if a future button is added to UiConfig without a
+		-- matching Glossary mapping, so layout edits never crash the HUD at startup.
+		local label = BUTTON_LABELS[def.id] or def.id
+		local key = BUTTON_KEYS[def.id] or def.id
 		btn.Text = if isReserved
-			then string.format("%s\n[%s]\n%s", def.label, def.key, UiConfig.ReservedButtonTag)
-			else string.format("%s\n[%s]", def.label, def.key)
+			then string.format("%s\n[%s]\n%s", label, key, Glossary.ReservedButtonTag)
+			else string.format("%s\n[%s]", label, key)
 		btn.Parent = anchor
 		UiStyle.addCorner(btn, UDim.new(1, 0))
 
@@ -110,7 +138,8 @@ function ThumbArc.updateStates(self: ThumbArc, fervor: number, rallyCharges: num
 	end
 
 	if self.rallyButton then
-		self.rallyButton.Text = string.format("RALLY (%d)\n[F]", rallyCharges)
+		self.rallyButton.Text =
+			string.format("%s (%d)\n[%s]", string.upper(Glossary.HealAbility), rallyCharges, Glossary.RallyKey)
 		self.rallyButton.BackgroundColor3 = if rallyCharges > 0
 			then UiStyle.rgb(palette.RallyReadyRGB)
 			else UiStyle.rgb(palette.ButtonDisabledRGB)

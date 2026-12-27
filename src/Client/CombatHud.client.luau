@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 
 -- Require Layer 1 Config and Layer 3 HUD sub-packages via static dot paths for luau-lsp.
 local CombatConfig = require(ReplicatedStorage.Shared.Data.CombatConfig)
+local Glossary = require(ReplicatedStorage.Shared.Data.Glossary)
 local UiConfig = require(ReplicatedStorage.Shared.Data.UiConfig)
 local MovementFolder = script.Parent.Movement
 local DodgeRequestBridge = require(MovementFolder.DodgeRequestBridge)
@@ -28,6 +29,27 @@ local combatFeedbackRemote = remotes:WaitForChild(CombatConfig.CombatFeedbackNam
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+
+-- Floating combat text formatters: keep every player-facing noun sourced from Glossary while
+-- leaving numeric/punctuation layout in one place so popup wording stays easy to audit.
+local function formatIncomingDamage(amount: number): string
+	return string.format("-%d %s!", amount, Glossary.Health)
+end
+
+local function formatHealing(amount: number): string
+	return string.format("+%d %s", amount, Glossary.Health)
+end
+
+local function formatRallyChargeGain(): string
+	return string.format("+1 %s %s!", Glossary.HealAbility, Glossary.Charge)
+end
+
+local function formatOutgoingDamage(action: string, damage: number, comboStep: number): string
+	if action == "CAST_Q" then
+		return string.format("⚡ %d!", damage)
+	end
+	return string.format("%d (%s %d)", damage, Glossary.Hit, comboStep)
+end
 
 -- Create root ScreenGui + accessibility UIScale (80%-130%).
 local screenGui = Instance.new("ScreenGui")
@@ -101,7 +123,7 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 		if root then
 			FloatingText.spawn(
 				root.Position,
-				string.format("-%d Vitality!", payload.incomingDamage),
+				formatIncomingDamage(payload.incomingDamage),
 				UiStyle.rgb(UiConfig.FloatingTextPalette.IncomingDamageRGB)
 			)
 		end
@@ -114,9 +136,7 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 
 	if res.success then
 		if res.damageDealt > 0 and payload.dummyWorldPos then
-			local label = if res.action == "CAST_Q"
-				then string.format("⚡ %d!", res.damageDealt)
-				else string.format("%d (Hit %d)", res.damageDealt, res.comboStepExecuted or 1)
+			local label = formatOutgoingDamage(res.action, res.damageDealt, res.comboStepExecuted or 1)
 			local col = if res.action == "CAST_Q"
 				then UiStyle.rgb(UiConfig.FloatingTextPalette.StaticSurgeRGB)
 				else UiStyle.rgb(UiConfig.FloatingTextPalette.PrimaryDamageRGB)
@@ -126,7 +146,7 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 			if root then
 				FloatingText.spawn(
 					root.Position,
-					string.format("+%d Vitality", res.healingDone),
+					formatHealing(res.healingDone),
 					UiStyle.rgb(UiConfig.FloatingTextPalette.HealingRGB)
 				)
 			end
@@ -137,7 +157,7 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 			if root then
 				FloatingText.spawn(
 					root.Position + Vector3.new(0, 1.5, 0),
-					"+1 Rally Charge!",
+					formatRallyChargeGain(),
 					UiStyle.rgb(UiConfig.FloatingTextPalette.RallyChargeRGB)
 				)
 			end

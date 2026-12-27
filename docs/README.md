@@ -84,3 +84,4 @@ tests/                        # Lune specs: CombatController, EnemyController, M
 * **Falls & Burden:** Shared party revive counter (**3 Falls** per Mythic Trial); each revive applies **Burden** (`-10% max Vitality`).
 * **Sanctuary & Waystones:** Social hub (**Sanctuary**) and fast-travel/recovery checkpoints (**Waystones**).
 * **Economy:** **Coin** (universal currency), **Seals** (boss pity tokens), **Materials** (crafting ingredients), and **Charms** (shareable luck boosters).
+* **HUD & Combat Labels (`Glossary.luau`):** Every player-facing string is sourced from `Glossary.luau`—ability/action labels (**Surge**, **Dodge**, primary `ATK`, **Rally**, **Oath** prefix), telegraph/reserved tags (`SLAM`, `LOCKED`), floating-text fragments (`Charge`, `Hit`), and the PC key hints shown on mobile buttons; `UiConfig.luau` remains layout-only.

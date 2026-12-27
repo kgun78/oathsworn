@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local ArenaConfig = require(ReplicatedStorage.Shared.Data.ArenaConfig)
+local Glossary = require(ReplicatedStorage.Shared.Data.Glossary)
 -- Shared anchored-Part helper keeps smoothing/collision defaults identical across builders.
 local PartFactory = require(script.Parent.PartFactory)
 local makePart = PartFactory.makePart
@@ -80,7 +81,8 @@ function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: 
 	label.TextStrokeTransparency = 0.2
 	label.Font = Enum.Font.GothamBold
 	label.TextSize = 14
-	label.Text = "✦ Sanctuary Waystone ✦"
+	-- Banner words come from Glossary (SocialHub + Checkpoint); the decorative stars stay here.
+	label.Text = string.format("✦ %s %s ✦", Glossary.SocialHub, Glossary.Checkpoint)
 	label.Parent = gui
 
 	local elapsed = 0

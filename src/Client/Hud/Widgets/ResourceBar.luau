@@ -6,11 +6,18 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local CombatConfig = require(Shared.Data.CombatConfig)
+local Glossary = require(Shared.Data.Glossary)
 local UiConfig = require(Shared.Data.UiConfig)
 local UiStyle = require(script.Parent.Parent.UiStyle)
 
 local ResourceBar = {}
 ResourceBar.__index = ResourceBar
+
+-- Single formatting helper so the Fervor label always reads from Glossary.ClassResource
+-- (uppercased to match the compact pill typography) without duplicating format strings.
+local function formatFervorLabel(fervor: number, maxFervor: number): string
+	return string.format("%s  %d / %d", string.upper(Glossary.ClassResource), fervor, maxFervor)
+end
 
 export type ResourceBar = typeof(setmetatable(
 	{} :: {
@@ -57,7 +64,7 @@ function ResourceBar.new(parent: ScreenGui): ResourceBar
 	fervLabel.TextStrokeTransparency = 0.3
 	fervLabel.Font = Enum.Font.GothamBold
 	fervLabel.TextSize = 11
-	fervLabel.Text = string.format("FERVOR  %d / %d", CombatConfig.StartingFervor, CombatConfig.MaxFervor)
+	fervLabel.Text = formatFervorLabel(CombatConfig.StartingFervor, CombatConfig.MaxFervor)
 	fervLabel.ZIndex = 2
 	fervLabel.Parent = fervTrack
 
@@ -96,7 +103,7 @@ function ResourceBar.update(
 )
 	local ratio = math.clamp(fervor / maxFervor, 0, 1)
 	self.fervorFill.Size = UDim2.fromScale(ratio, 1)
-	self.fervorLabel.Text = string.format("FERVOR  %d / %d", fervor, maxFervor)
+	self.fervorLabel.Text = formatFervorLabel(fervor, maxFervor)
 	self.rallyBadgeLabel.Text = string.format("%d/%d", rallyCharges, maxRallyCharges)
 end
 
