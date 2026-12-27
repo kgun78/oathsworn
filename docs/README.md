@@ -22,11 +22,16 @@ A cross-platform PC & Mobile tactical live-action isometric MMO/ARPG built in st
 ```text
 src/
 ├── Shared/
-│   ├── Data/        # Layer 1: Pure primitive config tables (zero Roblox globals)
-│   └── Core/        # Layer 2: Deterministic 2D (x, z) simulation & unit-tested logic
-├── Server/          # Layer 3: Authoritative server composition root, combat, & arenas
-└── Client/          # Layer 3: Isometric camera, input targeter, & accessible HUD
-tests/               # Lune unit tests validating Layer 2 Core modules offline
+│   ├── Data/                 # Layer 1: Pure primitive config tables (zero Roblox globals)
+│   └── Core/                 # Layer 2: Deterministic 2D (x, z) simulation & unit-tested logic
+├── Server/
+│   ├── Combat/               # EncounterService orchestrator, EncounterState, SnapshotBuilder,
+│   │                         # WaystoneService, IntentRouter, RemoteRegistry, Rigs/
+│   └── Worlds/Dev/TestArena/ # CourtyardGeometry, WaystoneBuilder, PartFactory, TempleLighting
+└── Client/
+    ├── Movement/             # Isometric camera, input acquisition, targeter, movement mapper
+    └── Hud/                  # Accessible HUD widgets, targeting selector, floating text
+tests/                        # Lune unit tests validating Layer 2 Core modules offline
 ```
 
 ---

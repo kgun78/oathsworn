@@ -1,6 +1,7 @@
 --!strict
 -- Layer 3 (Server Domain Handler - Single Responsibility):
 -- Validates incoming client combat/targeting intents and executes CombatController actions.
+-- Clients send intent strings only; all range, cooldown, and resource checks happen here.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -8,7 +9,23 @@ local Shared = ReplicatedStorage.Shared
 local CombatController = require(Shared.Core.CombatController)
 local EnemyController = require(Shared.Core.EnemyController)
 
+local EncounterState = require(script.Parent.EncounterState)
+
 local IntentRouter = {}
+
+-- Rate-limit diagnostics for untrusted remote calls so spammed invalid intents cannot flood logs.
+local WARN_INTERVAL_SECONDS = 2.0
+local lastWarnAtByUserId: { [number]: number } = {}
+
+local function warnRateLimited(player: Player, action: string, reason: string)
+	local now = os.clock()
+	local lastWarnAt = lastWarnAtByUserId[player.UserId] or 0
+	if now - lastWarnAt < WARN_INTERVAL_SECONDS then
+		return
+	end
+	lastWarnAtByUserId[player.UserId] = now
+	warn(string.format("[Oathsworn][IntentRouter] userId=%d action=%s reason=%s", player.UserId, action, reason))
+end
 
 -- Validates and routes a single player combat or targeting intent against the active encounter.
 function IntentRouter.process(
@@ -18,11 +35,13 @@ function IntentRouter.process(
 	arg: unknown,
 	combatRules: CombatController.CombatRules
 )
+	-- Guard: reject non-string payloads before indexing the state tables.
 	if typeof(intent) ~= "string" then
+		warnRateLimited(player, tostring(intent), "NON_STRING_INTENT")
 		return
 	end
 
-	local state: CombatController.CombatState? = encounter.playerStates[player]
+	local state: CombatController.CombatState? = encounter.state.playerStates[player]
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -32,16 +51,14 @@ function IntentRouter.process(
 
 	-- Handle target selection and clearing before checking living combat actions.
 	if intent == "TARGET_SELECT" then
-		if typeof(arg) == "string" then
-			local entry = encounter.enemies[arg]
-			if entry and entry.state.phase ~= "DEFEATED" then
-				encounter.playerTargets[player] = entry.id
-				encounter:sendSnapshot(player, nil, 0, nil)
-			end
+		if typeof(arg) == "string" and EncounterState.selectTarget(encounter.state, player, arg) then
+			encounter:sendSnapshot(player, nil, 0, nil)
+		elseif typeof(arg) ~= "string" then
+			warnRateLimited(player, intent, "INVALID_TARGET_ARG")
 		end
 		return
 	elseif intent == "TARGET_CLEAR" then
-		encounter.playerTargets[player] = nil
+		EncounterState.clearTarget(encounter.state, player)
 		encounter:sendSnapshot(player, nil, 0, nil)
 		return
 	end
@@ -51,11 +68,11 @@ function IntentRouter.process(
 	end
 
 	local attackerPos = { x = root.Position.X, z = root.Position.Z }
-	local target = encounter:getActiveTarget(player)
+	local target = EncounterState.getActiveTarget(encounter.state, player)
 	if not target and (intent == "PRIMARY_ATTACK" or intent == "CAST_Q") then
-		target = encounter:findNearestLivingEnemy(attackerPos)
+		target = EncounterState.findNearestLivingEnemy(encounter.state, attackerPos)
 		if target then
-			encounter.playerTargets[player] = target.id
+			EncounterState.selectTarget(encounter.state, player, target.id)
 		end
 	end
 
@@ -69,20 +86,24 @@ function IntentRouter.process(
 	end
 
 	if not result then
+		if intent ~= "PRIMARY_ATTACK" and intent ~= "CAST_Q" and intent ~= "RALLY" then
+			warnRateLimited(player, intent, "UNKNOWN_INTENT")
+		end
 		return
 	end
-
+	-- Log rejected combat actions but still broadcast the failed result so the HUD updates.
+	if not result.success then
+		warnRateLimited(player, result.action, tostring(result.reason))
+	end
 	if result.success and result.healingDone > 0 then
 		humanoid.Health = state.vitality
 	end
-
 	local hitPos: Vector3? = nil
 	if result.success and result.damageDealt > 0 and target then
 		hitPos = target.rig.primaryPart.Position
 		EnemyController.applyDamage(target.state, result.damageDealt, target.rules)
 		target.rig:flashHit()
 	end
-
 	encounter:sendSnapshot(player, result, 0, hitPos)
 end
 

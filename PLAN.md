@@ -127,16 +127,16 @@ Manual: Play in Studio — WASD movement, click-to-move, chase-attack, Spacebar 
 
 **Goal:** Reduce `EncounterService` to a thin orchestrator, centralize world-builder geometry helpers, and finish sourcing all server-side literals from config.
 
-- [ ] Decompose `src/Server/Combat/EncounterService.luau` (239 lines) into focused collaborators under `src/Server/Combat/`:
+- [x] Decompose `src/Server/Combat/EncounterService.luau` (239 lines) into focused collaborators under `src/Server/Combat/`:
   - `EncounterState.luau` — owns the encounter state table with exported Luau `type` and safe `or defaultValue` fallbacks for persisted data.
   - `WaystoneService.luau` — waystone heal tick, consuming `CombatConfig.WaystoneHealPerSecond` instead of the local constant.
   - `EncounterService.luau` — keeps only orchestration: wave spawning via `EnemyController`, snapshot broadcasting to `RemoteRegistry` remotes, intent dispatch to `IntentRouter`. Target ≤130 lines.
-- [ ] `src/Server/Combat/IntentRouter.luau` — no behavior change; re-verify all five intents (`TARGET_SELECT`, `TARGET_CLEAR`, `PRIMARY_ATTACK`, `CAST_Q`, `RALLY`) validate through `CombatController` and rate-limit untrusted-client logging.
-- [ ] Extract the duplicated `makePart` helper from `src/Server/Worlds/Dev/TestArena/CourtyardGeometry.luau` and `WaystoneBuilder.luau` into `src/Server/Worlds/Dev/TestArena/PartFactory.luau` (single source for anchored-part construction: `TopSurface`/`BottomSurface` smoothing, collision defaults).
-- [ ] Source all TestArena literals from config: palette from `ArenaConfig` (Phase 1 entries), post-effect values from `ArenaConfig` in `TempleLighting.luau`.
-- [ ] `src/Server/Combat/Rigs/MinotaurRig.luau` — read `BASE_TORSO_COLOR`/`HIT_FLASH_COLOR` from the new `UiConfig`/`ArenaConfig` entries instead of module-local literals.
-- [ ] Document the RemoteRegistry split in `src/Server/README.md`: server creates, client consumes; names sourced from `CombatConfig` on both sides.
-- [ ] Update `src/Server/README.md` and root `README.md` structure diagrams.
+- [x] `src/Server/Combat/IntentRouter.luau` — no behavior change; re-verify all five intents (`TARGET_SELECT`, `TARGET_CLEAR`, `PRIMARY_ATTACK`, `CAST_Q`, `RALLY`) validate through `CombatController` and rate-limit untrusted-client logging.
+- [x] Extract the duplicated `makePart` helper from `src/Server/Worlds/Dev/TestArena/CourtyardGeometry.luau` and `WaystoneBuilder.luau` into `src/Server/Worlds/Dev/TestArena/PartFactory.luau` (single source for anchored-part construction: `TopSurface`/`BottomSurface` smoothing, collision defaults).
+- [x] Source all TestArena literals from config: palette from `ArenaConfig` (Phase 1 entries), post-effect values from `ArenaConfig` in `TempleLighting.luau`.
+- [x] `src/Server/Combat/Rigs/MinotaurRig.luau` — read `BASE_TORSO_COLOR`/`HIT_FLASH_COLOR` from the new `UiConfig`/`ArenaConfig` entries instead of module-local literals.
+- [x] Document the RemoteRegistry split in `src/Server/README.md`: server creates, client consumes; names sourced from `CombatConfig` on both sides.
+- [x] Update `src/Server/README.md` and root `README.md` structure diagrams.
 
 **Verification:**
 ```powershell

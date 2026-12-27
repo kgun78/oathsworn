@@ -37,31 +37,43 @@ function TempleLighting.apply()
 	Lighting.ColorShift_Top =
 		Color3.fromRGB(ArenaConfig.SunColorRGB.r, ArenaConfig.SunColorRGB.g, ArenaConfig.SunColorRGB.b)
 	Lighting.GlobalShadows = true
-	Lighting.EnvironmentDiffuseScale = 0.85
-	Lighting.EnvironmentSpecularScale = 0.9
+	Lighting.EnvironmentDiffuseScale = ArenaConfig.EnvironmentDiffuseScale
+	Lighting.EnvironmentSpecularScale = ArenaConfig.EnvironmentSpecularScale
 
 	clearPostProcessing()
 
 	local atmosphere = Instance.new("Atmosphere")
 	atmosphere.Density = ArenaConfig.AtmosphereDensity
-	atmosphere.Offset = 0.2
-	atmosphere.Color = Color3.fromRGB(245, 215, 175)
-	atmosphere.Decay = Color3.fromRGB(165, 130, 115)
-	atmosphere.Glare = 0.35
+	atmosphere.Offset = ArenaConfig.AtmosphereOffset
+	atmosphere.Color = Color3.fromRGB(
+		ArenaConfig.AtmosphereColorRGB.r,
+		ArenaConfig.AtmosphereColorRGB.g,
+		ArenaConfig.AtmosphereColorRGB.b
+	)
+	atmosphere.Decay = Color3.fromRGB(
+		ArenaConfig.AtmosphereDecayRGB.r,
+		ArenaConfig.AtmosphereDecayRGB.g,
+		ArenaConfig.AtmosphereDecayRGB.b
+	)
+	atmosphere.Glare = ArenaConfig.AtmosphereGlare
 	atmosphere.Haze = ArenaConfig.AtmosphereHaze
 	atmosphere.Parent = Lighting
 
 	local bloom = Instance.new("BloomEffect")
-	bloom.Intensity = 0.45
-	bloom.Size = 24
-	bloom.Threshold = 1.15
+	bloom.Intensity = ArenaConfig.BloomIntensity
+	bloom.Size = ArenaConfig.BloomSize
+	bloom.Threshold = ArenaConfig.BloomThreshold
 	bloom.Parent = Lighting
 
 	local colorCorrection = Instance.new("ColorCorrectionEffect")
-	colorCorrection.Brightness = 0.03
-	colorCorrection.Contrast = 0.14
-	colorCorrection.Saturation = 0.16
-	colorCorrection.TintColor = Color3.fromRGB(255, 248, 238)
+	colorCorrection.Brightness = ArenaConfig.ColorCorrectionBrightness
+	colorCorrection.Contrast = ArenaConfig.ColorCorrectionContrast
+	colorCorrection.Saturation = ArenaConfig.ColorCorrectionSaturation
+	colorCorrection.TintColor = Color3.fromRGB(
+		ArenaConfig.ColorCorrectionTintRGB.r,
+		ArenaConfig.ColorCorrectionTintRGB.g,
+		ArenaConfig.ColorCorrectionTintRGB.b
+	)
 	colorCorrection.Parent = Lighting
 end
 

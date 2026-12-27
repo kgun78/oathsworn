@@ -3,12 +3,23 @@
 Authoritative server composition roots and domain adapters bridging Roblox Services to `Shared/Core/`.
 
 ## Rules
-* **Intent-Only Networking:** Clients send action intents (`PRIMARY_ATTACK`, `CAST_Q`, `RALLY`, `TARGET_SELECT`); the server validates range, cooldowns, and resources via `Shared/Core/` before mutating state.
-* **Explicit Rule Mapping:** Translate `PascalCase` `Shared/Data/` configs into `camelCase` `Shared/Core/` contracts via dedicated mapper modules.
+* **Intent-Only Networking:** Clients send action intents (`TARGET_SELECT`, `TARGET_CLEAR`, `PRIMARY_ATTACK`, `CAST_Q`, `RALLY`) and never damage numbers or cooldown overrides; the server validates range, cooldowns, and resources via `Shared/Core/` before mutating state.
+* **Explicit Rule Mapping:** Translate `PascalCase` `Shared/Data/` configs into `camelCase` `Shared/Core/` contracts via dedicated mapper modules (`CombatRulesMapper`).
+* **RemoteRegistry Split (Server Creates / Client Consumes):** `Combat/RemoteRegistry.luau` is the only code that creates the `Remotes` folder plus the `CombatIntent` (client → server) and `CombatFeedback` (server → client) `RemoteEvent` instances. Every instance name is read from `Shared/Data/CombatConfig.luau` (`RemotesFolderName`, `CombatIntentName`, `CombatFeedbackName`), and `Client/CombatHud.client.luau` waits for the same config-sourced names, so renaming a remote in one config place keeps both sides in sync.
+* **Rate-Limited Diagnostics:** Untrusted remote rejections in `IntentRouter` are logged through `warn` with `userId`, `action`, and `reason`, throttled per player to prevent log flooding.
 
 ## Structure
-* **`ArenaBuilder.server.luau` -> `Worlds/Dev/TestArena/`:** Builds the Greek courtyard geometry, Waystone checkpoint, training dummies, and Temple Minotaur spawn.
-* **`CombatServer.server.luau` -> `Combat/`:**
+* **`ArenaBuilder.server.luau` → `Worlds/Dev/TestArena/`:**
+  * `CourtyardGeometry.luau`: Builds the Greek marble courtyard, perimeter columns, bronze floor inlays, and braziers from `ArenaConfig` palette entries.
+  * `WaystoneBuilder.luau`: Builds the bobbing Sanctuary Waystone checkpoint from `ArenaConfig` coordinates and palette entries; disconnects its animation on zone destroy.
+  * `PartFactory.luau`: Shared anchored-`Part` constructor (smoothing, collision, and shape defaults) consumed by both TestArena builders.
+  * `TempleLighting.luau`: Applies golden-hour `Lighting`, `Atmosphere`, `BloomEffect`, and `ColorCorrectionEffect` values sourced from `ArenaConfig`.
+* **`CombatServer.server.luau` → `Combat/`:**
   * `CombatRulesMapper.luau`: Maps `CombatConfig` and `EnemyConfig` into `Core` rule structs.
-  * `IntentRouter.luau`: Validates and dispatches client `CombatIntent` remote calls.
-  * `EnemyDirector.luau`: Steps enemy AI, drives 3D rig movement/telegraphs, and replicates `CombatFeedback`.
+  * `EncounterService.luau`: Thin orchestrator (≤130 lines) that wires player sessions, enemy registration, heartbeat stepping, snapshot broadcasts, and intent dispatch.
+  * `EncounterState.luau`: Owns typed encounter state tables (player combat states, active targets, enemies, last phases) with safe `or` fallback defaults.
+  * `SnapshotBuilder.luau`: Builds authoritative HUD/combat feedback payloads from encounter state without firing remotes.
+  * `WaystoneService.luau`: Applies Sanctuary Waystone recovery ticks using `CombatConfig.WaystoneHealPerSecond` and `ArenaConfig` aura bounds.
+  * `IntentRouter.luau`: Validates all five client intents and dispatches them through `CombatController` / `EnemyController`; logs rejected payloads at a rate-limited cadence.
+  * `RemoteRegistry.luau`: Creates the shared `Remotes` folder and combat `RemoteEvent`s using `CombatConfig` names.
+  * `Rigs/MinotaurRig.luau`: Manages the Temple Minotaur 3D model, hit-flash palette from `UiConfig`, and accessible ground telegraph.

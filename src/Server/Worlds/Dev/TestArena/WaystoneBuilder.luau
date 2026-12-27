@@ -6,36 +6,19 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local ArenaConfig = require(ReplicatedStorage.Shared.Data.ArenaConfig)
+-- Shared anchored-Part helper keeps smoothing/collision defaults identical across builders.
+local PartFactory = require(script.Parent.PartFactory)
+local makePart = PartFactory.makePart
 
 local WaystoneBuilder = {}
 
-local IVORY_MARBLE = Color3.fromRGB(224, 216, 202)
-local DARK_SLATE_TRIM = Color3.fromRGB(64, 68, 78)
-local WAYSTONE_CYAN = Color3.fromRGB(70, 225, 255)
-
--- Helper: creates an anchored Part inside `parent`.
-local function makePart(
-	parent: Instance,
-	name: string,
-	size: Vector3,
-	cframe: CFrame,
-	color: Color3,
-	material: Enum.Material,
-	canCollide: boolean
-): Part
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Size = size
-	part.CFrame = cframe
-	part.Color = color
-	part.Material = material
-	part.Anchored = true
-	part.CanCollide = canCollide
-	part.TopSurface = Enum.SurfaceType.Smooth
-	part.BottomSurface = Enum.SurfaceType.Smooth
-	part.Parent = parent
-	return part
-end
+-- World palette is sourced from Layer 1 ArenaConfig so visual tuning remains data-driven.
+local IVORY_MARBLE =
+	Color3.fromRGB(ArenaConfig.IvoryMarbleRGB.r, ArenaConfig.IvoryMarbleRGB.g, ArenaConfig.IvoryMarbleRGB.b)
+local DARK_SLATE_TRIM =
+	Color3.fromRGB(ArenaConfig.DarkSlateTrimRGB.r, ArenaConfig.DarkSlateTrimRGB.g, ArenaConfig.DarkSlateTrimRGB.b)
+local WAYSTONE_CYAN =
+	Color3.fromRGB(ArenaConfig.WaystoneCyanRGB.r, ArenaConfig.WaystoneCyanRGB.g, ArenaConfig.WaystoneCyanRGB.b)
 
 -- Builds the Waystone inside `zoneFolder` and automatically disconnects its animation when `zoneFolder` is destroyed.
 function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: number }?)
@@ -49,6 +32,7 @@ function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: 
 		CFrame.new(wx, 0.5, wz),
 		DARK_SLATE_TRIM,
 		Enum.Material.Slate,
+		nil,
 		true
 	)
 	makePart(
@@ -58,6 +42,7 @@ function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: 
 		CFrame.new(wx, 4.1, wz),
 		IVORY_MARBLE,
 		Enum.Material.Marble,
+		nil,
 		true
 	)
 
@@ -69,6 +54,7 @@ function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: 
 		CFrame.new(origin) * CFrame.Angles(math.rad(45), math.rad(45), 0),
 		WAYSTONE_CYAN,
 		Enum.Material.Neon,
+		nil,
 		false
 	)
 

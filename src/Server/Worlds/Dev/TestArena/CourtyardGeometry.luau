@@ -7,39 +7,21 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local ArenaConfig = require(ReplicatedStorage.Shared.Data.ArenaConfig)
+-- Shared anchored-Part helper keeps smoothing/collision defaults identical across builders.
+local PartFactory = require(script.Parent.PartFactory)
+local makePart = PartFactory.makePart
 
 local CourtyardGeometry = {}
 
-local IVORY_MARBLE = Color3.fromRGB(224, 216, 202)
-local WARM_LIMESTONE = Color3.fromRGB(192, 180, 162)
-local GILDED_BRONZE = Color3.fromRGB(186, 142, 74)
-local DARK_SLATE_TRIM = Color3.fromRGB(64, 68, 78)
-
--- Helper: creates an anchored structural Part inside `parent`.
-local function makePart(
-	parent: Instance,
-	name: string,
-	size: Vector3,
-	cframe: CFrame,
-	color: Color3,
-	material: Enum.Material,
-	shape: Enum.PartType?,
-	canCollide: boolean?
-): Part
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Size = size
-	part.CFrame = cframe
-	part.Color = color
-	part.Material = material
-	part.Shape = shape or Enum.PartType.Block
-	part.Anchored = true
-	part.CanCollide = if canCollide ~= nil then canCollide else true
-	part.TopSurface = Enum.SurfaceType.Smooth
-	part.BottomSurface = Enum.SurfaceType.Smooth
-	part.Parent = parent
-	return part
-end
+-- World palette is sourced from Layer 1 ArenaConfig so visual tuning remains data-driven.
+local IVORY_MARBLE =
+	Color3.fromRGB(ArenaConfig.IvoryMarbleRGB.r, ArenaConfig.IvoryMarbleRGB.g, ArenaConfig.IvoryMarbleRGB.b)
+local WARM_LIMESTONE =
+	Color3.fromRGB(ArenaConfig.WarmLimestoneRGB.r, ArenaConfig.WarmLimestoneRGB.g, ArenaConfig.WarmLimestoneRGB.b)
+local GILDED_BRONZE =
+	Color3.fromRGB(ArenaConfig.GildedBronzeRGB.r, ArenaConfig.GildedBronzeRGB.g, ArenaConfig.GildedBronzeRGB.b)
+local DARK_SLATE_TRIM =
+	Color3.fromRGB(ArenaConfig.DarkSlateTrimRGB.r, ArenaConfig.DarkSlateTrimRGB.g, ArenaConfig.DarkSlateTrimRGB.b)
 
 -- Helper: constructs a lit bronze fire brazier at (bx, bz).
 local function buildBrazier(parent: Instance, index: number, bx: number, bz: number)
