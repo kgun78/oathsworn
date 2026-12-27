@@ -1,79 +1,69 @@
 --!strict
--- Layer 3 (Client Input Listener - Single Responsibility):
--- Reads WASD/Arrow movement keys, triggers Spacebar dodge, fires the Fervor Surge
--- spender (`CAST_Q`) on Right-Click (MouseButton2), and forwards Left-Click/Tap to ClickMoveTargeter.
+-- Layer 3 (Client Input Translation - Single Responsibility):
+-- Converts a 2D screen-space pointer position into a world-space ground hit descriptor
+-- using a cached RaycastParams filter. Owns no input listeners and no gameplay state:
+-- MovementInput acquires intents, and TargetingResolver decides what a hit means.
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
-
-local Shared = ReplicatedStorage.Shared
-local MovementConfig = require(Shared.Data.MovementConfig)
-local MovementController = require(Shared.Core.MovementController)
-local ClickMoveTargeter = require(script.Parent.ClickMoveTargeter)
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
 
 local ClickMoveInput = {}
 ClickMoveInput.__index = ClickMoveInput
 
+-- Local geometry invariant: clicks that miss every world surface within this stud distance
+-- are treated as invalid clicks rather than projecting an arbitrarily distant point.
+local MAX_RAY_DISTANCE = 500
+
+export type WorldClick = {
+	x: number,
+	z: number,
+	instance: Instance,
+}
+
 export type ClickMoveInput = typeof(setmetatable(
 	{} :: {
-		state: MovementController.MovementState,
-		combatIntentRemote: RemoteEvent,
-		targeter: ClickMoveTargeter.ClickMoveTargeter,
+		rayParams: RaycastParams,
 	},
 	ClickMoveInput
 ))
 
--- Returns planar keyboard movement intent (-1..1 on X and Z).
-function ClickMoveInput.readKeyboardAxis(): MovementController.Vec2
-	local x, z = 0, 0
-	if UserInputService:IsKeyDown(Enum.KeyCode.W) or UserInputService:IsKeyDown(Enum.KeyCode.Up) then
-		z -= 1
-	end
-	if UserInputService:IsKeyDown(Enum.KeyCode.S) or UserInputService:IsKeyDown(Enum.KeyCode.Down) then
-		z += 1
-	end
-	if UserInputService:IsKeyDown(Enum.KeyCode.A) or UserInputService:IsKeyDown(Enum.KeyCode.Left) then
-		x -= 1
-	end
-	if UserInputService:IsKeyDown(Enum.KeyCode.D) or UserInputService:IsKeyDown(Enum.KeyCode.Right) then
-		x += 1
-	end
-	return { x = x, z = z }
+-- Constructs the reusable raycast filter. Constructor only allocates configuration and
+-- performs no scene reads or instance parenting.
+function ClickMoveInput.new(): ClickMoveInput
+	local rayParams = RaycastParams.new()
+	rayParams.FilterType = Enum.RaycastFilterType.Exclude
+	return setmetatable({ rayParams = rayParams }, ClickMoveInput)
 end
 
--- Binds keyboard dodge, Right-Click Fervor Surge, and Left-Click move/attack listeners.
-function ClickMoveInput.new(state: MovementController.MovementState, combatIntentRemote: RemoteEvent): ClickMoveInput
-	local self = setmetatable({
-		state = state,
-		combatIntentRemote = combatIntentRemote,
-		targeter = ClickMoveTargeter.new(state, combatIntentRemote),
-	}, ClickMoveInput)
+-- Translates a screen-space pointer position into the first world hit descriptor.
+-- Returns nil when the camera is unavailable or the ray hits nothing. The local character
+-- is excluded every call so clicking through the hero hits terrain/enemies behind them;
+-- visual indicators set `CanQuery = false` and need no explicit exclusion list here.
+function ClickMoveInput.raycastScreenPoint(self: ClickMoveInput, screenPos: Vector3): WorldClick?
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return nil
+	end
 
-	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if gameProcessed then
-			return
-		end
+	local character = Players.LocalPlayer.Character
+	self.rayParams.FilterDescendantsInstances = if character then { character } else {}
 
-		if input.KeyCode == Enum.KeyCode.Space then
-			local axis = ClickMoveInput.readKeyboardAxis()
-			MovementController.tryDodge(self.state, axis, MovementConfig.DodgeDuration)
-		elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
-			-- Unleashes the Fervor-powered Surge spender (`CAST_Q`) on Right-Click.
-			self.combatIntentRemote:FireServer("CAST_Q")
-		elseif
-			input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.Touch
-		then
-			self.targeter:handlePointerClick(input.Position)
-		end
-	end)
+	local unitRay = camera:ScreenPointToRay(screenPos.X, screenPos.Y)
+	local result = Workspace:Raycast(unitRay.Origin, unitRay.Direction * MAX_RAY_DISTANCE, self.rayParams)
+	if not result then
+		return nil
+	end
 
-	return self
+	return {
+		x = result.Position.X,
+		z = result.Position.Z,
+		instance = result.Instance,
+	}
 end
 
--- Delegates per-frame target chase and ground ring updates to ClickMoveTargeter.
-function ClickMoveInput.syncVisuals(self: ClickMoveInput)
-	self.targeter:syncVisuals()
+-- Clears cached filter references when the owning client system is torn down.
+function ClickMoveInput.destroy(self: ClickMoveInput)
+	self.rayParams.FilterDescendantsInstances = {}
 end
 
 return ClickMoveInput

@@ -102,17 +102,17 @@ Manual: grep `src/Client` and `src/Server` for remaining `Color3.fromRGB(` liter
 
 **Goal:** Separate input acquisition from movement/targeting logic on the client so each module owns exactly one responsibility and PC/mobile input paths are symmetric.
 
-- [ ] Split `src/Client/Movement/ClickMoveInput.luau` into:
+- [x] Split `src/Client/Movement/ClickMoveInput.luau` into:
   - `src/Client/Movement/MovementInput.luau` (**currently an empty 0-line file — repurpose it, don't delete**) as the sole input-acquisition module: exposes `readKeyboardAxis()` (WASD/arrows → planar `(x, z)` intent), Spacebar dodge intent, and RMB `CAST_Q` / LMB tap forwarding. It emits structured intent tables only; no raycasts, no scene reads.
   - Keep click-to-world raycast translation in `ClickMoveInput.luau` (screen point → world `(x, z)` via `rayParams`), reduced to pure input→coordinate math.
-- [ ] Split `src/Client/Movement/ClickMoveTargeter.luau` into:
+- [x] Split `src/Client/Movement/ClickMoveTargeter.luau` into:
   - `src/Client/Movement/TargetingResolver.luau` (new): mutable gameplay-targeting state (`chasedEnemyId`, `pendingAttackOnArrive`) and the chase/arrive state machine, deterministic where possible.
   - `ClickMoveTargeter.luau`: retains only visual feedback — move marker, selection ring using `UiConfig.SelectionRingRGB` (Phase 1) with shape/icon pairing per the telegraph rule.
   - Clean up both halves with explicit `.new()` / `:start()` / `:destroy()` lifecycle; no side effects in constructors.
-- [ ] `src/Client/IsometricMovement.client.luau` — replace the `18 * dt` literal with `MovementConfig.CameraLerpSharpness` and move the inline PascalCase→camelCase config mapping into a dedicated `src/Client/Movement/MovementRulesMapper.luau` mirroring the `src/Server/Combat/CombatRulesMapper.luau` pattern (Layer 1 `PascalCase` → camelCase rule contract).
-- [ ] `src/Client/Movement/IsometricCamera.luau` — consume `MovementConfig.CameraDefaultFOV` instead of the module-local `DEFAULT_CAMERA_FOV`.
-- [ ] `src/Client/Movement/ClickMoveTargeter.luau` / `TargetSelector` ring color — consume `UiConfig.SelectionRingRGB`; pair ring color with a distinct shape so selection is never color-only.
-- [ ] Update `src/Client/README.md` structure section with the new/repurposed files.
+- [x] `src/Client/IsometricMovement.client.luau` — replace the `18 * dt` literal with `MovementConfig.CameraLerpSharpness` and move the inline PascalCase→camelCase config mapping into a dedicated `src/Client/Movement/MovementRulesMapper.luau` mirroring the `src/Server/Combat/CombatRulesMapper.luau` pattern (Layer 1 `PascalCase` → camelCase rule contract).
+- [x] `src/Client/Movement/IsometricCamera.luau` — consume `MovementConfig.CameraDefaultFOV` instead of the module-local `DEFAULT_CAMERA_FOV`.
+- [x] `src/Client/Movement/ClickMoveTargeter.luau` / `TargetSelector` ring color — consume `UiConfig.SelectionRingRGB`; pair ring color with a distinct shape so selection is never color-only.
+- [x] Update `src/Client/README.md` structure section with the new/repurposed files.
 
 **Verification:**
 ```powershell
