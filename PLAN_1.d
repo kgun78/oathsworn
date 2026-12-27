@@ -155,25 +155,25 @@ the remaining Core behavior test.
 
 ### Tasks
 
-- [ ] **3.1 Fix `src/Client/CombatHud.client.luau:65`** comment to reference
+- [x] **3.1 Fix `src/Client/CombatHud.client.luau:65`** comment to reference
   `Movement/MovementInput.luau` (not `ClickMoveInput.luau`) as the RMB Surge owner.
-- [ ] **3.2 Fix `src/Shared/Data/ArenaConfig.luau:53`** comment: post-processing
+- [x] **3.2 Fix `src/Shared/Data/ArenaConfig.luau:53`** comment: post-processing
   tuning is already consumed by `TempleLighting.luau` (drop "once wired in Phase 3").
-- [ ] **3.3 Fix `src/Shared/Core/README.md`:**
+- [x] **3.3 Fix `src/Shared/Core/README.md`:**
   - change the Mandatory Unit Tests rule to state `tests/run_all.luau` auto-discovers
     `*.spec.luau` alphabetically (no manual registration),
   - add/confirm a direct spec for `Behaviors/SlamBehavior.luau` so the "every module"
     wording is true: add `tests/SlamBehavior.spec.luau` covering `begin` forward
     offset, `stepWindup` countdown/clamp at impact, and `isHit` inside/outside the
     radius boundary; end with `return true`.
-- [ ] **3.4 Fix `docs/README.md` quality-gate section:** make the documented steps
+- [x] **3.4 Fix `docs/README.md` quality-gate section:** make the documented steps
   match `check.ps1` exactly (StyLua, `selene_core` on Data/Core, `selene` on src,
   Lune tests). Remove or correct the `luau-analyze` claim unless that command is
   actually added to `check.ps1` and `.git/hooks/pre-commit` in the same change.
-- [ ] **3.5 Sync project trees:** add `src/Shared/Data/Eras/` (README placeholders)
+- [x] **3.5 Sync project trees:** add `src/Shared/Data/Eras/` (README placeholders)
   to the structure blocks in `README.md` and `docs/README.md`; ensure every tracked
   module is represented.
-- [ ] **3.6 Review `docs/SESSION_HANDOFF_20261225.md`** for stale references
+- [x] **3.6 Review `docs/SESSION_HANDOFF_20261225.md`** for stale references
   (e.g., old HUD/input descriptions); mark historical or update only factual
   architecture pointers so docs do not contradict the current tree.
 

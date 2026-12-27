@@ -1,17 +1,26 @@
 # Oathsworn — Engineering & Architecture Handoff
 
+> **Historical note (Dec 25, 2026 snapshot):** This handoff records an earlier
+> milestone and is kept for history. Several pointers below were later superseded:
+> Layer 2 now lives in `src/Shared/Core/` (no `src/Shared/Domain/`); current
+> simulations are `CombatController`, `MovementController`, `EnemyController`,
+> `TargetingResolver`, `EncounterState`, and `Behaviors/SlamBehavior`; client input
+> acquisition moved to `src/Client/Movement/MovementInput.luau`; and `check.ps1`
+> now runs StyLua, `selene_core` on Data/Core, `selene` on `src/`, and Lune tests.
+> Use root `README.md`, `docs/README.md`, and `PLAN.md` for the current tree.
+
 ## 1. Project Overview & Toolchain
 * **Project:** *Oathsworn* (Roblox ARPG / Soulslike-lite combat prototype)
 * **Local Repository Path:** `c:\users\kevin\dev\oathsworn`
 * **Sync & Quality Toolchain:**
   * **Rojo** (`default.project.json` + `sourcemap.json`) for filesystem-to-Studio syncing
   * **Luau (`--!strict`)** with static dot-path `require(...)` resolution for `luau-lsp`
-  * **Quality Gate Script (`.\check.ps1`)** running `luau-lsp`, `selene`, and `stylua`
+  * **Quality Gate Script (`./check.ps1`)** running StyLua, `selene_core` (Data/Core), `selene` (`src/`), and Lune tests (at the time of this handoff it was described as `luau-lsp`, `selene`, and `stylua`)
 * **Design Philosophy (3-Layer Clean Architecture + Java Clean Code):**
   * Apply Single Responsibility Principle (`SRP`), explicit typed interfaces, zero magic numbers, and keep individual modules concise (~30–120 lines) so each file fits on a single screen and isolates debugging.
 * **Clean Coding Conventions:** Enforce Single Responsibility (SRP), small cohesive functions, self-documenting names, explicit --!strict types, and guard clauses—keeping every file under ~120 lines with zero magic numbers or side-effecting constructors.
   * **Layer 1 (`src/Shared/Data/`):** Pure immutable configuration tables (`CombatConfig.luau`, `UiConfig.luau`) with zero runtime dependencies.
-  * **Layer 2 (`src/Shared/Domain/`):** Pure deterministic simulation (`CombatEngine.luau`, `EnemySession.luau`) decoupled from Roblox `Instance`s.
+  * **Layer 2 (`src/Shared/Core/`):** Pure deterministic simulation (`CombatController.luau`, `MovementController.luau`, `EnemyController.luau`, `Behaviors/SlamBehavior.luau`, etc.) decoupled from Roblox `Instance`s. *(Historical note: at handoff time this layer was planned as `src/Shared/Domain/` with `CombatEngine.luau`/`EnemySession.luau`; those paths do not exist in the current tree.)*
   * **Layer 3 (`src/Server/` & `src/Client/`):** Authoritative server validation/orchestration and minimalist 4-zone presentation HUD.
 
 ---

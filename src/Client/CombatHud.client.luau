@@ -91,7 +91,7 @@ end, function()
 end)
 
 -- 3. Route keyboard and mouse inputs (`Escape`, `LMB` Click-to-Target, `F` Rally).
--- Note: Right-Click (`MouseButton2`) Fervor Surge is handled in `Movement/ClickMoveInput.luau`.
+-- Note: Right-Click (`MouseButton2`) Fervor Surge is handled in `Movement/MovementInput.luau`.
 UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 	if input.KeyCode == Enum.KeyCode.Escape then
 		selector:clear()

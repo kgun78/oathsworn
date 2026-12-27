@@ -5,7 +5,7 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 ## Rules
 * **Strict Typing & Isolation:** Every file begins with `--!strict` and contains **zero** Roblox globals (`game`, `workspace`, `Instance`, `Vector3`, `CFrame`, `task`). Enforced by `selene --config selene_core.toml`.
 * **Event-Driven Output:** Return structured domain result tables rather than spawning VFX, UI, or audio directly.
-* **Mandatory Unit Tests:** Every module here must have a matching `<ModuleName>.spec.luau` file registered in `tests/run_all.luau`.
+* **Mandatory Unit Tests:** Every module here must have a matching `<ModuleName>.spec.luau` file, including `Behaviors/SlamBehavior.luau` -> `tests/SlamBehavior.spec.luau`. `tests/run_all.luau` auto-discovers all `*.spec.luau` files alphabetically (no manual registration).
 
 ## Modules
 * **`CombatController.luau`:** Player combat state, 3-hit primary combo sequencing, Fervor builder/Surge spender validation, Rally healing, and Burden stacks.

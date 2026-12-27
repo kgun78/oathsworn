@@ -50,7 +50,7 @@ local ArenaConfig = {
 	AtmosphereGlare = 0.35,
 	AtmosphereHaze = 1.4,
 
-	-- Post-processing tuning (consumed by TempleLighting once wired in Phase 3)
+	-- Post-processing tuning (consumed by TempleLighting)
 	BloomIntensity = 0.45,
 	BloomSize = 24,
 	BloomThreshold = 1.15,

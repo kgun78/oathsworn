@@ -26,6 +26,7 @@ src/
 │   │   ├── ArenaConfig.luau  # Courtyard geometry, world palette, atmosphere/post-processing
 │   │   ├── CombatConfig.luau # Combat tuning, Waystone heal rate, shared remote names
 │   │   ├── EnemyConfig.luau  # Enemy stats, aggro/leash, slam telegraph tuning
+│   │   ├── Eras/             # Era content packs (README placeholders: Greek/)
 │   │   ├── Glossary.luau     # Canonical player-facing terminology
 │   │   ├── MovementConfig.luau # Walk/dodge tuning and isometric camera settings
 │   │   └── UiConfig.luau     # HUD layout, palette, floating text, Minotaur/telegraph colors
@@ -50,7 +51,7 @@ src/
     │                         # TargetingResolver, ClickMoveTargeter, MovementRulesMapper
     └── Hud/                  # UiStyle, Widgets/, Targeting/, Effects/
 tests/                        # Lune specs: CombatController, EnemyController, MovementController,
-                              # TargetingResolver, EncounterState (auto-discovered by run_all.luau)
+                              # TargetingResolver, EncounterState, SlamBehavior (auto-discovered by run_all.luau)
 ```
 
 ---
@@ -63,14 +64,16 @@ tests/                        # Lune specs: CombatController, EnemyController, M
    ```
    Then connect via **Plugins -> Rojo -> Connect** in Roblox Studio.
 
-2. **Run Static Analysis, Linting, & Unit Tests:**
+2. **Run Formatting, Linting, & Unit Tests:**
    ```powershell
    rojo sourcemap default.project.json -o sourcemap.json
-   .\(\check.\)ps1
+   ./check.ps1
    ```
-   * **`luau-analyze`:** Validates `--!strict` types across the entire project using `sourcemap.json`.
-   * **`selene`:** Enforces zero Roblox engine globals inside `src/Shared/Core/` via `selene_core.toml`.
-   * **`lune`:** Runs `tests/run_all.luau` outside Studio to verify combat, enemy AI, and movement math.
+   `check.ps1` runs four steps in order:
+   * **StyLua:** Formats `src/` and `tests/` (`stylua src/ tests/`).
+   * **`selene_core`:** Lints the pure-Layer-1/2 directories `src/Shared/Data/` and `src/Shared/Core/` with `selene_core.toml`, enforcing zero Roblox globals.
+   * **`selene`:** Lints the full `src/` tree with `selene.toml` (Roblox-aware rules for Layer 3).
+   * **`lune`:** Runs `tests/run_all.luau` outside Studio, auto-discovering and running every `tests/*.spec.luau` file alphabetically to verify combat, enemy AI, movement, targeting, encounter state, and slam behavior.
 
 ---
 
