@@ -4,6 +4,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CombatConfig = require(ReplicatedStorage.Shared.Data.CombatConfig)
+
 export type CombatRemotes = {
 	combatIntent: RemoteEvent,
 	combatFeedback: RemoteEvent,
@@ -11,23 +13,24 @@ export type CombatRemotes = {
 
 local RemoteRegistry = {}
 
--- Initializes the `Remotes` folder in ReplicatedStorage (clearing stale instances on reload).
+-- Initializes the shared Remotes folder in ReplicatedStorage (clearing stale instances on reload).
+-- All instance names come from CombatConfig so Client consumers can look up the exact same keys.
 function RemoteRegistry.create(): CombatRemotes
-	local existing = ReplicatedStorage:FindFirstChild("Remotes")
+	local existing = ReplicatedStorage:FindFirstChild(CombatConfig.RemotesFolderName)
 	if existing then
 		existing:Destroy()
 	end
 
 	local folder = Instance.new("Folder")
-	folder.Name = "Remotes"
+	folder.Name = CombatConfig.RemotesFolderName
 	folder.Parent = ReplicatedStorage
 
 	local intent = Instance.new("RemoteEvent")
-	intent.Name = "CombatIntent"
+	intent.Name = CombatConfig.CombatIntentName
 	intent.Parent = folder
 
 	local feedback = Instance.new("RemoteEvent")
-	feedback.Name = "CombatFeedback"
+	feedback.Name = CombatConfig.CombatFeedbackName
 	feedback.Parent = folder
 
 	return {

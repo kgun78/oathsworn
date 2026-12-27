@@ -15,8 +15,6 @@ local MovementController = require(Shared.Core.MovementController)
 local IsometricCamera = {}
 IsometricCamera.__index = IsometricCamera
 
-local DEFAULT_CAMERA_FOV = 70
-
 export type IsometricCamera = typeof(setmetatable(
 	{} :: {
 		offsetVector: Vector3,
@@ -51,7 +49,8 @@ function IsometricCamera.new(): IsometricCamera
 	local camera = Workspace.CurrentCamera
 	if camera then
 		camera.CameraType = Enum.CameraType.Scriptable
-		camera.FieldOfView = DEFAULT_CAMERA_FOV
+		-- Field of view comes from Layer 1 MovementConfig so camera tuning is centralized.
+		camera.FieldOfView = MovementConfig.CameraDefaultFOV
 	end
 
 	return setmetatable({
@@ -81,7 +80,7 @@ function IsometricCamera.update(self: IsometricCamera, dt: number, rootPos: Vect
 	if camera.CameraType ~= Enum.CameraType.Scriptable then
 		camera.CameraType = Enum.CameraType.Scriptable
 	end
-	camera.FieldOfView = DEFAULT_CAMERA_FOV
+	camera.FieldOfView = MovementConfig.CameraDefaultFOV
 	camera.CFrame = CFrame.lookAt(smoothedFocus + self.offsetVector, smoothedFocus)
 end
 

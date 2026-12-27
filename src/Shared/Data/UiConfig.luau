@@ -43,6 +43,34 @@ local UiConfig = {
 		{ id = "RALLY", key = "F", label = "RALLY", dx = -126, dy = -4, isPrimary = false },
 	},
 
+	-- 4. 3D World Targeting & World-Space Feedback Visuals
+	-- Shared cyan ring color used for click-to-move destination markers (and available to the
+	-- enemy selection ring) so both targeting visuals stay visually consistent. Accessibility
+	-- note: pair this color with a distinct ring shape/icon at call sites; never color alone.
+	SelectionRingRGB = { r = 90, g = 225, b = 255 },
+
+	-- Floating 3D combat text popups (damage/heal numbers above enemies and the hero).
+	-- A fixed-seed RNG + discrete rise steps keeps the original ~0.6s popup timing and
+	-- +/-1.5 stud horizontal jitter while avoiding global unseeded math.random state.
+	FloatingText = {
+		AnchorSize = 0.2, -- Invisible anchor Part dimensions (studs)
+		SpawnHeightOffset = 3.5, -- Vertical offset above the target's world position (studs)
+		JitterBound = 15, -- Horizontal jitter bound in tenths of a stud
+		JitterScale = 0.1, -- Converts JitterBound into studs (15 * 0.1 = 1.5 studs)
+		RandomSeed = 1729, -- Fixed seed for reproducible popup jitter across playtests
+		BillboardWidth = 160, -- BillboardGui width in pixels
+		BillboardHeight = 40, -- BillboardGui height in pixels
+		TextSize = 20, -- Label text size
+		TextStrokeTransparency = 0.2, -- Dark outline transparency behind popup text
+		RiseDistance = 2.88, -- Total upward travel in studs (24 steps * 0.12 studs)
+		RiseSteps = 24, -- Number of discrete upward position updates
+		LifetimeSeconds = 0.6, -- Total lifetime before the anchor is destroyed (24 * 0.025s)
+	},
+
+	-- Minotaur 3D rig colors (sourced by Server/Combat/Rigs/MinotaurRig.luau).
+	MinotaurTorsoRGB = { r = 165, g = 65, b = 55 },
+	HitFlashRGB = { r = 255, g = 225, b = 130 },
+
 	-- Painterly Greek-Mythology Color Palette (Swappable per Divine Patron later)
 	Palette = {
 		PanelBgRGB = { r = 18, g = 22, b = 30 },

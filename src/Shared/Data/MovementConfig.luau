@@ -20,6 +20,8 @@ local MovementConfig = {
 	CameraSmoothSpeed = 10, -- Higher = camera follows player tightly; lower = floatier follow
 	CameraLeadDistance = 3.5, -- Subtle look-ahead offset (in studs) shifted in your movement direction
 	CameraLeadSmoothSpeed = 5, -- How smoothly the look-ahead lead shifts when you start/stop moving
+	CameraDefaultFOV = 70, -- Scriptable camera FieldOfView applied every frame by IsometricCamera
+	CameraLerpSharpness = 18, -- Multiplier for dt in `math.min(1, sharpness * dt)` when turning the hero root
 }
 
 return MovementConfig

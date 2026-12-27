@@ -72,12 +72,22 @@ Enforced on every phase; verified by the existing quality gates in `check.ps1` (
 
 **Goal:** Eliminate every magic number/color/string from Layers 3 client and server files by extracting them into `src/Shared/Data/` config tables and `Glossary.luau`.
 
-- [ ] `src/Shared/Data/UiConfig.luau` — add `SelectionRingRGB = {90, 225, 255}` (from `ClickMoveTargeter.luau` and `TargetSelector.luau`), `FloatingText` layout constants (rise distance, jitter bound currently `15`, lifetime, offsets from `src/Client/Hud/Effects/FloatingText.luau`), and Minotaur palette entries (`MinotaurTorsoRGB`, `HitFlashRGB` from `src/Server/Combat/Rigs/MinotaurRig.luau`).
-- [ ] `src/Shared/Data/MovementConfig.luau` — add `CameraDefaultFOV = 70` (from `src/Client/Movement/IsometricCamera.luau`) and `CameraLerpSharpness = 18` (from the `18 * dt` literal at line 83 of `src/Client/IsometricMovement.client.luau`).
-- [ ] `src/Shared/Data/CombatConfig.luau` — add `WaystoneHealPerSecond = 40` (from local constant in `src/Server/Combat/EncounterService.luau`) and the remote-instance names `RemotesFolderName = "Remotes"`, `CombatIntentName = "CombatIntent"`, `CombatFeedbackName = "CombatFeedback"` consumed by both `src/Server/Combat/RemoteRegistry.luau` and `src/Client/CombatHud.client.luau`.
-- [ ] `src/Shared/Data/ArenaConfig.luau` — add the TestArena world palette (`IvoryMarbleRGB`, `WarmLimestoneRGB`, `GildedBronzeRGB`, `DarkSlateTrimRGB`, `WaystoneCyanRGB`) and post-effect tuning (bloom intensity/size/threshold, atmosphere glare/decay/tint, color-correction values) currently inlined in `src/Server/Worlds/Dev/TestArena/{CourtyardGeometry,WaystoneBuilder,TempleLighting}.luau` (full move of these literals lands in Phase 3; only the table entries are added here so nothing is hardcoded twice).
-- [ ] `src/Shared/Data/Glossary.luau` — verify every player-facing noun used by client UI flows through it; add any new keys found during Phases 2–3 discovery rather than pre-creating speculative keys.
-- [ ] Update `src/Shared/Data/README.md` with the new table sections.
+- [x] `src/Shared/Data/UiConfig.luau` — add `SelectionRingRGB = {90, 225, 255}` (from `ClickMoveTargeter.luau` and `TargetSelector.luau`), `FloatingText` layout constants (rise distance, jitter bound currently `15`, lifetime, offsets from `src/Client/Hud/Effects/FloatingText.luau`), and Minotaur palette entries (`MinotaurTorsoRGB`, `HitFlashRGB` from `src/Server/Combat/Rigs/MinotaurRig.luau`).
+- [x] `src/Shared/Data/MovementConfig.luau` — add `CameraDefaultFOV = 70` (from `src/Client/Movement/IsometricCamera.luau`) and `CameraLerpSharpness = 18` (from the `18 * dt` literal at line 83 of `src/Client/IsometricMovement.client.luau`).
+- [x] `src/Shared/Data/CombatConfig.luau` — add `WaystoneHealPerSecond = 40` (from local constant in `src/Server/Combat/EncounterService.luau`) and the remote-instance names `RemotesFolderName = "Remotes"`, `CombatIntentName = "CombatIntent"`, `CombatFeedbackName = "CombatFeedback"` consumed by both `src/Server/Combat/RemoteRegistry.luau` and `src/Client/CombatHud.client.luau`.
+- [x] `src/Shared/Data/ArenaConfig.luau` — add the TestArena world palette (`IvoryMarbleRGB`, `WarmLimestoneRGB`, `GildedBronzeRGB`, `DarkSlateTrimRGB`, `WaystoneCyanRGB`) and post-effect tuning (bloom intensity/size/threshold, atmosphere glare/decay/tint, color-correction values) currently inlined in `src/Server/Worlds/Dev/TestArena/{CourtyardGeometry,WaystoneBuilder,TempleLighting}.luau` (full move of these literals lands in Phase 3; only the table entries are added here so nothing is hardcoded twice).
+- [x] `src/Shared/Data/Glossary.luau` — verify every player-facing noun used by client UI flows through it; add any new keys found during Phases 2–3 discovery rather than pre-creating speculative keys.
+- [x] Update `src/Shared/Data/README.md` with the new table sections.
+
+**Phase 1 completion summary (changed files):**
+- `src/Shared/Data/{UiConfig,MovementConfig,CombatConfig,ArenaConfig}.luau` — pure primitive table entries only (zero Roblox types/globals): selection-ring RGB, `FloatingText` layout/seed constants, Minotaur palette, camera FOV/lerp sharpness, Waystone heal rate, shared remote names, TestArena palette and atmosphere/bloom/color-correction tuning.
+- `src/Client/Hud/Effects/FloatingText.luau` — reads layout/lifetime from `UiConfig.FloatingText` and uses a fixed-seed `Random` generator instead of unseeded `math.random`.
+- `src/Client/Movement/ClickMoveTargeter.luau` — consumes `UiConfig.SelectionRingRGB` (state split remains Phase 2).
+- `src/Client/Movement/IsometricCamera.luau`, `src/Client/IsometricMovement.client.luau` — consume `MovementConfig.CameraDefaultFOV` / `CameraLerpSharpness` and `CombatConfig` remote names.
+- `src/Server/Combat/Rigs/MinotaurRig.luau` — consumes `UiConfig.MinotaurTorsoRGB` / `HitFlashRGB`.
+- `src/Server/Combat/EncounterService.luau` — consumes `CombatConfig.WaystoneHealPerSecond`.
+- `src/Server/Combat/RemoteRegistry.luau`, `src/Client/CombatHud.client.luau` — consume shared `CombatConfig` remote names.
+- `src/Shared/Data/README.md`, `PLAN.md` — documentation updated; `Glossary.luau` verified with no new speculative keys required in Phase 1 (TestArena palette/post-effect consumers remain intentionally deferred to Phase 3).
 
 **Verification:**
 ```powershell

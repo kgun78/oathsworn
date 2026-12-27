@@ -30,6 +30,14 @@ local CombatConfig = {
 	StaticSurgeRange = 18.0,
 	StaticSurgeCooldown = 4.0,
 
+	-- Sanctuary Waystone passive recovery
+	WaystoneHealPerSecond = 40, -- Vitality restored per second while inside the Waystone's heal aura
+
+	-- Shared remote instance names (single source of truth for Server RemoteRegistry + Client consumers)
+	RemotesFolderName = "Remotes", -- Folder in ReplicatedStorage containing combat remotes
+	CombatIntentName = "CombatIntent", -- Client -> Server RemoteEvent for combat/targeting intents
+	CombatFeedbackName = "CombatFeedback", -- Server -> Client RemoteEvent for HUD/combat snapshots
+
 	-- Training Dummy default settings for Slice 3
 	DummyMaxVitality = 1000,
 	DummyPosition = { x = 0, z = -18 }, -- Placed 18 studs north of spawn

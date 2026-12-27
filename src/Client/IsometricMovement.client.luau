@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CombatConfig = require(Shared:WaitForChild("Data"):WaitForChild("CombatConfig"))
 local MovementConfig = require(Shared:WaitForChild("Data"):WaitForChild("MovementConfig"))
 local MovementController = require(Shared:WaitForChild("Core"):WaitForChild("MovementController"))
 
@@ -80,15 +81,21 @@ RunService.RenderStepped:Connect(function(dt: number)
 	local face = state.facing
 	if face.x * face.x + face.z * face.z > 1e-4 then
 		local lookTarget = root.Position + Vector3.new(face.x, 0, face.z)
-		root.CFrame = root.CFrame:Lerp(CFrame.lookAt(root.Position, lookTarget), math.min(1, 18 * dt))
+		-- Facing sharpness is a Layer 1 tunable rather than a magic `18 * dt` multiplier; clamping
+		-- to 1 prevents over-shooting the target orientation on long frames.
+		root.CFrame = root.CFrame:Lerp(
+			CFrame.lookAt(root.Position, lookTarget),
+			math.min(1, MovementConfig.CameraLerpSharpness * dt)
+		)
 	end
 
 	cameraRig:update(dt, root.Position, state.cameraLead)
 end)
 
 -- Connect combat remotes asynchronously so camera/movement never stall on startup.
+-- Folder/remote names come from CombatConfig so client and server cannot drift after a rename.
 task.spawn(function()
-	local remotes = ReplicatedStorage:WaitForChild("Remotes")
-	local combatIntentRemote = remotes:WaitForChild("CombatIntent") :: RemoteEvent
+	local remotes = ReplicatedStorage:WaitForChild(CombatConfig.RemotesFolderName)
+	local combatIntentRemote = remotes:WaitForChild(CombatConfig.CombatIntentName) :: RemoteEvent
 	inputHandler = ClickMoveInput.new(state, combatIntentRemote)
 end)

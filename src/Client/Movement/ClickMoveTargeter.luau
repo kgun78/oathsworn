@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 local CombatConfig = require(Shared.Data.CombatConfig)
 local MovementConfig = require(Shared.Data.MovementConfig)
+local UiConfig = require(Shared.Data.UiConfig)
 local MovementController = require(Shared.Core.MovementController)
 
 local ClickMoveTargeter = {}
@@ -37,7 +38,10 @@ local function createClickMarker(): Part
 	ring.CanCollide = false
 	ring.CanQuery = false
 	ring.Material = Enum.Material.Neon
-	ring.Color = Color3.fromRGB(90, 225, 255)
+	-- Shared cyan from Layer 1 UiConfig keeps the click destination marker consistent with the
+	-- selection-ring palette instead of duplicating the RGB literal in this module.
+	local ringRGB = UiConfig.SelectionRingRGB
+	ring.Color = Color3.fromRGB(ringRGB.r, ringRGB.g, ringRGB.b)
 	ring.Transparency = 1
 	ring.Parent = Workspace
 	return ring

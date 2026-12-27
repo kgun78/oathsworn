@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local ArenaConfig = require(Shared.Data.ArenaConfig)
+local CombatConfig = require(Shared.Data.CombatConfig)
 local CombatController = require(Shared.Core.CombatController)
 local EnemyController = require(Shared.Core.EnemyController)
 local SlamBehavior = require(Shared.Core.Behaviors.SlamBehavior)
@@ -23,7 +24,8 @@ export type EnemyEntry = {
 	rig: any,
 }
 
-local WAYSTONE_HEAL_PER_SECOND = 40
+-- Waystone regeneration is tuned in CombatConfig.WaystoneHealPerSecond so all combat numbers
+-- live in one Layer 1 table instead of a local constant duplicated here.
 local COMBAT_RULES = CombatRulesMapper.getCombatRules()
 
 local EncounterService = {}
@@ -188,7 +190,9 @@ function EncounterService.step(self: EncounterService, dt: number)
 					or state.rallyCharges < state.maxRallyCharges
 					or state.rallyCooldownRemaining > 0
 				if needsRestore then
-					state.vitality = math.min(state.maxVitality, state.vitality + WAYSTONE_HEAL_PER_SECOND * dt)
+					-- Clamp to MaxVitality so a long heartbeat frame cannot over-heal the player.
+					state.vitality =
+						math.min(state.maxVitality, state.vitality + CombatConfig.WaystoneHealPerSecond * dt)
 					state.rallyCharges = state.maxRallyCharges
 					state.rallyCooldownRemaining = 0
 					humanoid.Health = state.vitality

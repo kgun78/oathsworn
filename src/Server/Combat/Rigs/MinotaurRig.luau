@@ -6,13 +6,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local EnemyConfig = require(ReplicatedStorage.Shared.Data.EnemyConfig)
+local UiConfig = require(ReplicatedStorage.Shared.Data.UiConfig)
 local EnemyController = require(ReplicatedStorage.Shared.Core.EnemyController)
 
 local MinotaurRig = {}
 MinotaurRig.__index = MinotaurRig
 
-local BASE_TORSO_COLOR = Color3.fromRGB(165, 65, 55)
-local HIT_FLASH_COLOR = Color3.fromRGB(255, 225, 130)
+-- Rig palette is sourced from Layer 1 UiConfig so server visuals stay tunable without editing
+-- this module; converted once at module load to avoid per-frame Color3 allocations.
+local BASE_TORSO_COLOR =
+	Color3.fromRGB(UiConfig.MinotaurTorsoRGB.r, UiConfig.MinotaurTorsoRGB.g, UiConfig.MinotaurTorsoRGB.b)
+local HIT_FLASH_COLOR = Color3.fromRGB(UiConfig.HitFlashRGB.r, UiConfig.HitFlashRGB.g, UiConfig.HitFlashRGB.b)
 
 export type MinotaurRig = typeof(setmetatable(
 	{} :: {

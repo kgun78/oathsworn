@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 -- Require Layer 1 Config and Layer 3 HUD sub-packages via static dot paths for luau-lsp.
+local CombatConfig = require(ReplicatedStorage.Shared.Data.CombatConfig)
 local UiConfig = require(ReplicatedStorage.Shared.Data.UiConfig)
 local HudFolder = script.Parent.Hud
 local FloatingText = require(HudFolder.Effects.FloatingText)
@@ -16,10 +17,11 @@ local ResourceBar = require(HudFolder.Widgets.ResourceBar)
 local TargetBar = require(HudFolder.Widgets.TargetBar)
 local ThumbArc = require(HudFolder.Widgets.ThumbArc)
 
--- Wait for the runtime Remotes folder created by CombatServer.server.luau.
-local remotes = ReplicatedStorage:WaitForChild("Remotes")
-local combatIntentRemote = remotes:WaitForChild("CombatIntent") :: RemoteEvent
-local combatFeedbackRemote = remotes:WaitForChild("CombatFeedback") :: RemoteEvent
+-- Wait for the runtime Remotes folder created by CombatServer.server.luau. Names are sourced from
+-- CombatConfig so client waits can never drift from the Server RemoteRegistry after a rename.
+local remotes = ReplicatedStorage:WaitForChild(CombatConfig.RemotesFolderName)
+local combatIntentRemote = remotes:WaitForChild(CombatConfig.CombatIntentName) :: RemoteEvent
+local combatFeedbackRemote = remotes:WaitForChild(CombatConfig.CombatFeedbackName) :: RemoteEvent
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
