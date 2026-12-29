@@ -127,3 +127,6 @@ Oathsworn is structured around modular Mythological Eras so new pantheons plug i
 
 • Strict 3-Layer Separation:
 	• Layer 1 (src/Shared/Data/): Pure primitive configuration tables (ArenaConfig, CombatConfig, EnemyConfig, MovementConfig, UiConfig, Glossary, Eras/) with zero Roblox engine dependencies.
+• Multi-Tier Headless Testing (./check.ps1):
+	• Layer 2 Unit Specs (lune): Pure deterministic specs (tests/*.spec.luau) testing combat math, movement, enemy state machines, stat aggregation, quests, and inventory rules with zero engine dependencies.
+	• Layer 3 Headless Integration Tests (lune + Roblox Mock Shim): Lightweight mock remotes and DataStore stubs in tests/integration/ that exercise full end-to-end server intent routing, encounter loops, trade transactions, and snapshot payloads outside Roblox Studio—reserving manual Studio (F5) playtests for camera feel, animations, audio, and visual polish.
