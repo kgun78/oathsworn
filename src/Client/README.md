@@ -20,3 +20,8 @@ Client-side isometric camera, input handling, and accessible HUD widgets.
   * `Widgets/`: `HeroFrame`, `TargetBar`, `ResourceBar`, and `ThumbArc`. Bound arc buttons: `PRIMARY` (`ATK [LMB]`), `SURGE` (`SURGE [RMB]`), `DODGE` (`DODGE [SPC]`), `RALLY` (`RALLY [F]`). Reserved `OATH_I–III` (`OATH 1–3 [Q/E/R]`) render visibly disabled (`LOCKED` text tag) with no handlers and no enabled dead controls.
   * `Targeting/TargetSelector.luau`: Cyan diamond-frame 3D selection indicator using `UiConfig.SelectionRingRGB` and server target sync.
   * `Effects/FloatingText.luau`: World-space damage, Surge, and Rally healing popups.
+
+## Reserved Feature Folders (README placeholders, ROADMAP Slice 5.5 / Phase 0.1)
+* **`Panels/`:** Quest, character, and inventory panel composition roots (mobile + PC touch parity required).
+* **`Animation/`:** Rig animation controllers.
+* **`Audio/`:** Cue player and audio settings consuming `Shared/Data/AudioConfig.luau`; every cue paired with a visual cue.

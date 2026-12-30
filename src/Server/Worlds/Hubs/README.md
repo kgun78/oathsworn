@@ -1,0 +1,3 @@
+# Server Hub Worlds (`src/Server/Worlds/Hubs/`)
+**Intent:** Reserved namespace for future hub world builders — cross-mythos gathering spaces that sit parallel to era-specific worlds (`Worlds/Greek/`, and future `Worlds/Roman/`, `Worlds/Norse/`).
+**Design Rule:** Hub builders compose geometry/lighting through small, named factory modules (the `Worlds/Dev/TestArena/` pattern: `CourtyardGeometry`, `PartFactory`, `TempleLighting`) rather than monolithic builder scripts. World palette/geometry constants come from `Shared/Data/` configs, never hardcoded.

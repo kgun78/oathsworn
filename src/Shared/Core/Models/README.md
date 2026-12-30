@@ -1,0 +1,3 @@
+# Domain Models (`Shared/Core/Models/`)
+**Intent:** Reserves the namespace for long-lived domain model contracts (ROADMAP Slice 5.5 / Phase 0.1): `PlayerProfileModel`, `CharacterStatsModel`, `InventoryModel`, `QuestController`, `AchievementController`.
+**Design Rule:** Phase 0.1 ships typed contract stubs only (exported Luau `type` interfaces, no runtime logic). Each model owns exactly one domain; persisted profile schemas must expose a schema version and safe default fallbacks (`or defaultValue`) so schema additions never break existing profiles. Specs land in `tests/` alongside the first slice that implements real logic.

@@ -1,0 +1,3 @@
+# Server Greek World (`src/Server/Worlds/Greek/`)
+**Intent:** Reserved namespace for the Greek era world builder (ROADMAP multi-mythos expansion).
+**Design Rule:** Follows the same era-agnostic engine contract as `Worlds/Hubs/` and the established `Worlds/Dev/TestArena/` factory pattern. Era-specific world nouns/labels are sourced from `Shared/Data/Eras/Greek/` configs and `Shared/Data/Glossary.luau` so the shared engines need no Greek-only special cases.

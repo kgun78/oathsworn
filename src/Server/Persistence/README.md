@@ -1,0 +1,3 @@
+# Server Persistence (`src/Server/Persistence/`)
+**Intent:** Reserved namespace for player data persistence (ROADMAP Slice 5.6).
+**Design Rule:** A future `SafeStore.luau` will wrap every `DataStoreService` read/write in `pcall` with retry/backoff and fallback handling, batching saves on milestone/leave — never writing on every hit. Persisted profile shapes are typed by `Shared/Core/Models/PlayerProfileModel.luau` with safe default fallbacks (`or defaultValue`) so schema additions never break existing profiles.

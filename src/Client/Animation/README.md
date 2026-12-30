@@ -1,0 +1,3 @@
+# Client Animation (`src/Client/Animation/`)
+**Intent:** Reserved namespace for custom animation hooks (ROADMAP Slice 12).
+**Design Rule:** Animation playback is presentation-only — gameplay-affecting timing (cooldowns, telegraphs) is always driven by `Shared/Core/` state, never by animation events alone. Rig/bone constants come from `Shared/Data/` configs; never duplicate rig names across modules.

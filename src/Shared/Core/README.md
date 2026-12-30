@@ -14,3 +14,12 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **`TargetingResolver.luau`:** Pure click/chase/arrive targeting state machine emitting structured resolution, movement, and intent commands; adapted by `Client/Movement/TargetingResolver.luau`.
 * **`EncounterState.luau`:** Pure encounter-session store (player states, targets, enemy entries, last phases) with fallback defaults; adapted by `Server/Combat/EncounterState.luau`.
 * **`Behaviors/SlamBehavior.luau`:** Pluggable circular AoE slam telegraph windup, lock-in, and impact resolution.
+
+## Models (`Models/`) — Typed Contract Stubs (ROADMAP Slice 5.5 / Phase 0.1)
+Contract-only modules: exported Luau `type` interfaces with factory stubs returning `{ ok = false, code = "NOT_IMPLEMENTED" }`. Specs land with the first slice implementing real logic.
+* **`ResultContract.luau`:** Canonical result envelope `ActionResult<T = any> = { ok, code?, data? }` imported by every other model.
+* **`PlayerProfileModel.luau`:** Persisted player profile shape (schema version + safe default fallbacks).
+* **`CharacterStatsModel.luau`:** Derived stat contract keyed by `Data/StatConfig` canonical stat keys.
+* **`InventoryModel.luau`:** Inventory slot/item contract.
+* **`QuestController.luau`:** Quest progression contract (server authority owns the state machine).
+* **`AchievementController.luau`:** Achievement unlock/progress contract.

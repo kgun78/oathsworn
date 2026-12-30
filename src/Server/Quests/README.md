@@ -1,0 +1,3 @@
+# Server Quests (`src/Server/Quests/`)
+**Intent:** Reserved namespace for quest-intent remote handlers (ROADMAP Slice 9).
+**Design Rule:** Intent-only networking — clients send quest intents (e.g., accept/turn-in/abandon); the server validates progress and state transitions through `Shared/Core/Models/QuestController.luau` contracts before mutating anything. Quest definition rows live in `Shared/Data/Quests/` so shared engines run any era without special-case code.

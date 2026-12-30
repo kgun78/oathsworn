@@ -23,3 +23,11 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
   * `IntentRouter.luau`: Validates all five client intents and dispatches them through `CombatController` / `EnemyController`; logs rejected payloads at a rate-limited cadence.
   * `RemoteRegistry.luau`: Creates the shared `Remotes` folder and combat `RemoteEvent`s using `CombatConfig` names.
   * `Rigs/MinotaurRig.luau`: Manages the Temple Minotaur 3D model, hit-flash palette from `UiConfig`, and accessible ground telegraph.
+
+## Reserved Feature Folders (README placeholders, ROADMAP Slice 5.5 / Phase 0.1)
+* **`Persistence/`:** DataStoreService save pipeline (batch saves on milestone/leave, `pcall` + retry/fallback).
+* **`Economy/`:** Currency and loot authority.
+* **`Quests/`:** Server-side quest progression authority (state machine per `Shared/Core/Models/QuestController` contract).
+* **`Social/`:** Party, friend, and guild services.
+* **`Worlds/Hubs/`:** Shared hub worlds.
+* **`Worlds/Greek/`:** Greek mythos world pack content.
