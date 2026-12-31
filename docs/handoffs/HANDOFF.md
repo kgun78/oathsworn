@@ -16,10 +16,13 @@ Last updated: 2026-12-31
 • UI settings live in src/Shared/Data/Ui/, built from reusable HUD components and widgets.
 • The camera now lands on the hero on spawn instead of easing in.
 • The combat, enemy and movement controllers and the courtyard builder are split into smaller modules.
+• A code audit against AGENTS.md was worked through: command names live in Core/CombatIntents, the longest multi-job functions were split, and test arena sizes live in ArenaConfig. A few functions are still slightly over ~30 lines.
 • Core modules load siblings with require("./Name"), which Roblox, Lune and RobloxMock all resolve. Selene 0.27.1 rejects it, so each such line needs "-- selene: allow(incorrect_standard_library_use)".
 • Studio receives changes through Rojo: run "rojo serve default.project.json", then click Connect in the Rojo plugin.
 • HUD (Slice 6.1): the thumb arc bubbles fill with Fervor, Rally charges and dodge recharge; the ATK outline turns blue and thicker when a spender is affordable; the hero frame is bottom-center; Roblox's built-in health bar is hidden.
-• Playtested in Roblox Studio after the HUD changes: working.
+• Touch: tapping ATK attacks and holding it casts Surge. The selected enemy's health bar sits in Roblox's top bar.
+• The test arena is Studio-only unless ArenaConfig.LoadForOwnerWhenPublished is on (off by default).
+• Playtested in Roblox Studio after the audit fixes: working.
 
 3. Next Task
 
@@ -28,16 +31,17 @@ Finish Slice 6 in docs/ROADMAP.md: the settings drawer (HUD scale 80–130% and 
 4. Known Issues and Gaps
 
 • The screen flickers once on the first Minotaur slam in Studio. Deferred: https://github.com/kgun78/oathsworn/issues/1
-• Touch players cast Surge by holding ATK; this still needs a playtest on a real device.
+• Touch play is unverified on a real device; setup and checklist: https://github.com/kgun78/oathsworn/issues/2
+• The default Roblox thumbstick probably does not move the hero (found by reading the code, not tested; listed in that issue).
 • No in-game enemy uses the line telegraph yet.
 • Replaying a dungeon seed requires editing the combat server.
-• A few modules are still slightly over the ~130 line guideline, the largest being TargetingResolver, EncounterState, SafeStore, ThumbArcWidget and EnemyController. HeroFrameWidget is also about there.
-• luau-analyze is not installed on this machine, so types are unchecked. check.ps1 does not run it either.
+• Some modules are over the ~130 line guideline (largest: TargetingResolver, IntentRouter, IsometricMovement, all under 180). The user treats the limit as a guardrail: split for mixed responsibilities, not to hit the number.
+• The pre-commit hook does not run the type check; run ./check.ps1 before merging.
 
 5. Checks
 
-• ./check.ps1 runs StyLua (which rewrites formatting), both selene passes and the Lune tests.
-• After adding, moving or deleting modules: rojo sourcemap default.project.json -o sourcemap.json
+• ./check.ps1 runs StyLua (which rewrites formatting), both selene passes, the Lune tests and luau-lsp type checking. It rebuilds sourcemap.json, which Git ignores.
+• Versions are pinned in rokit.toml. The Roblox type list is in types/.
 
 6. Keeping This Current
 
