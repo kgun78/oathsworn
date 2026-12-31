@@ -261,7 +261,14 @@ function RobloxMock.new(root)
 		if cache[module] == nil then
 			local moduleEnvironment = table.clone(environment)
 			moduleEnvironment.script = module
-			moduleEnvironment.require = loadInstance
+			-- Instances load directly. "./Name" strings name a sibling, as Roblox resolves them.
+			moduleEnvironment.require = function(target)
+				if type(target) ~= "string" then
+					return loadInstance(target)
+				end
+				local name = string.match(target, "^%./([%w_]+)$") or error("Unsupported require path: " .. target)
+				return loadInstance(module.Parent:FindFirstChild(name) or error("No sibling module " .. target))
+			end
 			local chunk = luau.load(fs.readFile(module.SourcePath), {
 				debugName = module.SourcePath,
 				environment = moduleEnvironment,

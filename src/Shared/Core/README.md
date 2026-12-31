@@ -10,6 +10,7 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 ## Modules
 * **`CombatController.luau`:** Player combat state, 3-hit primary combo sequencing, Fervor builder/Surge spender validation, Rally healing, and Burden stacks.
 * **`EnemyController.luau`:** Enemy aggro, chase, leash, ordered attacks and respawn.
+* **`PlanarMath.luau`:** Ground-plane distance shared by the controllers, loaded with `require("./PlanarMath")`.
 * **`EnemyRegistry.luau`:** Validates enemy and telegraph definitions.
 * **`EncounterComposer.luau`:** Turns dungeon rules and a seed into enemy placements.
 * **`TelegraphShapes.luau`:** Circle and line placement and hit tests.

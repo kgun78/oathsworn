@@ -58,14 +58,14 @@ export type EnemyRules = {
 
 local MIN_VECTOR_LEN = 1e-5
 
+-- This Selene version predates string requires, so allow this line only.
+-- selene: allow(incorrect_standard_library_use)
+local PlanarMath = require("./PlanarMath")
+
 local EnemyController = {}
 
--- Helper: computes planar 2D distance between two ground points.
-function EnemyController.distance2D(a: Vec2, b: Vec2): number
-	local dx = b.x - a.x
-	local dz = b.z - a.z
-	return math.sqrt(dx * dx + dz * dz)
-end
+-- Public alias so Layer 3 callers keep one entry point; the math lives in PlanarMath.
+EnemyController.distance2D = PlanarMath.distance2D
 
 -- Helper: updates `state.facing` toward `targetPos` and returns normalized (dirX, dirZ, dist).
 local function faceTarget(state: EnemyState, targetPos: Vec2): (number, number, number)

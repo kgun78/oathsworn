@@ -55,6 +55,10 @@ export type CombatRules = {
 	staticSurgeCooldown: number,
 }
 
+-- This Selene version predates string requires, so allow this line only.
+-- selene: allow(incorrect_standard_library_use)
+local PlanarMath = require("./PlanarMath")
+
 local CombatController = {}
 
 -- Helper: builds a standardized failure ActionResult for early guard clauses.
@@ -71,12 +75,8 @@ local function failResult(action: string, reason: string): ActionResult
 	}
 end
 
--- Helper: computes planar 2D Euclidean distance between two ground points.
-function CombatController.distance2D(a: Vec2, b: Vec2): number
-	local dx = b.x - a.x
-	local dz = b.z - a.z
-	return math.sqrt(dx * dx + dz * dz)
-end
+-- Public alias so Layer 3 callers keep one entry point; the math lives in PlanarMath.
+CombatController.distance2D = PlanarMath.distance2D
 
 -- Helper: credits damage dealt toward recharging a spent Rally charge.
 local function recordDamageForRally(state: CombatState, damage: number, rules: CombatRules): boolean
