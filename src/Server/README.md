@@ -6,7 +6,7 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
 * **Intent-Only Networking:** Clients send action intents (`TARGET_SELECT`, `TARGET_CLEAR`, `PRIMARY_ATTACK`, `CAST_Q`, `RALLY`) and never damage numbers or cooldown overrides; the server validates range, cooldowns, and resources via `Shared/Core/` before mutating state.
 * **Explicit Rule Mapping:** Translate `PascalCase` `Shared/Data/` configs into `camelCase` `Shared/Core/` contracts via dedicated mapper modules (`CombatRulesMapper`).
 * **RemoteRegistry Split (Server Creates / Client Consumes):** `Combat/RemoteRegistry.luau` is the only code that creates the `Remotes` folder plus the `CombatIntent` (client → server) and `CombatFeedback` (server → client) `RemoteEvent` instances. Every instance name is read from `Shared/Data/CombatConfig.luau` (`RemotesFolderName`, `CombatIntentName`, `CombatFeedbackName`), and `Client/CombatHud.client.luau` waits for the same config-sourced names, so renaming a remote in one config place keeps both sides in sync.
-* **Rate-Limited Diagnostics:** Untrusted remote rejections in `IntentRouter` are logged through `warn` with `userId`, `action`, and `reason`, throttled per player to prevent log flooding.
+* **Rate-Limited Diagnostics:** Untrusted remote rejections in `IntentRouter` are logged through `Shared/Logger.warnThrottled` (tagged `[Oathsworn][IntentRouter]`) with `userId`, `action`, and `reason` context, throttled per player over `PersistenceConfig.WarnCooldownSec` to prevent log flooding.
 
 ## Structure
 * **`ArenaBuilder.server.luau` → `Worlds/Dev/TestArena/`:**
@@ -25,7 +25,10 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
   * `Rigs/MinotaurRig.luau`: Manages the Temple Minotaur 3D model, hit-flash palette from `UiConfig`, and accessible ground telegraph.
 
 ## Reserved Feature Folders (README placeholders, ROADMAP Slice 5.5 / Phase 0.1)
-* **`Persistence/`:** DataStoreService save pipeline (batch saves on milestone/leave, `pcall` + retry/fallback).
+* **`Persistence/`:**
+  * `SafeStore.luau`: DataStore wrapper adding `pcall` retry with exponential backoff (tuning from `Shared/Data/PersistenceConfig.luau`) and deterministic sleep injection for tests; never writes on every hit.
+* **`Shared/`:**
+  * `Logger.luau`: Tagged, throttled diagnostics helper (`warnThrottled`, `setVerbose`, `runGuarded`) so per-frame loops and untrusted-client floods can't spam output.
 * **`Economy/`:** Currency and loot authority.
 * **`Quests/`:** Server-side quest progression authority (state machine per `Shared/Core/Models/QuestController` contract).
 * **`Social/`:** Party, friend, and guild services.

@@ -1,0 +1,4 @@
+# Server Shared Utilities (`src/Server/Shared/`)
+**Intent:** Cross-cutting server-side helpers used by multiple Layer 3 feature packages (Combat, Persistence, Worlds, HUD). These modules may use Roblox globals (`warn`, `print`, `game`) because they live in Layer 3 — unlike `src/Shared/Core/`, which must stay engine-free.
+**Current Files:**
+- `Logger.luau` — Tagged diagnostic logger (`[Oathsworn][Tag]` format), info/warn/error levels with a single verbose toggle, per-key warning throttling (`warnThrottled`) to prevent log flooding from untrusted remote calls, and `runGuarded` xpcall boundaries for subsystem steps. All server diagnostics route through it; feature modules never call raw `warn()`/`print()`.

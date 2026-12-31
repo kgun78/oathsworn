@@ -17,9 +17,36 @@ export type ActionResult<T = any> = {
 	data: T?,
 }
 
+-- Canonical machine-readable failure codes shared by ALL Core result envelopes.
+-- Layer 3 adapters (IntentRouter, SafeStore, quest services) branch on these
+-- constants instead of ad-hoc string literals, so renaming a code happens here
+-- only. Every key mirrors the code string exactly (kebab-free UPPER_SNAKE).
+export type ErrorCode = string
+local ErrorCodes = {
+	-- Domain validation rejected the request payload (bad type, missing target, etc.).
+	INVALID_INPUT = "INVALID_INPUT",
+	-- Action requested before its cooldown elapsed (gated by deterministic dt sim).
+	ON_COOLDOWN = "ON_COOLDOWN",
+	-- Action blocked because a class resource (e.g. Fervor/Rally charges) is too low.
+	INSUFFICIENT_RESOURCE = "INSUFFICIENT_RESOURCE",
+	-- Caller is dead / out of the valid combat guard state for this action.
+	DEAD = "DEAD",
+	-- Remote/DataStore backend failure after all retry attempts were exhausted.
+	STORE_FAILURE = "STORE_FAILURE",
+	-- Intent stream exceeded the per-user rate limit; diagnostics were throttled.
+	RATE_LIMITED = "RATE_LIMITED",
+	-- Unrecognized intent string arriving from an untrusted client.
+	UNRECOGNIZED_INTENT = "UNRECOGNIZED_INTENT",
+	-- Catch-all for unexpected internal errors guarded by Logger.runGuarded.
+	INTERNAL_ERROR = "INTERNAL_ERROR",
+}
+
 -- Helper constructors keep result payloads consistent across Core modules
 -- without any engine dependency (pure Luau, Lune-testable).
 local ResultContract = {}
+
+-- Expose the shared failure-code constants so callers never hardcode strings.
+ResultContract.ErrorCodes = ErrorCodes
 
 -- Builds a successful envelope with the given payload.
 function ResultContract.ok(data: any?): ActionResult<any>

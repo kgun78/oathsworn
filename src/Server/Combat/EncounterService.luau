@@ -11,6 +11,7 @@ local EncounterState = require(script.Parent.EncounterState)
 local IntentRouter = require(script.Parent.IntentRouter)
 local SnapshotBuilder = require(script.Parent.SnapshotBuilder)
 local WaystoneService = require(script.Parent.WaystoneService)
+local Logger = require(script.Parent.Parent.Shared.Logger)
 type LivingPlayer = {
 	player: Player,
 	state: CombatController.CombatState,
@@ -19,6 +20,9 @@ type LivingPlayer = {
 }
 local EncounterService = {}
 EncounterService.__index = EncounterService
+-- Diagnostic tag for every EncounterService log line; keeps the greppable
+-- `[Oathsworn][EncounterService]` prefix consistent across the codebase.
+local LOG_TAG = "EncounterService"
 export type EncounterService = typeof(setmetatable(
 	{} :: {
 		feedbackRemote: RemoteEvent,
@@ -61,6 +65,9 @@ end
 -- Registers a player session and resets their combat pools on character spawn.
 function EncounterService.addPlayer(self: EncounterService, player: Player)
 	EncounterState.addPlayer(self.state, player, COMBAT_RULES)
+	-- Info-level session telemetry (verbose-gated): useful when tracing which
+	-- userIds were in an encounter during a reproduction session.
+	Logger.info(LOG_TAG, "player joined encounter", { userId = player.UserId })
 	player.CharacterAdded:Connect(function(character: Model)
 		EncounterState.resetPlayerOnSpawn(self.state, player, COMBAT_RULES)
 		task.wait(SPAWN_SNAPSHOT_DELAY_SECONDS)
@@ -73,6 +80,7 @@ end
 -- Cleans up player state upon disconnect.
 function EncounterService.removePlayer(self: EncounterService, player: Player)
 	EncounterState.removePlayer(self.state, player)
+	Logger.info(LOG_TAG, "player left encounter", { userId = player.UserId })
 end
 -- Steps player cooldowns, Waystone recovery, enemy AI, and slam impacts each heartbeat.
 function EncounterService.step(self: EncounterService, dt: number)

@@ -8,23 +8,36 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local CombatController = require(Shared.Core.CombatController)
 local EnemyController = require(Shared.Core.EnemyController)
+local PersistenceConfig = require(Shared.Data.PersistenceConfig)
 
 local EncounterState = require(script.Parent.EncounterState)
+local Logger = require(script.Parent.Shared.Logger)
 
 local IntentRouter = {}
 
--- Rate-limit diagnostics for untrusted remote calls so spammed invalid intents cannot flood logs.
-local WARN_INTERVAL_SECONDS = 2.0
-local lastWarnAtByUserId: { [number]: number } = {}
+-- Diagnostic tag used for every IntentRouter log line; kept as a constant so the
+-- greppable `[Oathsworn][IntentRouter]` prefix stays consistent with Logger's format.
+local LOG_TAG = "IntentRouter"
 
+-- Emits a rate-limited diagnostic for untrusted remote calls, keyed per
+-- userId:intent so one abusive client cannot flood the output window. The
+-- cooldown window lives in PersistenceConfig.WarnCooldownSec (single source
+-- of truth), and throttling bookkeeping is owned by Logger.warnThrottled.
 local function warnRateLimited(player: Player, action: string, reason: string)
-	local now = os.clock()
-	local lastWarnAt = lastWarnAtByUserId[player.UserId] or 0
-	if now - lastWarnAt < WARN_INTERVAL_SECONDS then
-		return
-	end
-	lastWarnAtByUserId[player.UserId] = now
-	warn(string.format("[Oathsworn][IntentRouter] userId=%d action=%s reason=%s", player.UserId, action, reason))
+	local key = string.format("%d:%s", player.UserId, action)
+	-- Context pairs are emitted as sorted `key=value` suffixes by Logger, so the
+	-- line stays greppable (userId=..., action=..., reason=...) without manual fmt.
+	Logger.warnThrottled(
+		LOG_TAG,
+		key,
+		PersistenceConfig.WarnCooldownSec,
+		"rate-limited intent rejected",
+		{
+			userId = player.UserId,
+			action = action,
+			reason = reason,
+		} :: { [string]: any }
+	)
 end
 
 -- Validates and routes a single player combat or targeting intent against the active encounter.

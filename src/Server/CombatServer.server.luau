@@ -15,6 +15,12 @@ local EncounterService = require(CombatFolder.EncounterService)
 local MinotaurRig = require(CombatFolder.Rigs.MinotaurRig)
 local RemoteRegistry = require(CombatFolder.RemoteRegistry)
 
+local Logger = require(script.Parent.Shared.Logger)
+
+-- Verbose diagnostics (info-level lines) are enabled only inside Studio so
+-- shipped builds never spam the console. Warn/error always route through.
+Logger.setVerbose(RunService:IsStudio())
+
 local remotes = RemoteRegistry.create()
 local encounter = EncounterService.new(remotes.combatFeedback)
 
@@ -34,8 +40,13 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	encounter:removePlayer(player)
 end)
 
+-- The tick is the server's main loop: a raise inside it would kill the
+-- heartbeat permanently, so every frame is wrapped in an xpcall boundary.
+-- Failures are logged (rate-limited by the engine) but never crash the server.
 RunService.Heartbeat:Connect(function(dt: number)
-	encounter:step(dt)
+	Logger.runGuarded("CombatServer", function()
+		encounter:step(dt)
+	end)
 end)
 
 remotes.combatIntent.OnServerEvent:Connect(function(player: Player, intent: unknown, arg: unknown)

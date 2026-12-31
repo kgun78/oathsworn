@@ -19,6 +19,7 @@ src/
 │   │   ├── Items/            # Item definition packs (README placeholder)
 │   │   ├── MovementConfig.luau # Walk/dodge tuning and isometric camera settings
 │   │   ├── Oaths/            # Oath/faction definition packs (README placeholder)
+│   │   ├── PersistenceConfig.luau # DataStore retry/backoff tuning consumed by Server/Persistence/SafeStore
 │   │   ├── Quests/           # Quest definition packs (README placeholder)
 │   │   ├── StatConfig.luau   # Canonical stat keys (MaxVitality…CritChance) per GAME_OVERVIEW
 │   │   └── UiConfig.luau     # HUD layout, palette, floating text, Minotaur/telegraph colors
@@ -38,7 +39,8 @@ src/
 │   │                         # SnapshotBuilder, WaystoneService, IntentRouter, RemoteRegistry,
 │   │                         # CombatRulesMapper, Rigs/MinotaurRig
 │   ├── Economy/              # Reserved: currency/loot authority (README placeholder)
-│   ├── Persistence/          # Reserved: DataStoreService save pipeline (README placeholder)
+│   ├── Persistence/          # SafeStore.luau: pcall retry + exponential backoff DataStore wrapper
+│   ├── Shared/               # Logger.luau: tagged, throttled diagnostics + runGuarded loop guards
 │   ├── Quests/              # Reserved: server-side quest progression authority (README placeholder)
 │   ├── Social/              # Reserved: party/friend/guild services (README placeholder)
 │   └── Worlds/
@@ -56,7 +58,8 @@ src/
     └── Hud/                  # UiStyle, Effects/FloatingText, Targeting/TargetSelector,
                               # Widgets/{HeroFrame, ResourceBar, TargetBar, ThumbArc}
 tests/                        # Lune specs: CombatController, EnemyController, MovementController,
-                              # TargetingResolver, EncounterState, SlamBehavior (auto-discovered by run_all.luau)
+                              # TargetingResolver, EncounterState, SlamBehavior, SafeStore, ResultContract
+                              # (auto-discovered by run_all.luau)
 ```
 
 ## Local Development & Quality Gates

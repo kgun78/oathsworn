@@ -8,6 +8,7 @@
 - `CombatConfig.luau` — Vitality, Fervor, Rally healing, 3-hit primary combo, Static Surge tuning, Waystone recovery rate, and shared remote instance names.
 - `EnemyConfig.luau` — Enemy stats, aggro/leash ranges, and ground slam telegraph tuning.
 - `ArenaConfig.luau` — Courtyard dimensions, Waystone coordinates, golden-hour lighting, TestArena material/brazier/Waystone-label palette, and atmosphere/bloom/color-correction tuning.
+- `PersistenceConfig.luau` — DataStore retry/backoff tuning (`MaxAttempts`, `BaseDelaySec`, `MaxDelaySec`) and logger warn-throttle window (`WarnCooldownSec`) consumed by `Server/Persistence/SafeStore` and `Server/Shared/Logger`.
 - `Glossary.luau` — `--!strict` pure-primitive single source of truth for player-facing terms: world/economy nouns (Vitality, Fervor, Rally, Sanctuary, Waystone, etc.), ability/action labels (Surge, Dodge, primary `ATK`, Oath prefix), telegraph/reserved tags (`SLAM`, `LOCKED`), floating-text fragments (`Charge`, `Hit`), and PC key hints shown on mobile buttons.
 **Reserved Pack Folders (README placeholders, ROADMAP Slice 5.5):** `Oaths/` (oath/faction definition packs), `Items/` (item definition packs), `Quests/` (quest definition packs), `Achievements/` (achievement definition packs), `Events/` (world-event config packs).
 
