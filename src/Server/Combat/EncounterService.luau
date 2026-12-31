@@ -120,13 +120,22 @@ function EncounterService.stepEnemies(self: EncounterService, dt: number, living
 			end
 		end
 		if stepEvent.telegraphImpacted then
-			for _, playerEntry in ipairs(livingPlayers) do
-				if EnemyController.isInsideTelegraph(entry.state, playerEntry.pos, entry.rules) then
-					playerEntry.state.vitality = math.max(0, playerEntry.state.vitality - stepEvent.damage)
-					playerEntry.humanoid.Health = playerEntry.state.vitality
-					self:sendSnapshot(playerEntry.player, nil, stepEvent.damage, nil)
-				end
-			end
+			self:strikePlayers(entry, stepEvent.damage, livingPlayers)
+		end
+	end
+end
+-- Damages every living player standing inside the enemy's telegraph at impact.
+function EncounterService.strikePlayers(
+	self: EncounterService,
+	entry: any,
+	damage: number,
+	livingPlayers: { LivingPlayer }
+)
+	for _, playerEntry in ipairs(livingPlayers) do
+		if EnemyController.isInsideTelegraph(entry.state, playerEntry.pos, entry.rules) then
+			playerEntry.state.vitality = math.max(0, playerEntry.state.vitality - damage)
+			playerEntry.humanoid.Health = playerEntry.state.vitality
+			self:sendSnapshot(playerEntry.player, nil, damage, nil)
 		end
 	end
 end

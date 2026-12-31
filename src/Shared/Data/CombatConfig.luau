@@ -22,9 +22,7 @@ local CombatConfig = {
 	ComboStepDamage = { 28, 34, 52 }, -- Hit 1, Hit 2, and Finisher Hit 3 base damage
 	ComboStepFervorGain = { 15, 18, 27 }, -- Fervor generated per hit (total 60 Fervor across a full 3-hit combo)
 
-	-- Q Ability: Zeus Static Surge (spends Fervor)
-	StaticSurgeKey = "Q",
-	StaticSurgeName = "Static Surge",
+	-- Surge: Zeus Static Surge (spends Fervor)
 	StaticSurgeFervorCost = 35,
 	StaticSurgeBaseDamage = 120,
 	StaticSurgeRange = 18.0,
