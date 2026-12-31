@@ -1,0 +1,4 @@
+sourcemap.json
+docs/
+*.md
+!AGENTS.md
