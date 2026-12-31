@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CombatConfig = require(Shared:WaitForChild("Data"):WaitForChild("CombatConfig"))
+local CombatIntents = require(Shared:WaitForChild("Core"):WaitForChild("CombatIntents"))
 local MovementController = require(Shared:WaitForChild("Core"):WaitForChild("MovementController"))
 
 local MovementFolder = script.Parent:WaitForChild("Movement")
@@ -129,7 +130,7 @@ task.spawn(function()
 		end
 		if intent.kind == "CAST_Q" then
 			-- Intent string only; the server validates cooldown/cost through CombatController.
-			combatIntentRemote:FireServer("CAST_Q")
+			combatIntentRemote:FireServer(CombatIntents.SURGE)
 			return
 		end
 		-- POINTER_TAP: screen position -> world coordinate -> gameplay targeting resolution.

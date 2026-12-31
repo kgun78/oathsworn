@@ -49,9 +49,9 @@ export type Outcome = {
 	move: MoveCommand?,
 }
 
--- Protocol action labels kept as named constants rather than inline magic strings.
-local INTENT_TARGET_SELECT = "TARGET_SELECT"
-local INTENT_PRIMARY_ATTACK = "PRIMARY_ATTACK"
+-- selene: allow(incorrect_standard_library_use)
+local CombatIntents = require("./CombatIntents")
+
 -- Floating-point tolerance for inclusive range boundary comparisons.
 local RANGE_EPSILON = 1e-5
 
@@ -112,13 +112,13 @@ function TargetingResolver.handleWorldClick(
 	local position = { x = target.position.x, z = target.position.z }
 	local outcome = makeOutcome("CHASE", position, target.enemyId)
 	outcome.move = { kind = "ENEMY", position = position, attackRange = primaryRange }
-	table.insert(outcome.intents, { action = INTENT_TARGET_SELECT, arg = target.enemyId })
+	table.insert(outcome.intents, { action = CombatIntents.TARGET_SELECT, arg = target.enemyId })
 
 	-- Inclusive range check with epsilon so exact-boundary clicks count as in reach.
 	if planarDistance(actorPos, target.position) <= primaryRange + RANGE_EPSILON then
 		state.pendingAttackOnArrive = false
 		outcome.resolution.kind = "ATTACK"
-		table.insert(outcome.intents, { action = INTENT_PRIMARY_ATTACK, arg = nil })
+		table.insert(outcome.intents, { action = CombatIntents.PRIMARY_ATTACK, arg = nil })
 		return outcome
 	end
 
@@ -152,7 +152,7 @@ function TargetingResolver.sync(
 		if state.pendingAttackOnArrive and planarDistance(actorPos, enemy.position) <= primaryRange + RANGE_EPSILON then
 			state.pendingAttackOnArrive = false
 			outcome.resolution.kind = "ATTACK"
-			table.insert(outcome.intents, { action = INTENT_PRIMARY_ATTACK, arg = nil })
+			table.insert(outcome.intents, { action = CombatIntents.PRIMARY_ATTACK, arg = nil })
 		end
 		return outcome
 	end

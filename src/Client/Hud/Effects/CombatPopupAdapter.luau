@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Glossary = require(Shared.Data.Glossary)
+local CombatIntents = require(Shared.Core.CombatIntents)
 local FloatingTextConfig = require(Shared.Data.Ui.FloatingTextConfig)
 local UiTheme = require(Shared.Data.Ui.UiTheme)
 local FloatingTextView = require(script.Parent.FloatingTextView)
@@ -30,7 +31,7 @@ local function popOverHero(player: Player, text: string, color: any, extraHeight
 end
 
 local function popOverTarget(position: Vector3, result: any)
-	local isSurge = result.action == "CAST_Q"
+	local isSurge = result.action == CombatIntents.SURGE
 	local text = if isSurge
 		then string.format("%s %d!", UiTheme.Icons.SurgeHit, result.damageDealt)
 		else string.format("%d (%s %d)", result.damageDealt, Glossary.Hit, result.comboStepExecuted or 1)

@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local CombatConfig = require(ReplicatedStorage.Shared.Data.CombatConfig)
+local CombatIntents = require(ReplicatedStorage.Shared.Core.CombatIntents)
 local HudLayoutConfig = require(ReplicatedStorage.Shared.Data.Ui.HudLayoutConfig)
 local DodgeRequestBridge = require(script.Parent.Movement.DodgeRequestBridge)
 local HudFolder = script.Parent.Hud
@@ -48,20 +49,20 @@ local heroFrame = HeroFrameWidget.new(screenGui)
 heroFrame:start(screenGui)
 local targetBar = TargetBarWidget.new(screenGui)
 local thumbArc = ThumbArcWidget.new(screenGui, {
-	onPrimaryAttack = sendIntent("PRIMARY_ATTACK"),
-	onSurge = sendIntent("CAST_Q"),
+	onPrimaryAttack = sendIntent(CombatIntents.PRIMARY_ATTACK),
+	onSurge = sendIntent(CombatIntents.SURGE),
 	-- Shares Spacebar's movement path, so the HUD stores no dodge state.
 	onDodge = DodgeRequestBridge.requestDodge,
-	onRally = sendIntent("RALLY"),
+	onRally = sendIntent(CombatIntents.RALLY),
 })
 
 thumbArc:start()
 
 local selector = TargetSelector.new(function(enemyId: string)
-	combatIntentRemote:FireServer("TARGET_SELECT", enemyId)
+	combatIntentRemote:FireServer(CombatIntents.TARGET_SELECT, enemyId)
 end, function()
 	targetBar:update(nil)
-	combatIntentRemote:FireServer("TARGET_CLEAR")
+	combatIntentRemote:FireServer(CombatIntents.TARGET_CLEAR)
 end)
 selector:start()
 
@@ -77,7 +78,7 @@ UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: 
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		selector:trySelectAtScreenPos(input.Position)
 	elseif input.KeyCode == Enum.KeyCode.F then
-		combatIntentRemote:FireServer("RALLY")
+		combatIntentRemote:FireServer(CombatIntents.RALLY)
 	end
 end)
 

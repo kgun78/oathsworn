@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local CombatController = require(Shared.Core.CombatController)
+local CombatIntents = require(Shared.Core.CombatIntents)
 local EnemyController = require(Shared.Core.EnemyController)
 local PersistenceConfig = require(Shared.Data.PersistenceConfig)
 
@@ -63,14 +64,14 @@ function IntentRouter.process(
 	end
 
 	-- Handle target selection and clearing before checking living combat actions.
-	if intent == "TARGET_SELECT" then
+	if intent == CombatIntents.TARGET_SELECT then
 		if typeof(arg) == "string" and EncounterStateAdapter.selectTarget(encounter.state, player, arg) then
 			encounter:sendSnapshot(player, nil, 0, nil)
 		elseif typeof(arg) ~= "string" then
 			warnRateLimited(player, intent, "INVALID_TARGET_ARG")
 		end
 		return
-	elseif intent == "TARGET_CLEAR" then
+	elseif intent == CombatIntents.TARGET_CLEAR then
 		EncounterStateAdapter.clearTarget(encounter.state, player)
 		encounter:sendSnapshot(player, nil, 0, nil)
 		return
@@ -82,7 +83,7 @@ function IntentRouter.process(
 
 	local attackerPos = { x = root.Position.X, z = root.Position.Z }
 	local target = EncounterStateAdapter.getActiveTarget(encounter.state, player)
-	if not target and (intent == "PRIMARY_ATTACK" or intent == "CAST_Q") then
+	if not target and (intent == CombatIntents.PRIMARY_ATTACK or intent == CombatIntents.SURGE) then
 		target = EncounterStateAdapter.findNearestLivingEnemy(encounter.state, attackerPos)
 		if target then
 			EncounterStateAdapter.selectTarget(encounter.state, player, target.id)
@@ -90,16 +91,20 @@ function IntentRouter.process(
 	end
 
 	local result: CombatController.ActionResult? = nil
-	if intent == "PRIMARY_ATTACK" and target then
+	if intent == CombatIntents.PRIMARY_ATTACK and target then
 		result = CombatController.tryPrimaryAttack(state, attackerPos, target.state.pos, combatRules)
-	elseif intent == "CAST_Q" and target then
+	elseif intent == CombatIntents.SURGE and target then
 		result = CombatController.tryCastStaticSurge(state, attackerPos, target.state.pos, combatRules)
-	elseif intent == "RALLY" then
+	elseif intent == CombatIntents.RALLY then
 		result = CombatController.tryRally(state, combatRules)
 	end
 
 	if not result then
-		if intent ~= "PRIMARY_ATTACK" and intent ~= "CAST_Q" and intent ~= "RALLY" then
+		if
+			intent ~= CombatIntents.PRIMARY_ATTACK
+			and intent ~= CombatIntents.SURGE
+			and intent ~= CombatIntents.RALLY
+		then
 			warnRateLimited(player, intent, "UNKNOWN_INTENT")
 		end
 		return

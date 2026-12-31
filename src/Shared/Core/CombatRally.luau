@@ -5,6 +5,8 @@
 -- selene: allow(incorrect_standard_library_use)
 local CombatTypes = require("./CombatTypes")
 -- selene: allow(incorrect_standard_library_use)
+local CombatIntents = require("./CombatIntents")
+-- selene: allow(incorrect_standard_library_use)
 local CombatResults = require("./CombatResults")
 
 type CombatState = CombatTypes.CombatState
@@ -35,13 +37,13 @@ end
 -- Validates and executes Rally (charge-based Vitality heal).
 function CombatRally.tryRally(state: CombatState, rules: CombatRules): ActionResult
 	if state.rallyCooldownRemaining > 0 then
-		return CombatResults.fail("RALLY", "ON_COOLDOWN")
+		return CombatResults.fail(CombatIntents.RALLY, "ON_COOLDOWN")
 	end
 	if state.rallyCharges < 1 then
-		return CombatResults.fail("RALLY", "NO_CHARGES")
+		return CombatResults.fail(CombatIntents.RALLY, "NO_CHARGES")
 	end
 	if state.vitality >= state.maxVitality then
-		return CombatResults.fail("RALLY", "FULL_VITALITY")
+		return CombatResults.fail(CombatIntents.RALLY, "FULL_VITALITY")
 	end
 
 	state.rallyCharges -= 1
@@ -53,7 +55,7 @@ function CombatRally.tryRally(state: CombatState, rules: CombatRules): ActionRes
 
 	return {
 		success = true,
-		action = "RALLY",
+		action = CombatIntents.RALLY,
 		reason = nil,
 		damageDealt = 0,
 		healingDone = state.vitality - prevVitality,

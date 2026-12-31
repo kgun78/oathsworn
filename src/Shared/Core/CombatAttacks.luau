@@ -4,6 +4,8 @@
 -- selene: allow(incorrect_standard_library_use)
 local CombatTypes = require("./CombatTypes")
 -- selene: allow(incorrect_standard_library_use)
+local CombatIntents = require("./CombatIntents")
+-- selene: allow(incorrect_standard_library_use)
 local CombatResults = require("./CombatResults")
 -- selene: allow(incorrect_standard_library_use)
 local CombatRally = require("./CombatRally")
@@ -25,10 +27,10 @@ function CombatAttacks.tryPrimaryAttack(
 	rules: CombatRules
 ): ActionResult
 	if state.primaryCooldownRemaining > 0 then
-		return CombatResults.fail("PRIMARY_ATTACK", "ON_COOLDOWN")
+		return CombatResults.fail(CombatIntents.PRIMARY_ATTACK, "ON_COOLDOWN")
 	end
 	if PlanarMath.distance2D(attackerPos, targetPos) > rules.primaryRange then
-		return CombatResults.fail("PRIMARY_ATTACK", "OUT_OF_RANGE")
+		return CombatResults.fail(CombatIntents.PRIMARY_ATTACK, "OUT_OF_RANGE")
 	end
 
 	local nextStep = (state.comboStep % #rules.comboStepDamage) + 1
@@ -44,7 +46,7 @@ function CombatAttacks.tryPrimaryAttack(
 
 	return {
 		success = true,
-		action = "PRIMARY_ATTACK",
+		action = CombatIntents.PRIMARY_ATTACK,
 		reason = nil,
 		damageDealt = finalDamage,
 		healingDone = 0,
@@ -62,13 +64,13 @@ function CombatAttacks.tryCastStaticSurge(
 	rules: CombatRules
 ): ActionResult
 	if state.qCooldownRemaining > 0 then
-		return CombatResults.fail("CAST_Q", "ON_COOLDOWN")
+		return CombatResults.fail(CombatIntents.SURGE, "ON_COOLDOWN")
 	end
 	if state.fervor < rules.staticSurgeFervorCost then
-		return CombatResults.fail("CAST_Q", "INSUFFICIENT_FERVOR")
+		return CombatResults.fail(CombatIntents.SURGE, "INSUFFICIENT_FERVOR")
 	end
 	if PlanarMath.distance2D(casterPos, targetPos) > rules.staticSurgeRange then
-		return CombatResults.fail("CAST_Q", "OUT_OF_RANGE")
+		return CombatResults.fail(CombatIntents.SURGE, "OUT_OF_RANGE")
 	end
 
 	state.fervor -= rules.staticSurgeFervorCost
@@ -79,7 +81,7 @@ function CombatAttacks.tryCastStaticSurge(
 
 	return {
 		success = true,
-		action = "CAST_Q",
+		action = CombatIntents.SURGE,
 		reason = nil,
 		damageDealt = finalDamage,
 		healingDone = 0,

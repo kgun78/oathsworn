@@ -14,6 +14,7 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **`CombatResults.luau` / `CombatTypes.luau`:** Blocked-action results and the shared combat contracts.
 * **`EnemyController.luau`:** Enemy entry point: lifecycle, aggro, chase, leash and respawn.
 * **`EnemyAttacks.luau` / `EnemyTypes.luau`:** Ordered attack windup and impact, and the enemy contracts.
+* **`CombatIntents.luau`:** The command names shared by client, server and Core.
 * **`PlanarMath.luau`:** Ground-plane distance and direction shared by Core modules, loaded with `require("./PlanarMath")`.
 * **`HudBubbleController.luau` / `BubbleFillShapes.luau`:** Thumb arc fill levels, smoothing, spend threshold and fill gradient stops.
 * **`HoldPressController.luau`:** Press-and-hold timer behind the ATK bubble's hold-to-Surge.
