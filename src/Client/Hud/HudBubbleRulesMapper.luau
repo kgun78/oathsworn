@@ -19,4 +19,14 @@ function HudBubbleRulesMapper.getRules(): HudBubbleController.Rules
 	return { fervorCosts = costs, smoothingRate = ThumbArcConfig.FillSmoothingRate }
 end
 
+-- Bubbles holding what a fresh hero has, shown before the first server snapshot.
+function HudBubbleRulesMapper.createState(): HudBubbleController.State
+	local bubbles = HudBubbleController.new(HudBubbleRulesMapper.getRules())
+	HudBubbleController.setFervor(bubbles, CombatConfig.StartingFervor, CombatConfig.MaxFervor)
+	HudBubbleController.setRally(bubbles, CombatConfig.MaxRallyCharges, CombatConfig.MaxRallyCharges)
+	HudBubbleController.setDodge(bubbles, 1, 1, 0)
+	HudBubbleController.snap(bubbles)
+	return bubbles
+end
+
 return HudBubbleRulesMapper
