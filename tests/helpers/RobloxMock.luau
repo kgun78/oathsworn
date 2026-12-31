@@ -85,6 +85,9 @@ end
 
 local function newInstance(className)
 	local instance = { _props = { ClassName = className, Name = className }, _children = {}, _attributes = {} }
+	if className == "ScreenGui" then
+		instance._props.AbsoluteSize = { X = 0, Y = 0 }
+	end
 	return setmetatable(instance, InstanceMeta)
 end
 
@@ -143,6 +146,14 @@ function Methods.GetAttribute(self, name)
 	return rawget(self, "_attributes")[name]
 end
 
+-- Tests set a property, then fire this signal as the engine would.
+function Methods.GetPropertyChangedSignal(self, property)
+	local props = rawget(self, "_props")
+	local key = property .. "Changed"
+	props[key] = props[key] or newSignal()
+	return props[key]
+end
+
 -- Remote calls are recorded so tests can assert on what would cross the network.
 function Methods.FireServer(self, ...)
 	table.insert(self.Sent, { ... })
@@ -185,6 +196,12 @@ local function buildGame(root)
 	local services = {}
 	for _, name in { "ReplicatedStorage", "ServerScriptService", "StarterPlayer", "Workspace", "Lighting", "Players" } do
 		services[name] = makeService(game, name)
+	end
+	-- Records which built-in Roblox UI the client switches off.
+	services.StarterGui = makeService(game, "StarterGui")
+	services.StarterGui.CoreGui = {}
+	services.StarterGui.SetCoreGuiEnabled = function(self, coreGuiType, enabled)
+		self.CoreGui[coreGuiType.Name] = enabled
 	end
 	services.RunService = makeService(game, "RunService")
 	services.RunService.IsStudio = function()

@@ -13,14 +13,16 @@ Client-side isometric camera, input handling, and accessible HUD widgets.
   * `MovementRulesMapper.luau`: Layer 1 `MovementConfig` (PascalCase) -> Layer 2 `MovementController.StepConfig` (camelCase) adapter.
   * `MovementInput.luau`: Sole input-acquisition module. Reads `WASD`/Arrow axis, Spacebar dodge (plus HUD Dodge bridge requests), RMB `CAST_Q`, and LMB/Touch pointer taps, emitting structured intent tables only (no raycasts or scene reads).
   * `DodgeRequestBridge.luau`: Stateless ModuleScript bridge that lets the HUD `DODGE` button request the movement input pipeline without duplicating dodge charges/timers; `MovementInput` subscribes and emits the same `DODGE` intent as Spacebar.
+  * `DodgeStatusBridge.luau`: Shares dodge charges and recharge progress with the HUD for drawing only.
   * `ClickMoveInput.luau`: Screen-point -> world-coordinate raycast translation with cached `RaycastParams` (pure input-to-geometry math).
   * `TargetingAdapter.luau`: Thin Roblox adapter over Core `TargetingResolver`—reads world enemy hits, applies movement commands, and forwards `TARGET_SELECT` / `PRIMARY_ATTACK` intents.
   * `MovementIndicatorAdapter.luau`: Shows move destinations and chased enemies using the `WorldIndicators/` views.
 * **`CombatHud.client.luau` -> `Hud/`:**
-  * `Components/`: reusable `Bar`, `Plate`, `Label`, and `CircleButton` building blocks.
-  * `Widgets/`: `HeroFrameWidget`, `TargetBarWidget`, `ResourceBarWidget`, and `ThumbArcWidget`. Bound arc buttons: `PRIMARY` (`ATK [LMB]`), `SURGE` (`SURGE [RMB]`), `DODGE` (`DODGE [SPC]`), `RALLY` (`RALLY [F]`). Reserved `OATH_I–III` (`OATH 1–3 [Q/E/R]`) render visibly disabled (`LOCKED` text tag) with no handlers and no enabled dead controls.
+  * `Components/`: reusable `Bar`, `Plate`, `Label`, `CircleButton`, and `ArcButton` building blocks.
+  * `Widgets/`: `HeroFrameWidget`, `TargetBarWidget`, and `ThumbArcWidget`. The hero frame sits bottom-center and `HudPlacementMapper.luau` feeds the Core rule that keeps it clear of the arc. Fervor fills the ATK bubble, whose outline turns blue and thicker when a spender is affordable; Rally and Dodge fill by charges. Surge has no button (RMB only). Bound arc buttons: `PRIMARY` (`ATK [LMB]`), `DODGE` (`DODGE [SPC]`), `RALLY` (`RALLY [F]`). Reserved `OATH_I–III` (`OATH 1–3 [Q/E/R]`) render visibly disabled (`LOCKED` text tag) with no handlers and no enabled dead controls.
   * `Targeting/TargetSelector.luau`: Cyan diamond-frame 3D selection indicator with server target sync.
   * `Effects/FloatingTextView.luau`: World-space popups; `Effects/CombatPopupAdapter.luau` turns server snapshots into them.
+  * `Effects/BubbleFillView.luau`: Circular bottom-to-top fill; `HudBubbleRulesMapper.luau` feeds its Core rules.
 * **`WorldIndicators/`:** `SelectionDiamondView`, `MoveMarkerView`, and their shared `IndicatorPartView`.
 
 ## Reserved Feature Folders (README placeholders, ROADMAP Slice 5.5 / Phase 0.1)

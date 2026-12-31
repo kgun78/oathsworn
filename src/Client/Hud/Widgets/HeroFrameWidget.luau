@@ -1,5 +1,6 @@
 --!strict
--- Layer 3 (Client HUD Widget): top-left portrait, nameplate and Vitality bar.
+-- Layer 3 (Client HUD Widget): bottom-center portrait, nameplate and Vitality bar, kept clear of the
+-- thumb arc on any screen width.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -8,9 +9,11 @@ local CombatConfig = require(Shared.Data.CombatConfig)
 local Glossary = require(Shared.Data.Glossary)
 local HudLayoutConfig = require(Shared.Data.Ui.HudLayoutConfig)
 local UiTheme = require(Shared.Data.Ui.UiTheme)
+local HudPlacementShapes = require(Shared.Core.HudPlacementShapes)
 local BarComponent = require(script.Parent.Parent.Components.BarComponent)
 local LabelComponent = require(script.Parent.Parent.Components.LabelComponent)
 local PlateComponent = require(script.Parent.Parent.Components.PlateComponent)
+local HudPlacementMapper = require(script.Parent.Parent.HudPlacementMapper)
 
 local LAYOUT = HudLayoutConfig.HeroFrame
 local PALETTE = UiTheme.Palette
@@ -20,14 +23,14 @@ local HeroFrameWidget = {}
 HeroFrameWidget.__index = HeroFrameWidget
 
 export type HeroFrameWidget = typeof(setmetatable(
-	{} :: { root: Frame, vitalityBar: BarComponent.BarComponent },
+	{} :: { root: Frame, vitalityBar: BarComponent.BarComponent, resizeConnection: RBXScriptConnection? },
 	HeroFrameWidget
 ))
 
 local function createContainer(parent: ScreenGui): Frame
 	local container = Instance.new("Frame")
-	container.Name = "TopLeftHeroFrame"
-	container.Position = UDim2.new(0, HudLayoutConfig.EdgeMarginX, 0, HudLayoutConfig.EdgeMarginY)
+	container.Name = "BottomCenterHeroFrame"
+	container.AnchorPoint = Vector2.new(0.5, 1)
 	container.Size =
 		UDim2.new(0, LAYOUT.PortraitDiameter + LAYOUT.BarWidth + LAYOUT.WidthPadding, 0, LAYOUT.PortraitDiameter)
 	container.BackgroundTransparency = 1
@@ -95,6 +98,19 @@ function HeroFrameWidget.new(parent: ScreenGui): HeroFrameWidget
 	return setmetatable({ root = container, vitalityBar = createVitalityBar(container) }, HeroFrameWidget)
 end
 
+-- Places the frame now and again whenever the screen changes size.
+function HeroFrameWidget.start(self: HeroFrameWidget, screenGui: ScreenGui)
+	local spec = HudPlacementMapper.getHeroFrameSpec()
+	local function place()
+		local uiScale = screenGui:FindFirstChildOfClass("UIScale")
+		local scale = if uiScale then uiScale.Scale else 1
+		local offset = HudPlacementShapes.heroFrame(screenGui.AbsoluteSize.X, scale, spec)
+		self.root.Position = UDim2.new(0.5, offset.x, 1, offset.y)
+	end
+	self.resizeConnection = screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	place()
+end
+
 -- Updates fill width, low-health color and numeric readout.
 function HeroFrameWidget.update(self: HeroFrameWidget, vitality: number, maxVitality: number)
 	local ratio = math.clamp(vitality / maxVitality, 0, 1)
@@ -106,6 +122,9 @@ function HeroFrameWidget.update(self: HeroFrameWidget, vitality: number, maxVita
 end
 
 function HeroFrameWidget.destroy(self: HeroFrameWidget)
+	if self.resizeConnection then
+		self.resizeConnection:Disconnect()
+	end
 	self.root:Destroy()
 end
 

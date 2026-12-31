@@ -18,18 +18,20 @@ Last updated: 2026-12-31
 • The combat, enemy and movement controllers and the courtyard builder are split into smaller modules.
 • Core modules load siblings with require("./Name"), which Roblox, Lune and RobloxMock all resolve. Selene 0.27.1 rejects it, so each such line needs "-- selene: allow(incorrect_standard_library_use)".
 • Studio receives changes through Rojo: run "rojo serve default.project.json", then click Connect in the Rojo plugin.
-• Playtested in Roblox Studio after the splits: working. The first-slam flicker below was noted earlier.
+• HUD (Slice 6.1): the thumb arc bubbles fill with Fervor, Rally charges and dodge recharge; the ATK outline turns blue and thicker when a spender is affordable; the hero frame is bottom-center; Roblox's built-in health bar is hidden.
+• Playtested in Roblox Studio after the HUD changes: working.
 
 3. Next Task
 
-Slice 6 in docs/ROADMAP.md: fill the thumb arc bubbles with resource and cooldown progress, replace the separate Fervor bar, and add a settings drawer. Ask for a plan first and approve it before any files change.
+Finish Slice 6 in docs/ROADMAP.md: the settings drawer (HUD scale 80–130% and key bindings) and a touch control for Surge. Then Slice 6.2 (server-side dodge invulnerability). Ask for a plan first and approve it before any files change.
 
 4. Known Issues and Gaps
 
 • The screen flickers once on the first Minotaur slam in Studio. Deferred: https://github.com/kgun78/oathsworn/issues/1
+• Touch players cannot cast Surge: its button was removed in 6.1 and only right-click casts it.
 • No in-game enemy uses the line telegraph yet.
 • Replaying a dungeon seed requires editing the combat server.
-• A few modules are still slightly over the ~130 line guideline, the largest being TargetingResolver, EncounterState, SafeStore, ThumbArcWidget and EnemyController. Split ThumbArcWidget as part of Slice 6.
+• A few modules are still slightly over the ~130 line guideline, the largest being TargetingResolver, EncounterState, SafeStore, ThumbArcWidget and EnemyController. HeroFrameWidget is also about there.
 • luau-analyze is not installed on this machine, so types are unchecked. check.ps1 does not run it either.
 
 5. Checks

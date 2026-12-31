@@ -3,6 +3,7 @@
 -- server remotes to the HUD widgets.
 
 local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -13,7 +14,6 @@ local HudFolder = script.Parent.Hud
 local CombatPopupAdapter = require(HudFolder.Effects.CombatPopupAdapter)
 local TargetSelector = require(HudFolder.Targeting.TargetSelector)
 local HeroFrameWidget = require(HudFolder.Widgets.HeroFrameWidget)
-local ResourceBarWidget = require(HudFolder.Widgets.ResourceBarWidget)
 local TargetBarWidget = require(HudFolder.Widgets.TargetBarWidget)
 local ThumbArcWidget = require(HudFolder.Widgets.ThumbArcWidget)
 
@@ -21,6 +21,9 @@ local ThumbArcWidget = require(HudFolder.Widgets.ThumbArcWidget)
 local remotes = ReplicatedStorage:WaitForChild(CombatConfig.RemotesFolderName)
 local combatIntentRemote = remotes:WaitForChild(CombatConfig.CombatIntentName) :: RemoteEvent
 local combatFeedbackRemote = remotes:WaitForChild(CombatConfig.CombatFeedbackName) :: RemoteEvent
+
+-- The hero frame already shows Vitality, so Roblox's own health bar would only duplicate it.
+StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
 
 local player = Players.LocalPlayer
 
@@ -42,15 +45,16 @@ local function sendIntent(intent: string)
 end
 
 local heroFrame = HeroFrameWidget.new(screenGui)
+heroFrame:start(screenGui)
 local targetBar = TargetBarWidget.new(screenGui)
-local resourceBar = ResourceBarWidget.new(screenGui)
 local thumbArc = ThumbArcWidget.new(screenGui, {
 	onPrimaryAttack = sendIntent("PRIMARY_ATTACK"),
-	onCastSurge = sendIntent("CAST_Q"),
 	-- Shares Spacebar's movement path, so the HUD stores no dodge state.
 	onDodge = DodgeRequestBridge.requestDodge,
 	onRally = sendIntent("RALLY"),
 })
+
+thumbArc:start()
 
 local selector = TargetSelector.new(function(enemyId: string)
 	combatIntentRemote:FireServer("TARGET_SELECT", enemyId)
@@ -81,7 +85,6 @@ combatFeedbackRemote.OnClientEvent:Connect(function(payload: any)
 	heroFrame:update(payload.vitality, payload.maxVitality)
 	targetBar:update(payload.target)
 	selector:syncFromServer(if payload.target then payload.target.id else nil)
-	resourceBar:update(payload.fervor, payload.maxFervor, payload.rallyCharges, payload.maxRallyCharges)
-	thumbArc:updateStates(payload.fervor, payload.rallyCharges)
+	thumbArc:updateStates(payload.fervor, payload.maxFervor, payload.rallyCharges, payload.maxRallyCharges)
 	CombatPopupAdapter.present(player, payload)
 end)

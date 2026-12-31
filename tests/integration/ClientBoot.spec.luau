@@ -27,9 +27,11 @@ local function newClientWorld()
 	local root = world.newInstance("Part")
 	root.Name = "HumanoidRootPart"
 	root.Position = world.types.Vector3.new(0, 3, 0)
+	root.CFrame = world.types.CFrame.new(0, 3, 0)
 	root.Parent = player.Character
 	local humanoid = world.newInstance("Humanoid")
 	humanoid.Health = 100
+	humanoid.Move = function() end
 	humanoid.Parent = player.Character
 	world.services.Players.LocalPlayer = player
 	return world, gui, remotes
@@ -56,6 +58,73 @@ local function testHudRendersSnapshotAndPopups()
 	assertTrue(#world.delayed == 2, "Damage taken and damage dealt each spawn a popup")
 end
 
+local function testBubblesFollowSnapshotAndDodge()
+	local world, gui, remotes = newClientWorld()
+	world.load("Client/CombatHud")
+	local hud = gui:FindFirstChild("OathswornCombatHud")
+	local arc = hud:FindFirstChild("BottomRightThumbArc")
+	local attack = arc:FindFirstChild("Btn_PRIMARY")
+	local outline = attack:FindFirstChildOfClass("UIStroke")
+	local function tick()
+		world.services.RunService.RenderStepped:Fire(1)
+	end
+	-- The surface of a partial fill is the second keypoint of its gradient.
+	local function level(name)
+		local fill = arc:FindFirstChild(name):FindFirstChild("Fill")
+		local keys = fill:FindFirstChild("UIGradient").Transparency.Keypoints
+		if #keys == 2 then
+			return if keys[1].Value == 0 then 1 else 0
+		end
+		return keys[2].Time
+	end
+	local function send(fervor, charges)
+		remotes:FindFirstChild("CombatFeedback").OnClientEvent:Fire({
+			vitality = 90,
+			maxVitality = 200,
+			fervor = fervor,
+			maxFervor = 100,
+			rallyCharges = charges,
+			maxRallyCharges = 2,
+			incomingDamage = 0,
+		})
+		tick()
+	end
+
+	local coreGui = world.services.StarterGui.CoreGui
+	assertTrue(coreGui["CoreGuiType.Health"] == false, "Built-in health bar is hidden")
+	assertTrue(hud:FindFirstChild("BottomCenterResourceBar") == nil, "Fervor bar is gone")
+	assertTrue(arc:FindFirstChild("Btn_SURGE") == nil, "Surge button is gone")
+	assertTrue(attack:FindFirstChild("Label").Text ~= "", "Label sits above the fill")
+	send(20, 1)
+	local idleWidth = outline.Thickness
+	assertTrue(level("Btn_PRIMARY") == 0.2 and level("Btn_RALLY") == 0.5, "Fills follow the server")
+	send(80, 0)
+	assertTrue(outline.Thickness > idleWidth and outline.Color.B == 225, "Ready outline is blue and thicker")
+	assertTrue(level("Btn_RALLY") == 0, "No charges is empty")
+	send(20, 2)
+	assertTrue(outline.Thickness == idleWidth, "Outline reverts")
+
+	world.load("Client/Movement/DodgeStatusBridge").publish({ charges = 1, maxCharges = 2, rechargeRatio = 0 })
+	tick()
+	assertTrue(level("Btn_DODGE") == 0.5, "Dodge drains")
+end
+
+local function testHeroFrameStaysClearOfTheArc()
+	local world, gui = newClientWorld()
+	world.load("Client/CombatHud")
+	local hud = gui:FindFirstChild("OathswornCombatHud")
+	local hero = hud:FindFirstChild("BottomCenterHeroFrame")
+	local function resize(width)
+		hud.AbsoluteSize = world.types.Vector2.new(width, 400)
+		hud:GetPropertyChangedSignal("AbsoluteSize"):Fire()
+	end
+
+	resize(1280)
+	assertTrue(hero.Position.X.Scale == 0.5 and hero.Position.X.Offset == 0, "Centered on a wide screen")
+	resize(390)
+	assertTrue(hero.Position.Y.Offset < -150, "Lifted above the arc on a narrow screen")
+end
+
 local function testMovementRootStartsIndicators()
 	local world = newClientWorld()
 
@@ -67,9 +136,16 @@ local function testMovementRootStartsIndicators()
 	local workspace = world.services.Workspace
 	assertTrue(workspace:FindFirstChild("ClickMoveIndicator") ~= nil, "Move marker exists")
 	assertTrue(workspace:FindFirstChild("EnemyChaseIndicator") ~= nil, "Chase cue exists")
+
+	-- One frame of movement shares the dodge state the HUD draws.
+	world.services.RunService.RenderStepped:Fire(1 / 60)
+	local status = world.load("Client/Movement/DodgeStatusBridge").read()
+	assertTrue(status ~= nil and status.charges == status.maxCharges, "Dodge status is published")
 end
 
 testHudRendersSnapshotAndPopups()
+testBubblesFollowSnapshotAndDodge()
+testHeroFrameStaysClearOfTheArc()
 testMovementRootStartsIndicators()
 
 print("ALL CLIENT BOOT INTEGRATION TESTS PASSED!")

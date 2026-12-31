@@ -34,6 +34,11 @@ end
 
 -- CFrames only track position; rotation is irrelevant to the headless assertions.
 local CFrameMeta = {}
+CFrameMeta.__index = CFrameMeta
+-- Turning is rotation only, which the mock does not track, so the position stays put.
+function CFrameMeta.Lerp(from)
+	return from
+end
 
 local function cframe(x, y, z)
 	if type(x) == "table" then
@@ -88,6 +93,16 @@ function Types.create()
 				local rotation = cframe()
 				rotation.LookVector = vector3(0, 0, -1)
 				return rotation
+			end,
+		},
+		NumberSequenceKeypoint = {
+			new = function(time, keypointValue)
+				return value("NumberSequenceKeypoint", { Time = time, Value = keypointValue })
+			end,
+		},
+		NumberSequence = {
+			new = function(keypoints)
+				return value("NumberSequence", { Keypoints = keypoints })
 			end,
 		},
 		Color3 = {

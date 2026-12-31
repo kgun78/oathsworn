@@ -48,11 +48,20 @@ Phase B — HUD Polish & Small Trial Dungeon
 Slice 6 — Bubble-Integrated HUD Fills & Accessibility Polish
 
 • Goal: Replace external floating cooldown bars and the separate Fervor gauge bar with internal timer/resource fills directly inside the circular Thumb Arc bubbles.
+• Status: 6.1 is COMPLETE: Fervor, Rally and Dodge fills, a blue ready outline on ATK, no Fervor bar or Surge button, and the hero frame moved to bottom-center. Still open: the settings drawer, and a touch control for Surge.
 • Deliverables:
-	• Attack / Surge Bubble: Fills from current Fervor (0 -> 35 threshold -> 100 max) with threshold pulse + numeric readout (replacing the standalone Fervor bar in ResourceBar.luau).
-	• Dodge Bubble: Fills from active recharge timer (0.0 -> 1.0) alongside 2-charge pips + server-authoritative i-frames.
-	• Rally & Ability Bubbles: Fill from remaining cooldown/charge timers paired with non-color numeric/pip cues.
+	• Attack / Surge Bubble: ✅ ATK fills from Fervor and its outline changes at the spend threshold.
+	• Dodge Bubble: ✅ Fills by charges plus recharge progress. Server-authoritative i-frames are Slice 6.2.
+	• Rally & Ability Bubbles: ✅ Rally fills by charges. Oath ability fills arrive with the abilities (Slice 8).
 	• Settings Drawer: Basic UIScale (80%–130%) and keybind display wired to Data/Ui/.
+
+Slice 6.2 — Server-Authoritative Dodge Invulnerability (i-frames)
+
+• Goal: A dodge briefly protects the hero from damage, decided by the server rather than the client.
+• Deliverables:
+	• A DODGE intent validated on the server (charges and recharge tracked in Shared/Core/), so a client cannot grant itself invulnerability.
+	• A configurable invulnerability window in Shared/Data/, applied when enemy telegraphs resolve.
+	• Headless tests for blocked damage, expiry, and dodge spam.
 
 Slice 7 — Small Multi-Stage Trial Dungeon (~12 Enemies + Minotaur Mini-Boss)
 

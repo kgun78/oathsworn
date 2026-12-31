@@ -1,44 +1,27 @@
 --!strict
--- Layer 3 (Client HUD Widget): bottom-right thumb arc driven by `ThumbArcConfig`.
+-- Layer 3 (Client HUD Widget): bottom-right thumb arc driven by `ThumbArcConfig`. The ATK,
+-- Dodge and Rally bubbles show their resource as a fill computed by `HudBubbleController`.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.Shared
 local CombatConfig = require(Shared.Data.CombatConfig)
-local Glossary = require(Shared.Data.Glossary)
 local HudLayoutConfig = require(Shared.Data.Ui.HudLayoutConfig)
 local ThumbArcConfig = require(Shared.Data.Ui.ThumbArcConfig)
 local UiTheme = require(Shared.Data.Ui.UiTheme)
-local CircleButtonComponent = require(script.Parent.Parent.Components.CircleButtonComponent)
+local HudBubbleController = require(Shared.Core.HudBubbleController)
+local DodgeStatusBridge = require(script.Parent.Parent.Parent.Movement.DodgeStatusBridge)
+local ArcButtonComponent = require(script.Parent.Parent.Components.ArcButtonComponent)
+local BubbleFillView = require(script.Parent.Parent.Effects.BubbleFillView)
+local HudBubbleRulesMapper = require(script.Parent.Parent.HudBubbleRulesMapper)
 local UiStyle = require(script.Parent.Parent.UiStyle)
 
 local ThumbArcWidget = {}
 ThumbArcWidget.__index = ThumbArcWidget
 
--- Labels and key hints come from Glossary so renaming a term updates every button.
-local BUTTON_LABELS: { [string]: string } = {
-	PRIMARY = string.upper(Glossary.PrimaryAttack),
-	SURGE = string.upper(Glossary.SurgeAbility),
-	DODGE = string.upper(Glossary.Dodge),
-	OATH_I = string.format("%s 1", string.upper(Glossary.PatronKit)),
-	OATH_II = string.format("%s 2", string.upper(Glossary.PatronKit)),
-	OATH_III = string.format("%s 3", string.upper(Glossary.PatronKit)),
-	RALLY = string.upper(Glossary.HealAbility),
-}
-
-local BUTTON_KEYS: { [string]: string } = {
-	PRIMARY = Glossary.PrimaryAttackKey,
-	SURGE = Glossary.SurgeKey,
-	DODGE = Glossary.DodgeKey,
-	OATH_I = Glossary.OathOneKey,
-	OATH_II = Glossary.OathTwoKey,
-	OATH_III = Glossary.OathThreeKey,
-	RALLY = Glossary.RallyKey,
-}
-
 export type ThumbArcCallbacks = {
 	onPrimaryAttack: () -> (),
-	onCastSurge: () -> (),
 	onDodge: () -> (),
 	onRally: () -> (),
 }
@@ -46,8 +29,9 @@ export type ThumbArcCallbacks = {
 export type ThumbArcWidget = typeof(setmetatable(
 	{} :: {
 		root: Frame,
-		surgeButton: TextButton?,
-		rallyButton: TextButton?,
+		bubbles: HudBubbleController.State,
+		fills: { [string]: BubbleFillView.BubbleFillView },
+		attackOutline: UIStroke,
 		connections: { RBXScriptConnection },
 	},
 	ThumbArcWidget
@@ -64,32 +48,10 @@ local function createAnchor(parent: ScreenGui): Frame
 	return anchor
 end
 
--- Reserved slots get an extra "LOCKED" line so disabled state is not color-only.
-local function buttonText(id: string, isReserved: boolean): string
-	local text = string.format("%s\n[%s]", BUTTON_LABELS[id] or id, BUTTON_KEYS[id] or id)
-	return if isReserved then string.format("%s\n%s", text, Glossary.ReservedButtonTag) else text
-end
-
-local function createButton(anchor: Frame, def: any): TextButton
-	local sizes = UiTheme.TextSize
-	return CircleButtonComponent.new(anchor, {
-		name = "Btn_" .. def.id,
-		text = buttonText(def.id, def.reserved),
-		diameter = if def.isPrimary then ThumbArcConfig.PrimaryButtonSize else ThumbArcConfig.SecondaryButtonSize,
-		position = UDim2.new(1, def.dx, 1, def.dy),
-		textSize = if def.reserved then sizes.Tiny elseif def.isPrimary then sizes.ButtonLarge else sizes.Small,
-		transparency = ThumbArcConfig.ButtonTransparency,
-		strokeColor = if def.isPrimary then UiTheme.Palette.BronzeBorderRGB else UiTheme.Palette.BronzeTrimRGB,
-		strokeWidth = if def.isPrimary then UiTheme.Stroke.Primary else UiTheme.Stroke.Medium,
-		disabled = def.reserved,
-	})
-end
-
 -- Binds each enabled button to its callback; reserved buttons stay unbound.
 local function bindButtons(buttons: { [string]: TextButton }, callbacks: ThumbArcCallbacks): { RBXScriptConnection }
 	local handlers = {
 		PRIMARY = callbacks.onPrimaryAttack,
-		SURGE = callbacks.onCastSurge,
 		DODGE = callbacks.onDodge,
 		RALLY = callbacks.onRally,
 	}
@@ -102,34 +64,75 @@ local function bindButtons(buttons: { [string]: TextButton }, callbacks: ThumbAr
 	return connections
 end
 
+-- Seeds the bubbles with the values a fresh hero has, before the first server snapshot.
+local function createBubbles(): HudBubbleController.State
+	local bubbles = HudBubbleController.new(HudBubbleRulesMapper.getRules())
+	HudBubbleController.setFervor(bubbles, CombatConfig.StartingFervor, CombatConfig.MaxFervor)
+	HudBubbleController.setRally(bubbles, CombatConfig.MaxRallyCharges, CombatConfig.MaxRallyCharges)
+	HudBubbleController.setDodge(bubbles, 1, 1, 0)
+	HudBubbleController.snap(bubbles)
+	return bubbles
+end
+
+local function render(self: ThumbArcWidget)
+	local palette = UiTheme.Palette
+	local ready = self.bubbles.isSpendReady
+	self.fills.PRIMARY:setLevel(self.bubbles.attack.level)
+	self.fills.DODGE:setLevel(self.bubbles.dodge.level)
+	self.fills.RALLY:setLevel(self.bubbles.rally.level)
+	-- Thickness changes with color so the ready cue is not color-only.
+	self.attackOutline.Color = UiStyle.rgb(if ready then palette.SpendReadyRGB else palette.BronzeBorderRGB)
+	self.attackOutline.Thickness = if ready then UiTheme.Stroke.Ready else UiTheme.Stroke.Primary
+end
+
 function ThumbArcWidget.new(parent: ScreenGui, callbacks: ThumbArcCallbacks): ThumbArcWidget
 	local anchor = createAnchor(parent)
 	local buttons: { [string]: TextButton } = {}
 	for _, def in ipairs(ThumbArcConfig.Buttons) do
-		buttons[def.id] = createButton(anchor, def)
+		buttons[def.id] = ArcButtonComponent.new(anchor, def)
 	end
-	return setmetatable({
+	local palette = UiTheme.Palette
+	local self = setmetatable({
 		root = anchor,
-		surgeButton = buttons["SURGE"],
-		rallyButton = buttons["RALLY"],
+		bubbles = createBubbles(),
+		fills = {
+			PRIMARY = BubbleFillView.new(buttons.PRIMARY, palette.FervorFillRGB),
+			DODGE = BubbleFillView.new(buttons.DODGE, palette.DodgeFillRGB),
+			RALLY = BubbleFillView.new(buttons.RALLY, palette.RallyReadyRGB),
+		},
+		attackOutline = buttons.PRIMARY:FindFirstChildOfClass("UIStroke") :: UIStroke,
 		connections = bindButtons(buttons, callbacks),
 	}, ThumbArcWidget)
+	render(self)
+	return self
 end
 
--- Highlights Surge when affordable and shows the remaining Rally charges.
-function ThumbArcWidget.updateStates(self: ThumbArcWidget, fervor: number, rallyCharges: number)
-	local palette = UiTheme.Palette
-	if self.surgeButton then
-		self.surgeButton.BackgroundColor3 = UiStyle.rgb(
-			if fervor >= CombatConfig.StaticSurgeFervorCost then palette.SurgeReadyRGB else palette.ButtonIdleRGB
-		)
-	end
-	if self.rallyButton then
-		self.rallyButton.Text =
-			string.format("%s (%d)\n[%s]", string.upper(Glossary.HealAbility), rallyCharges, Glossary.RallyKey)
-		self.rallyButton.BackgroundColor3 =
-			UiStyle.rgb(if rallyCharges > 0 then palette.RallyReadyRGB else palette.ButtonDisabledRGB)
-	end
+-- Begins easing the fills every frame.
+function ThumbArcWidget.start(self: ThumbArcWidget)
+	table.insert(
+		self.connections,
+		RunService.RenderStepped:Connect(function(dt: number)
+			local dodge = DodgeStatusBridge.read()
+			if dodge then
+				HudBubbleController.setDodge(self.bubbles, dodge.charges, dodge.maxCharges, dodge.rechargeRatio)
+			end
+			HudBubbleController.step(self.bubbles, dt)
+			render(self)
+		end)
+	)
+end
+
+-- Takes the authoritative values from a server snapshot.
+function ThumbArcWidget.updateStates(
+	self: ThumbArcWidget,
+	fervor: number,
+	maxFervor: number,
+	rallyCharges: number,
+	maxRallyCharges: number
+)
+	HudBubbleController.setFervor(self.bubbles, fervor, maxFervor)
+	HudBubbleController.setRally(self.bubbles, rallyCharges, maxRallyCharges)
+	render(self)
 end
 
 function ThumbArcWidget.destroy(self: ThumbArcWidget)

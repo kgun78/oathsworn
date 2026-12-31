@@ -16,7 +16,8 @@ src/
 │       ├── Behaviors/        # TelegraphedStrikeBehavior
 │       ├── Models/           # ResultContract and typed model stubs
 │       └── *.luau            # Combat, Movement, Enemy, Targeting, EncounterState,
-│                             # EnemyRegistry, EncounterComposer, TelegraphShapes
+│                             # EnemyRegistry, EncounterComposer, TelegraphShapes,
+│                             # PlanarMath, HUD fill and placement rules
 ├── Server/
 │   ├── ArenaBuilder.server.luau
 │   ├── CombatServer.server.luau

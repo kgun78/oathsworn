@@ -13,6 +13,7 @@ local MovementController = require(Shared:WaitForChild("Core"):WaitForChild("Mov
 
 local MovementFolder = script.Parent:WaitForChild("Movement")
 local ClickMoveInput = require(MovementFolder:WaitForChild("ClickMoveInput"))
+local DodgeStatusBridge = require(MovementFolder:WaitForChild("DodgeStatusBridge"))
 local MovementIndicatorAdapter = require(MovementFolder:WaitForChild("MovementIndicatorAdapter"))
 local IsometricCamera = require(MovementFolder:WaitForChild("IsometricCamera"))
 local MovementInput = require(MovementFolder:WaitForChild("MovementInput"))
@@ -85,6 +86,11 @@ RunService.RenderStepped:Connect(function(dt: number)
 
 	local rawInput = MovementInput.readKeyboardAxis()
 	local moveDir = MovementController.step(state, dt, rawInput, STEP_CONFIG)
+	DodgeStatusBridge.publish({
+		charges = state.dodgeCharges,
+		maxCharges = state.maxDodgeCharges,
+		rechargeRatio = state.dodgeRechargeTimer / state.dodgeRechargeDuration,
+	})
 	hum.WalkSpeed = if state.dodgeRemaining > 0 then MOVEMENT_SETUP.dodgeSpeed else MOVEMENT_SETUP.walkSpeed
 	hum:Move(Vector3.new(moveDir.x, 0, moveDir.z), false)
 	local face = state.facing

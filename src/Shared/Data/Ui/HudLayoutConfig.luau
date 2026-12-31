@@ -12,8 +12,9 @@ local HudLayoutConfig = {
 	EdgeMarginX = 18,
 	EdgeMarginY = 16,
 
-	-- Top-left portrait, nameplate and Vitality bar
+	-- Bottom-center portrait, nameplate and Vitality bar
 	HeroFrame = {
+		ArcClearance = 12, -- Minimum space kept between this frame and the thumb arc
 		PortraitDiameter = 52,
 		BarWidth = 178,
 		NameHeight = 18,
@@ -37,14 +38,6 @@ local HudLayoutConfig = {
 		Height = 40,
 		NameHeight = 16,
 		BarTop = 18,
-	},
-
-	-- Bottom-center Fervor pill and Rally charge badge
-	ResourceBar = {
-		PillWidth = 250,
-		PillHeight = 20,
-		BadgeWidth = 44,
-		Gap = 8,
 	},
 }
 

@@ -9,10 +9,11 @@ local ThumbArcConfig = {
 	PrimaryButtonSize = 62,
 	SecondaryButtonSize = 46,
 	ButtonTransparency = 0.1,
+	FillSmoothingRate = 14, -- How quickly bubble fills catch up (higher is snappier)
+	OathFervorCosts = {}, -- Fervor cost of each Oath ability; add one here as it ships
 
 	Buttons = {
 		{ id = "PRIMARY", dx = 0, dy = 0, isPrimary = true, reserved = false },
-		{ id = "SURGE", dx = -126, dy = -56, isPrimary = false, reserved = false },
 		{ id = "DODGE", dx = -74, dy = -4, isPrimary = false, reserved = false },
 		{ id = "OATH_I", dx = -68, dy = -56, isPrimary = false, reserved = true },
 		{ id = "OATH_II", dx = -34, dy = -92, isPrimary = false, reserved = true },
