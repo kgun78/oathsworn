@@ -13,6 +13,12 @@ local makePart = PartFactory.makePart
 
 local WaystoneBuilder = {}
 
+local WAYSTONE = ArenaConfig.Waystone
+
+local function toVector3(size: { x: number, y: number, z: number }): Vector3
+	return Vector3.new(size.x, size.y, size.z)
+end
+
 -- World palette is sourced from Layer 1 ArenaConfig so visual tuning remains data-driven.
 local IVORY_MARBLE =
 	Color3.fromRGB(ArenaConfig.IvoryMarbleRGB.r, ArenaConfig.IvoryMarbleRGB.g, ArenaConfig.IvoryMarbleRGB.b)
@@ -27,8 +33,8 @@ local function buildStones(zoneFolder: Folder, wx: number, wz: number)
 	makePart(
 		zoneFolder,
 		"WaystonePedestal",
-		Vector3.new(7.5, 1.0, 7.5),
-		CFrame.new(wx, 0.5, wz),
+		toVector3(WAYSTONE.PedestalSize),
+		CFrame.new(wx, WAYSTONE.PedestalSize.y / 2, wz),
 		DARK_SLATE_TRIM,
 		Enum.Material.Slate,
 		nil,
@@ -37,8 +43,8 @@ local function buildStones(zoneFolder: Folder, wx: number, wz: number)
 	makePart(
 		zoneFolder,
 		"WaystonePillar",
-		Vector3.new(2.2, 6.2, 2.2),
-		CFrame.new(wx, 4.1, wz),
+		toVector3(WAYSTONE.PillarSize),
+		CFrame.new(wx, WAYSTONE.PedestalSize.y + WAYSTONE.PillarSize.y / 2, wz),
 		IVORY_MARBLE,
 		Enum.Material.Marble,
 		nil,
@@ -50,8 +56,9 @@ local function buildCrystal(zoneFolder: Folder, origin: Vector3): BasePart
 	return makePart(
 		zoneFolder,
 		"WaystoneCrystalCore",
-		Vector3.new(1.8, 1.8, 1.8),
-		CFrame.new(origin) * CFrame.Angles(math.rad(45), math.rad(45), 0),
+		toVector3(WAYSTONE.CrystalSize),
+		CFrame.new(origin)
+			* CFrame.Angles(math.rad(WAYSTONE.CrystalTiltDegrees), math.rad(WAYSTONE.CrystalTiltDegrees), 0),
 		WAYSTONE_CYAN,
 		Enum.Material.Neon,
 		nil,
@@ -62,16 +69,16 @@ end
 local function addGlow(core: BasePart)
 	local light = Instance.new("PointLight")
 	light.Color = WAYSTONE_CYAN
-	light.Brightness = 2.0
-	light.Range = 22
+	light.Brightness = WAYSTONE.LightBrightness
+	light.Range = WAYSTONE.LightRange
 	light.Parent = core
 end
 
 local function addBanner(core: BasePart)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "WaystoneLabel"
-	gui.Size = UDim2.new(0, 180, 0, 36)
-	gui.StudsOffset = Vector3.new(0, 2.6, 0)
+	gui.Size = UDim2.new(0, WAYSTONE.BannerWidth, 0, WAYSTONE.BannerHeight)
+	gui.StudsOffset = Vector3.new(0, WAYSTONE.BannerLift, 0)
 	gui.AlwaysOnTop = true
 	gui.Parent = core
 
@@ -79,9 +86,9 @@ local function addBanner(core: BasePart)
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	label.TextColor3 = WAYSTONE_LABEL
-	label.TextStrokeTransparency = 0.2
+	label.TextStrokeTransparency = WAYSTONE.BannerTextStrokeTransparency
 	label.Font = Enum.Font.GothamBold
-	label.TextSize = 14
+	label.TextSize = WAYSTONE.BannerTextSize
 	-- Banner words come from Glossary (SocialHub + Checkpoint); the decorative stars stay here.
 	label.Text = string.format("✦ %s %s ✦", Glossary.SocialHub, Glossary.Checkpoint)
 	label.Parent = gui
@@ -92,8 +99,9 @@ local function animate(zoneFolder: Folder, core: BasePart, origin: Vector3)
 	local elapsed = 0
 	local heartbeatConn = RunService.Heartbeat:Connect(function(dt: number)
 		elapsed += dt
-		local bobY = math.sin(elapsed * 2.2) * 0.35
-		core.CFrame = CFrame.new(origin + Vector3.new(0, bobY, 0)) * CFrame.Angles(math.rad(45), elapsed * 1.2, 0)
+		local bobY = math.sin(elapsed * WAYSTONE.BobSpeed) * WAYSTONE.BobHeight
+		core.CFrame = CFrame.new(origin + Vector3.new(0, bobY, 0))
+			* CFrame.Angles(math.rad(WAYSTONE.CrystalTiltDegrees), elapsed * WAYSTONE.SpinSpeed, 0)
 	end)
 
 	zoneFolder.Destroying:Connect(function()
@@ -105,7 +113,7 @@ end
 function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: number }?)
 	local pos = posOverride or ArenaConfig.WaystonePos
 	buildStones(zoneFolder, pos.x, pos.z)
-	local origin = Vector3.new(pos.x, 8.6, pos.z)
+	local origin = Vector3.new(pos.x, WAYSTONE.CrystalHeight, pos.z)
 	local core = buildCrystal(zoneFolder, origin)
 	addGlow(core)
 	addBanner(core)

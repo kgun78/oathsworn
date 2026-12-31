@@ -12,13 +12,19 @@ local makePart = PartFactory.makePart
 
 local CourtyardPerimeter = {}
 
+local BRAZIER = ArenaConfig.Brazier
+
+local function toVector3(size: { x: number, y: number, z: number }): Vector3
+	return Vector3.new(size.x, size.y, size.z)
+end
+
 -- Helper: constructs a lit bronze fire brazier at (bx, bz).
 local function buildBrazier(parent: Instance, index: number, bx: number, bz: number)
 	makePart(
 		parent,
 		"BronzeBrazier_" .. tostring(index),
-		Vector3.new(3.0, 2.6, 3.0),
-		CFrame.new(bx, 1.3, bz),
+		toVector3(BRAZIER.BowlSize),
+		CFrame.new(bx, BRAZIER.BowlSize.y / 2, bz),
 		CourtyardPalette.GILDED_BRONZE,
 		Enum.Material.Metal
 	)
@@ -26,8 +32,8 @@ local function buildBrazier(parent: Instance, index: number, bx: number, bz: num
 	local ember = makePart(
 		parent,
 		"BrazierFlame_" .. tostring(index),
-		Vector3.new(2.1, 0.8, 2.1),
-		CFrame.new(bx, 2.8, bz),
+		toVector3(BRAZIER.FlameSize),
+		CFrame.new(bx, BRAZIER.FlameHeight, bz),
 		CourtyardPalette.BRAZIER_EMBER,
 		Enum.Material.Neon,
 		Enum.PartType.Ball,
@@ -35,16 +41,16 @@ local function buildBrazier(parent: Instance, index: number, bx: number, bz: num
 	)
 
 	local fire = Instance.new("Fire")
-	fire.Heat = 6
-	fire.Size = 4
+	fire.Heat = BRAZIER.FireHeat
+	fire.Size = BRAZIER.FireSize
 	fire.Color = CourtyardPalette.BRAZIER_FIRE
 	fire.SecondaryColor = CourtyardPalette.BRAZIER_FIRE_SECONDARY
 	fire.Parent = ember
 
 	local pointLight = Instance.new("PointLight")
 	pointLight.Color = CourtyardPalette.BRAZIER_LIGHT
-	pointLight.Brightness = 1.6
-	pointLight.Range = 26
+	pointLight.Brightness = BRAZIER.LightBrightness
+	pointLight.Range = BRAZIER.LightRange
 	pointLight.Parent = ember
 end
 
@@ -58,8 +64,12 @@ function CourtyardPerimeter.build(parent: Instance)
 		makePart(
 			parent,
 			"ColumnPlinth_" .. tostring(i),
-			Vector3.new(ArenaConfig.ColumnDiameter * 1.45, 2.0, ArenaConfig.ColumnDiameter * 1.45),
-			CFrame.new(cx, 1.0, cz),
+			Vector3.new(
+				ArenaConfig.ColumnDiameter * ArenaConfig.PlinthWidthRatio,
+				ArenaConfig.PlinthHeight,
+				ArenaConfig.ColumnDiameter * ArenaConfig.PlinthWidthRatio
+			),
+			CFrame.new(cx, ArenaConfig.PlinthHeight / 2, cz),
 			CourtyardPalette.WARM_LIMESTONE,
 			Enum.Material.Limestone
 		)
@@ -68,7 +78,8 @@ function CourtyardPerimeter.build(parent: Instance)
 			parent,
 			"DoricColumn_" .. tostring(i),
 			Vector3.new(ArenaConfig.ColumnHeight, ArenaConfig.ColumnDiameter, ArenaConfig.ColumnDiameter),
-			CFrame.new(cx, 2.0 + ArenaConfig.ColumnHeight / 2, cz) * CFrame.Angles(0, 0, math.rad(90)),
+			CFrame.new(cx, ArenaConfig.PlinthHeight + ArenaConfig.ColumnHeight / 2, cz)
+				* CFrame.Angles(0, 0, math.rad(90)),
 			CourtyardPalette.IVORY_MARBLE,
 			Enum.Material.Marble,
 			Enum.PartType.Cylinder
@@ -77,15 +88,19 @@ function CourtyardPerimeter.build(parent: Instance)
 		makePart(
 			parent,
 			"ColumnCapital_" .. tostring(i),
-			Vector3.new(ArenaConfig.ColumnDiameter * 1.5, 1.8, ArenaConfig.ColumnDiameter * 1.5),
-			CFrame.new(cx, 2.0 + ArenaConfig.ColumnHeight + 0.9, cz),
+			Vector3.new(
+				ArenaConfig.ColumnDiameter * ArenaConfig.CapitalWidthRatio,
+				ArenaConfig.CapitalHeight,
+				ArenaConfig.ColumnDiameter * ArenaConfig.CapitalWidthRatio
+			),
+			CFrame.new(cx, ArenaConfig.PlinthHeight + ArenaConfig.ColumnHeight + ArenaConfig.CapitalHeight / 2, cz),
 			CourtyardPalette.WARM_LIMESTONE,
 			Enum.Material.Limestone
 		)
 
-		if i % 2 == 1 then
-			local bx = math.cos(angle) * (ArenaConfig.PerimeterColumnRadius - 5.5)
-			local bz = math.sin(angle) * (ArenaConfig.PerimeterColumnRadius - 5.5)
+		if (i - 1) % BRAZIER.EveryNthColumn == 0 then
+			local bx = math.cos(angle) * (ArenaConfig.PerimeterColumnRadius - BRAZIER.Inset)
+			local bz = math.sin(angle) * (ArenaConfig.PerimeterColumnRadius - BRAZIER.Inset)
 			buildBrazier(parent, i, bx, bz)
 		end
 	end

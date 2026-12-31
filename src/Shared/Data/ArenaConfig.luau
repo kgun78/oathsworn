@@ -22,6 +22,55 @@ local ArenaConfig = {
 	ColumnDiameter = 4.2,
 	ColumnHeight = 24,
 
+	-- Perimeter balustrade walls
+	BalustradeHeight = 3.5,
+	BalustradeThickness = 4.0,
+
+	-- Floor inlay discs: thickness, and a small lift each so they do not flicker against each other
+	OuterRingThickness = 0.04,
+	OuterRingLift = 0.01,
+	BronzeBandWidth = 2.2, -- Diameter difference that leaves the bronze edge showing
+	InnerFieldThickness = 0.05,
+	InnerFieldLift = 0.015,
+	MedallionThickness = 0.06,
+	MedallionLift = 0.02,
+
+	-- Column base and top, widths as multiples of ColumnDiameter
+	PlinthWidthRatio = 1.45,
+	PlinthHeight = 2.0,
+	CapitalWidthRatio = 1.5,
+	CapitalHeight = 1.8,
+
+	Brazier = {
+		EveryNthColumn = 2,
+		Inset = 5.5, -- Studs inward from the column ring
+		BowlSize = { x = 3.0, y = 2.6, z = 3.0 },
+		FlameSize = { x = 2.1, y = 0.8, z = 2.1 },
+		FlameHeight = 2.8,
+		FireHeat = 6,
+		FireSize = 4,
+		LightBrightness = 1.6,
+		LightRange = 26,
+	},
+
+	Waystone = {
+		PedestalSize = { x = 7.5, y = 1.0, z = 7.5 },
+		PillarSize = { x = 2.2, y = 6.2, z = 2.2 },
+		CrystalSize = { x = 1.8, y = 1.8, z = 1.8 },
+		CrystalHeight = 8.6,
+		CrystalTiltDegrees = 45,
+		BobSpeed = 2.2,
+		BobHeight = 0.35,
+		SpinSpeed = 1.2,
+		LightBrightness = 2.0,
+		LightRange = 22,
+		BannerWidth = 180,
+		BannerHeight = 36,
+		BannerLift = 2.6, -- Studs above the crystal
+		BannerTextSize = 14,
+		BannerTextStrokeTransparency = 0.2,
+	},
+
 	-- Sanctuary Waystone checkpoint & passive recovery aura
 	WaystonePos = { x = 0, z = 58 },
 	WaystoneHealRadius = 14,

@@ -33,6 +33,7 @@ src/
     ├── WorldIndicators/      # Selection diamond and move marker views
     └── Hud/                  # Components/, Widgets/, Effects/, Targeting/
 tests/                        # Lune specs, integration/ and helpers/ (RobloxMock)
+types/                        # Roblox type definitions for the type checker
 ```
 
 ## Local Development & Quality Gates

@@ -15,6 +15,9 @@ local CourtyardPerimeter = require(script.Parent.CourtyardPerimeter)
 
 local CourtyardGeometry = {}
 
+-- Turns a Cylinder part's axis upright so it reads as a flat disc.
+local FLAT_DISC = CFrame.Angles(0, 0, math.rad(90))
+
 local function buildFloor(arenaFolder: Folder)
 	-- Main marble plaza floor slab (top sits at Y = 0).
 	local floorSize = Vector3.new(ArenaConfig.CourtyardSize, ArenaConfig.FloorThickness, ArenaConfig.CourtyardSize)
@@ -31,7 +34,7 @@ end
 local function buildBalustrades(arenaFolder: Folder)
 	-- Raised perimeter balustrades so players cannot walk off the terrace.
 	local halfSpan = ArenaConfig.CourtyardSize / 2
-	local borderHeight, borderThick = 3.5, 4.0
+	local borderHeight, borderThick = ArenaConfig.BalustradeHeight, ArenaConfig.BalustradeThickness
 	local fullSpan = ArenaConfig.CourtyardSize + borderThick
 	local walls = {
 		{ pos = Vector3.new(0, borderHeight / 2, -halfSpan), size = Vector3.new(fullSpan, borderHeight, borderThick) },
@@ -63,20 +66,20 @@ local function buildInlays(arenaFolder: Folder)
 	makePart(
 		arenaFolder,
 		"OuterBronzeRing",
-		Vector3.new(0.04, outerDiam, outerDiam),
-		CFrame.new(0, 0.01, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Vector3.new(ArenaConfig.OuterRingThickness, outerDiam, outerDiam),
+		CFrame.new(0, ArenaConfig.OuterRingLift, 0) * FLAT_DISC,
 		CourtyardPalette.GILDED_BRONZE,
 		Enum.Material.Metal,
 		Enum.PartType.Cylinder,
 		false
 	)
 
-	local innerDiam = outerDiam - 2.2
+	local innerDiam = outerDiam - ArenaConfig.BronzeBandWidth
 	makePart(
 		arenaFolder,
 		"InnerMarbleField",
-		Vector3.new(0.05, innerDiam, innerDiam),
-		CFrame.new(0, 0.015, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Vector3.new(ArenaConfig.InnerFieldThickness, innerDiam, innerDiam),
+		CFrame.new(0, ArenaConfig.InnerFieldLift, 0) * FLAT_DISC,
 		CourtyardPalette.IVORY_MARBLE,
 		Enum.Material.Marble,
 		Enum.PartType.Cylinder,
@@ -87,8 +90,8 @@ local function buildInlays(arenaFolder: Folder)
 	makePart(
 		arenaFolder,
 		"CenterSunMedallion",
-		Vector3.new(0.06, medallionDiam, medallionDiam),
-		CFrame.new(0, 0.02, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Vector3.new(ArenaConfig.MedallionThickness, medallionDiam, medallionDiam),
+		CFrame.new(0, ArenaConfig.MedallionLift, 0) * FLAT_DISC,
 		CourtyardPalette.DARK_SLATE_TRIM,
 		Enum.Material.Slate,
 		Enum.PartType.Cylinder,
