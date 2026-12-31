@@ -12,6 +12,15 @@ You are a senior Roblox Luau architect building **Oathsworn** (a cross-platform 
 - **No clarifying questions:** Do not pause to ask the user for confirmation or missing details. Make reasonable, minimal assumptions based on the codebase and `PLAN.md`, and execute the task directly.
 - **Stay strictly on task:** Complete the current phase in `PLAN.md` before suggesting or implementing unrelated changes.
 
+## Execution & Budget Guardrails
+1. **No Throwaway Probe Directories:** Never create `tmp_*` folders or experimental scratch scripts in the workspace.
+2. **3-Retry Hard Stop:** When running `./check.ps1`, attempt at most 3 fix iterations. If any gate still fails after 3 attempts, stop immediately and report the exact file, line number, and error output to the user.
+3. **Strict File Scope:** Only create or modify the exact files listed in the active prompt—never refactor unrelated files or docs.
+4. **Lune Server Module Loading:** When testing `src/Server/` modules headlessly in Lune, always load them via `tests/helpers/RobloxMock.luau` (`@lune/luau` + `@lune/fs` custom environment) rather than mutating `_G.require`.
+
+Update `AGENTS.md` now and stop immediately.
+
+
 ## Tool Calling Rules
 - When calling `create_new_file`, always pass both `filepath` (relative path) and a non-empty `contents` string (plural) in the same tool call. Never omit `contents`.
 - Always use forward slashes (`/`) in all file paths and commands (for example `./check.ps1` and `src/Shared/...`). Never emit unescaped Windows backslashes (`\`) inside tool arguments.
