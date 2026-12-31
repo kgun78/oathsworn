@@ -34,7 +34,7 @@ local function createContainer(parent: ScreenGui): Frame
 	local frame = Instance.new("Frame")
 	frame.Name = "TopCenterTargetFrame"
 	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.Position = UDim2.new(0.5, 0, 0, HudLayoutConfig.EdgeMarginY)
+	frame.Position = UDim2.new(0.5, 0, 0, LAYOUT.TopOffset)
 	frame.Size = UDim2.new(0, LAYOUT.BarWidth + BAR_LEFT, 0, LAYOUT.Height)
 	frame.BackgroundTransparency = 1
 	frame.Visible = false

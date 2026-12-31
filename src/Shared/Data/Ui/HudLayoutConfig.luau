@@ -30,6 +30,9 @@ local HudLayoutConfig = {
 
 	-- Top-center selected enemy bar
 	TargetBar = {
+		-- Y offset from the HUD's top edge, which sits below Roblox's top bar (about 58 px).
+		-- Negative lifts the bar into the empty middle of that top bar; lower is higher.
+		TopOffset = -44,
 		BarWidth = 340,
 		BarHeight = 16,
 		EmblemSize = 36,
