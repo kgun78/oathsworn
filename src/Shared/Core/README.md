@@ -12,7 +12,8 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **`CombatAttacks.luau`:** 3-hit primary combo and Fervor-spending Surge.
 * **`CombatRally.luau`:** Charge-based Rally healing and its damage recharge.
 * **`CombatResults.luau` / `CombatTypes.luau`:** Blocked-action results and the shared combat contracts.
-* **`EnemyController.luau`:** Enemy aggro, chase, leash, ordered attacks and respawn.
+* **`EnemyController.luau`:** Enemy entry point: lifecycle, aggro, chase, leash and respawn.
+* **`EnemyAttacks.luau` / `EnemyTypes.luau`:** Ordered attack windup and impact, and the enemy contracts.
 * **`PlanarMath.luau`:** Ground-plane distance shared by the controllers, loaded with `require("./PlanarMath")`.
 * **`EnemyRegistry.luau`:** Validates enemy and telegraph definitions.
 * **`EncounterComposer.luau`:** Turns dungeon rules and a seed into enemy placements.

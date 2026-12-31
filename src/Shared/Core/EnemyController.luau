@@ -1,71 +1,30 @@
 --!strict
--- Layer 2 (Core - Universal Enemy Engine): pure 2D (x, z) enemy lifecycle machine.
--- Each enemy rule lists attacks; an attack pairs a behavior (how) with a telegraph (where).
--- Attacks are used in order and repeat.
+-- Layer 2 (Core - Universal Enemy Engine): pure 2D (x, z) enemy lifecycle and chasing.
+-- Each enemy rule lists attacks, used in order and repeating; EnemyAttacks runs them.
 
-export type Vec2 = {
-	x: number,
-	z: number,
-}
-
-export type EnemyPhase = "IDLE" | "CHASE" | "TELEGRAPH" | "COOLDOWN" | "DEFEATED"
-
--- Strategy contract implemented by modules in `Shared/Core/Behaviors/`.
-export type AttackBehavior = {
-	begin: (attackerPos: Vec2, facing: Vec2, telegraph: any) -> any,
-	stepWindup: (attackState: any, dt: number) -> (boolean, number),
-	isHit: (attackState: any, targetPos: Vec2) -> boolean,
-}
-
-export type AttackRules = {
-	behavior: AttackBehavior,
-	telegraph: any,
-	damage: number,
-	cooldownSeconds: number,
-}
-
-export type EnemyState = {
-	pos: Vec2,
-	spawnPos: Vec2,
-	facing: Vec2,
-	vitality: number,
-	maxVitality: number,
-	phase: EnemyPhase,
-	phaseTimer: number,
-	attackIndex: number, -- Attack currently winding up or recovering
-	nextAttackIndex: number,
-	activeAttack: any?,
-}
-
-export type EnemyStepEvent = {
-	telegraphStarted: boolean,
-	telegraphImpacted: boolean,
-	respawned: boolean,
-	telegraphProgress: number,
-	damage: number, -- Damage of the attack that impacted, else 0
-}
-
-export type EnemyRules = {
-	maxVitality: number,
-	spawnPos: Vec2,
-	aggroRange: number,
-	leashRange: number,
-	moveSpeed: number,
-	attackTriggerRange: number,
-	respawnSeconds: number,
-	attacks: { AttackRules },
-}
-
-local MIN_VECTOR_LEN = 1e-5
-
--- This Selene version predates string requires, so allow this line only.
+-- selene: allow(incorrect_standard_library_use)
+local EnemyTypes = require("./EnemyTypes")
+-- selene: allow(incorrect_standard_library_use)
+local EnemyAttacks = require("./EnemyAttacks")
 -- selene: allow(incorrect_standard_library_use)
 local PlanarMath = require("./PlanarMath")
 
+-- Re-exported so callers only ever need this module for enemy types.
+export type Vec2 = EnemyTypes.Vec2
+export type EnemyPhase = EnemyTypes.EnemyPhase
+export type AttackBehavior = EnemyTypes.AttackBehavior
+export type AttackRules = EnemyTypes.AttackRules
+export type EnemyState = EnemyTypes.EnemyState
+export type EnemyStepEvent = EnemyTypes.EnemyStepEvent
+export type EnemyRules = EnemyTypes.EnemyRules
+
+local MIN_VECTOR_LEN = 1e-5
+
 local EnemyController = {}
 
--- Public alias so Layer 3 callers keep one entry point; the math lives in PlanarMath.
+-- Public aliases: callers keep one entry point while the logic lives in its own module.
 EnemyController.distance2D = PlanarMath.distance2D
+EnemyController.isInsideTelegraph = EnemyAttacks.isInsideTelegraph
 
 -- Helper: updates `state.facing` toward `targetPos` and returns normalized (dirX, dirZ, dist).
 local function faceTarget(state: EnemyState, targetPos: Vec2): (number, number, number)
@@ -115,14 +74,6 @@ function EnemyController.applyDamage(state: EnemyState, amount: number, rules: E
 	return false
 end
 
--- Returns true if `targetPos` is inside the active attack's telegraph.
-function EnemyController.isInsideTelegraph(state: EnemyState, targetPos: Vec2, rules: EnemyRules): boolean
-	if state.activeAttack == nil then
-		return false
-	end
-	return rules.attacks[state.attackIndex].behavior.isHit(state.activeAttack, targetPos)
-end
-
 -- Restores the enemy to its spawn point at full Vitality with its attack order reset.
 local function resetToSpawn(state: EnemyState, rules: EnemyRules)
 	state.pos = { x = state.spawnPos.x, z = state.spawnPos.z }
@@ -131,27 +82,6 @@ local function resetToSpawn(state: EnemyState, rules: EnemyRules)
 	state.phaseTimer = 0
 	state.activeAttack = nil
 	state.nextAttackIndex = 1
-end
-
-local function startAttack(state: EnemyState, rules: EnemyRules)
-	state.attackIndex = state.nextAttackIndex
-	state.nextAttackIndex = state.attackIndex % #rules.attacks + 1
-	local attack = rules.attacks[state.attackIndex]
-	state.activeAttack = attack.behavior.begin(state.pos, state.facing, attack.telegraph)
-	state.phase = "TELEGRAPH"
-	state.phaseTimer = attack.telegraph.windupSeconds
-end
-
-local function stepTelegraph(state: EnemyState, dt: number, rules: EnemyRules, event: EnemyStepEvent)
-	local attack = rules.attacks[state.attackIndex]
-	local impacted, progress = attack.behavior.stepWindup(state.activeAttack, dt)
-	event.telegraphProgress = progress
-	if impacted then
-		event.telegraphImpacted = true
-		event.damage = attack.damage
-		state.phase = "COOLDOWN"
-		state.phaseTimer = attack.cooldownSeconds
-	end
 end
 
 -- Leash, face, then attack, chase or idle depending on distance to the target.
@@ -163,7 +93,7 @@ local function engage(state: EnemyState, dt: number, playerPos: Vec2, rules: Ene
 
 	local dirX, dirZ, distance = faceTarget(state, playerPos)
 	if distance <= rules.attackTriggerRange then
-		startAttack(state, rules)
+		EnemyAttacks.start(state, rules)
 		event.telegraphStarted = true
 	elseif distance <= rules.aggroRange then
 		state.phase = "CHASE"
@@ -191,7 +121,7 @@ function EnemyController.step(state: EnemyState, dt: number, playerPos: Vec2?, r
 			event.respawned = true
 		end
 	elseif state.phase == "TELEGRAPH" then
-		stepTelegraph(state, dt, rules, event)
+		EnemyAttacks.stepWindup(state, dt, rules, event)
 	elseif state.phase == "COOLDOWN" then
 		state.phaseTimer -= dt
 		if state.phaseTimer <= 0 then
