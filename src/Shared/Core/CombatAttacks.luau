@@ -1,5 +1,5 @@
 --!strict
--- Layer 2 (Core - Single Responsibility): the Primary 3-Hit Combo and Zeus Static Surge.
+-- Layer 2 (Core - Single Responsibility): the Primary 3-Hit Combo and Static Surge.
 
 -- selene: allow(incorrect_standard_library_use)
 local CombatTypes = require("./CombatTypes")
@@ -56,7 +56,7 @@ function CombatAttacks.tryPrimaryAttack(
 	}
 end
 
--- Validates and executes Zeus Static Surge (Q Ability), spending Fervor for burst damage.
+-- Validates and executes Static Surge (the hero's basic spender), spending Fervor for burst damage.
 function CombatAttacks.tryCastStaticSurge(
 	state: CombatState,
 	casterPos: Vec2,

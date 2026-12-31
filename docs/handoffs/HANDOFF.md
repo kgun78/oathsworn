@@ -12,6 +12,7 @@ Last updated: 2026-12-31
 
 • Playable combat and movement prototype: isometric PC/mobile movement, click-to-move and chase, 3-hit combo, Surge, Rally, 2-charge Dodge, targeting, Waystone, and a Minotaur ground slam.
 • Phase 0 (Roadmap slices 5.5–5.7) is complete.
+• The roadmap now follows a 4-tier Greek ladder: the Cretan Labyrinth and Hermes first, Zeus last. Surge belongs to no god. A basic saved profile and character levels (7.4) come before any rewards, and co-op parties are Slice 8.3.
 • Enemies, telegraph indicators and dungeons are now data libraries, so a new one is mostly a new file (see AGENTS.md section 7).
 • UI settings live in src/Shared/Data/Ui/, built from reusable HUD components and widgets.
 • The camera now lands on the hero on spawn instead of easing in.
@@ -26,7 +27,7 @@ Last updated: 2026-12-31
 
 3. Next Task
 
-Finish Slice 6 in docs/ROADMAP.md: the settings drawer (HUD scale 80–130% and key bindings). Then Slice 6.2 (server-side dodge invulnerability). Ask for a plan first and approve it before any files change.
+Finish Slice 6 in docs/ROADMAP.md, in this order: thumbstick movement, the tablet test, the slam flicker, then the settings drawer. Then Slice 6.2 (server-side dodge invulnerability). Ask for a plan first and approve it before any files change.
 
 4. Known Issues and Gaps
 

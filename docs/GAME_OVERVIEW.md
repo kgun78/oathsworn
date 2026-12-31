@@ -10,27 +10,27 @@ Oathsworn — Game Overview & Design Pillars
 2. Core Gameplay Loop
 
 1. Title & Synopsis Entry: Launch into an overview/title screen presenting the world synopsis and enter with your avatar (with optional avatar customization/loadout selection).
-2. Proving Grounds (Starting Arena): Begin in an introductory combat arena, master core isometric movement and combat mechanics, and defeat the arena guardian to unlock travel to the hub.
-3. The Era Hub (Greek Era — Olympus / Greek Forum): Travel to the central social hub where players gather, reforge gear, and interact with deity avatars and shrines.
-4. Swearing an Oath: Speak with a patron deity—starting with the Greek pantheon (Zeus, Triton, Hades)—and swear an Oath, unlocking that deity's skill tree and active/passive powers.
+2. The Cretan Labyrinth (Intro Trial): Learn isometric movement and combat, defeat the Temple Minotaur and escape to unlock the hub.
+3. The Era Hub (Greek Era — the Sanctuary): Travel to the central social hub where players gather, upgrade the Hearth, forge gear and visit deity shrines.
+4. Swearing an Oath: Earn a god's audience through their trial—starting with Hermes, then climbing the Greek pantheon—and swear an Oath, unlocking that deity's skill tree and powers.
 5. Conquering Trials: Solo or in multiplayer parties, enter instanced or arena Trials tied to your deity to overcome telegraphed enemies and bosses, earning Renown, Coin, Materials, Seals (boss pity tokens), and Charms.
 6. Progression, Reforging & Multi-Oath Mastery: Return to the hub to invest skill points, convert Renown into Attunement (adaptive stats across Tank, DPS, and Support roles), reforge Armaments and socket Crests, swear additional Oaths to mix and match abilities across deities, and repeat the loop into harder Mythic Tiers and future Mythos Eras.
 
 3. Oath Ability System (Diablo 2-Style Trees, Respecs & Multi-Deity Mixing)
 
-• Diablo 2-Inspired Skill Trees: Each Deity Oath features a multi-tier branching skill tree with Active Abilities (slotted onto Q, E, R, and Surge), Passive Nodes, and Cross-Skill Synergies (investing points in early skills empowers higher-tier skills in the tree).
-• Starter Greek Roster:
-	• Zeus (Sky & Storm): High-burst lightning strikes, chain-arc crowd control, and Fervor-overcharge passives.
-	• Triton (Tide & Current): Tidal wave knockbacks, water-dash mobility, and defensive barrier/tempo control.
-	• Hades (Underworld & Shadow): Soul-drain sustain, necrotic DoTs, and summon/life-leech durability.
+• Diablo 2-Inspired Skill Trees: Each Deity Oath features a multi-tier branching skill tree with Active Abilities (slotted onto Q, E, and R), Passive Nodes, and Cross-Skill Synergies (investing points in early skills empowers higher-tier skills in the tree). Surge is a basic hero ability that belongs to no god.
+• Greek Roster (4-Tier Ladder, see ROADMAP.md):
+	• Tier 0, Foundation: Hermes (travel, Starter Oath), Hestia (Hearth, Rally), Hephaestus (Forge).
+	• Tier 1, Wilds & Hunt: Artemis, Demeter, Dionysus. Tier 2, War, Wisdom & Light: Athena, Ares, Apollo.
+	• Tier 3, Cosmic Sovereigns: Hades, Poseidon and, last, Zeus.
 • Frictionless Respecs: Players can freely reset and reallocate their skill points at hub shrines (or via a nominal Coin/item cost) so build experimentation is always encouraged rather than punished.
-• Cross-Deity Mix & Match: Once a player swears Oaths to multiple deities, they are not locked into a single god's kit—they can mix and match unlocked active abilities and passive nodes across sworn Oaths (e.g., pairing Triton's mobility with Zeus's lightning burst and Hades's sustain) to build true hybrid classes.
+• Cross-Deity Mix & Match: Once a player swears Oaths to multiple deities, they are not locked into a single god's kit—they can mix and match unlocked active abilities and passive nodes across sworn Oaths (e.g., pairing Hermes's mobility with Zeus's lightning burst and Hades's sustain) to build true hybrid classes.
 
 4. Character Power & Unified Stat System
 
 • Core Character Stats: Every character has a deterministic base stat block (MaxVitality, MaxFervor, AttackPower, AbilityPower, Armor, MoveSpeed, CooldownHaste, CritChance) computed by a pure Layer 2 stat aggregator (CharacterStatsModel).
 • Additive & Multiplicative Power Sources:
-	• Oath Passive Nodes: Passive nodes inside each Deity skill tree directly boost core character stats (e.g., Zeus passives adding AbilityPower and CritChance, Hades passives adding MaxVitality and life-leech, Triton passives adding MoveSpeed and CooldownHaste).
+	• Oath Passive Nodes: Passive nodes inside each Deity skill tree directly boost core character stats (e.g., Zeus passives adding AbilityPower and CritChance, Hades passives adding MaxVitality and life-leech, Hermes passives adding MoveSpeed and CooldownHaste).
 	• Attunement Ranks: Converting Renown into Attunement scales role-aligned base stats (Tank, DPS, Support).
 	• Armaments & Crests: Equipped and reforged gear adds flat and percentage stat modifiers.
 	• Achievement Milestones: Completed long-term achievements grant permanent account/character passive stat bonuses.
@@ -74,11 +74,11 @@ Oathsworn — Game Overview & Design Pillars
 7. Persistent Progression, Multiplayer & Economy Rules
 
 • Cross-Session Persistence (DataStore):
-	• Persists Permanently: Onboarding/Proving Grounds completion flag, unlocked Mythological Eras, sworn Deity Oaths, earned skill points & per-deity tree allocations, saved Build Loadouts (active Q/E/R bar + passive mix + gear preset), Renown & Attunement ranks, forged Armaments & Crests, active/completed Quests & Bounties, lifetime Achievements & Titles, currencies (Coin, Seals, Materials, Charms), and unlocked Cosmetics.
+	• Persists Permanently: Onboarding/Labyrinth completion flag, unlocked Mythological Eras, sworn Deity Oaths, earned skill points & per-deity tree allocations, saved Build Loadouts (active Q/E/R bar + passive mix + gear preset), Renown & Attunement ranks, forged Armaments & Crests, active/completed Quests & Bounties, lifetime Achievements & Titles, currencies (Coin, Seals, Materials, Charms), and unlocked Cosmetics.
 	• Resets Per Trial / Session: Current Vitality, Fervor, Rally & Dodge charges, and active Mythic Trial Falls / Burden stacks.
 	• Save Reliability: All DataStore reads/writes run strictly on the server inside pcall wrappers with session-locking/versioning and batched saves (on player leave and major milestones like completing a Trial, quest step, or reforging).
 • Multiplayer & PvE Scope:
-	• Co-Op PvE First: Shared social Era Hubs (e.g., Olympus) paired with Solo or Co-Op Party (1–4 players) instanced Trials and boss arenas—no open-world friendly fire.
+	• Co-Op PvE First: Shared social Era Hubs (e.g., the Sanctuary) paired with Solo or Co-Op Party (1–4 players) instanced Trials and boss arenas—no open-world friendly fire.
 	• Instanced Personal Loot: Trial rewards (Coin, Materials, Seals, Armament drops) roll server-side per player so party members never fight over drops.
 • Single-Hero Profile with Saved Loadouts: 
     • Every player progresses a single persistent hero rather than managing alternate character slots—using frictionless skill respecs and saved Build Loadouts to swap between roles and multi-deity kits seamlessly.
@@ -100,17 +100,17 @@ Oathsworn — Game Overview & Design Pillars
 9. Music, Sound Effects (SFX) & Voice-Overs (VO)
 
 • Adaptive Era & Encounter Music:
-	• Context-Driven Tracks: Smooth crossfades between Title/Overview themes, Era Hub ambience (e.g., Olympus / Greek Forum), Trial exploration, and high-intensity Boss encounters—configured per Era and world state in Layer 1 (src/Shared/Data/AudioConfig.luau).
+	• Context-Driven Tracks: Smooth crossfades between Title/Overview themes, Era Hub ambience (e.g., the Sanctuary), Trial exploration, and high-intensity Boss encounters—configured per Era and world state in Layer 1 (src/Shared/Data/AudioConfig.luau).
 • 3D Positional Combat & UI SFX:
 	• Event-Driven Feedback: Weapon swings, combo impacts, lightning/tidal/shadow deity abilities, Dodge whooshes, enemy telegraph warnings, Waystone heals, forging anvils, and UI button clicks play via a thin Layer 3 client AudioController triggered by CombatFeedback snapshots and local state transitions.
 	• Audio Accessibility: Important combat audio cues (such as enemy slam telegraphs and low-Vitality alerts) always pair with visual ground/HUD indicators so the game remains fully playable with sound muted.
 • Deity & Hub Voice-Overs (VO):
-	• Narrative & Combat Barks: Spoken dialogue lines for hub deities (Zeus, Triton, Hades) when swearing Oaths, accepting multi-step Quest Arcs, or unleashing signature abilities—paired with on-screen subtitles/dialogue text and independent Music / SFX / VO volume sliders in the Settings drawer.
+	• Narrative & Combat Barks: Spoken dialogue lines for hub deities (starting with Hermes) when swearing Oaths, accepting multi-step Quest Arcs, or unleashing signature abilities—paired with on-screen subtitles/dialogue text and independent Music / SFX / VO volume sliders in the Settings drawer.
 
 10. Multi-Mythos Expansion Architecture
 
 Oathsworn is structured around modular Mythological Eras so new pantheons plug in as self-contained content packs without rewriting core engine logic:
-• Era 1 — Greek Mythos (Launch): Hub: Olympus / Greek Forum; Deities: Zeus, Triton, Hades.
+• Era 1 — Greek Mythos (Launch): Hub: the Sanctuary; Deities: the 4-tier ladder in section 3, from Hermes to Zeus.
 • Future Eras (Norse, Egyptian, Japanese, etc.): Each new mythos adds a data pack under src/Shared/Data/Eras/, new Deity Oath trees, enemy behaviors under src/Shared/Core/Behaviors/, and hub/trial worlds under src/Server/Worlds/ while reusing the exact same combat, skill-tree, quest, forging, and persistence systems.
 
 11. Character Rigs, Equipment Visuals & Animation Pipeline

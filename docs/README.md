@@ -9,7 +9,7 @@ A cross-platform PC & Mobile tactical live-action isometric MMO/ARPG built in st
 | Action | Desktop (PC) | Mobile / Touch |
 | :--- | :--- | :--- |
 | **Move / Primary Strike** | `LMB` (Smart ground move or enemy chase + auto-attack) or `WASD` / `Arrows` | Tap ground/enemy or HUD `ATK` button |
-| **Fervor Surge (Spender)** | `RMB` (Right-Click) | HUD `SURGE` button |
+| **Fervor Surge (Spender)** | `RMB` (Right-Click) or hold the `ATK` button | Hold the `ATK` button |
 | **Dodge / Evade (2 Charges)** | `Spacebar` | HUD `DODGE` button |
 | **Rally (Charge Heal)** | `F` | HUD `RALLY` button |
 | **Oath Abilities 1–3** | `Q`, `E`, `R` *(Reserved; no active handler yet)* | HUD `OATH 1–3` buttons *(reserved, rendered disabled/locked)* |
@@ -59,23 +59,24 @@ tests/                        # Lune specs, integration/ and helpers/ (RobloxMoc
    ```
    Then connect via **Plugins -> Rojo -> Connect** in Roblox Studio.
 
-2. **Run Formatting, Linting, & Unit Tests:**
+2. **Run Formatting, Linting, Unit Tests & Type Checking:**
    ```powershell
    rojo sourcemap default.project.json -o sourcemap.json
    ./check.ps1
    ```
-   `check.ps1` runs four steps in order:
+   `check.ps1` runs five steps in order:
    * **StyLua:** Formats `src/` and `tests/` (`stylua src/ tests/`).
    * **`selene_core`:** Lints the pure-Layer-1/2 directories `src/Shared/Data/` and `src/Shared/Core/` with `selene_core.toml`, enforcing zero Roblox globals.
    * **`selene`:** Lints the full `src/` tree with `selene.toml` (Roblox-aware rules for Layer 3).
    * **`lune`:** Runs `tests/run_all.luau` outside Studio, running every spec in `tests/` and `tests/integration/` to verify every layer, including the integration specs.
+   * **`luau-lsp`:** Type checks `src/` against the Roblox definitions in `types/`.
 
 ---
 
 ## Locked-In Oathsworn Glossary
 
 * **Oathsworn:** Player identity & game title.
-* **Oaths:** Swappable patron deity kits (**Zeus**, **Poseidon**, **Hades**, and future pantheons).
+* **Oaths:** Swappable patron deity kits, earned up a 4-tier Greek ladder from **Hermes** to **Zeus** (see `ROADMAP.md`), with future pantheons.
 * **Renown -> Attunement:** Deity reputation earned from Mythic Trials/bounties that scales adaptive **Attunement** stats across Tank, DPS, and Support roles.
 * **Armaments & Crests:** Permanent weapons/armor (**Armaments**) socketed with forged build modifiers (**Crests**).
 * **Vitality & Rally:** Health pool (**Vitality**) restored via a 2–3 charge **Rally** system (zero potion spam).
