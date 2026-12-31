@@ -13,12 +13,10 @@ local FloatingTextView = {}
 -- Lua's global random state and makes the popup spread reproducible across playtests.
 local jitterRng = Random.new(FloatingTextConfig.RandomSeed)
 
--- Spawns a temporary invisible anchor with a BillboardGui that floats upward and self-destructs.
-function FloatingTextView.spawn(worldPos: Vector3, text: string, color: Color3)
+-- The invisible Part the popup hangs from, offset sideways so stacked hits stay readable.
+local function createAnchor(worldPos: Vector3): Part
 	local cfg = FloatingTextConfig
-
-	-- Horizontal jitter offsets stacked popups so multiple hits remain readable; the bound is
-	-- stored in tenths of a stud to preserve the legacy unseeded random range.
+	-- The bound is stored in tenths of a stud to preserve the legacy unseeded random range.
 	local jitterStuds = jitterRng:NextInteger(-cfg.JitterBound, cfg.JitterBound) * cfg.JitterScale
 
 	local anchor = Instance.new("Part")
@@ -30,7 +28,11 @@ function FloatingTextView.spawn(worldPos: Vector3, text: string, color: Color3)
 	anchor.CanQuery = false -- Prevents mouse raycasts from hitting floating text anchors
 	anchor.Transparency = 1
 	anchor.Parent = Workspace
+	return anchor
+end
 
+local function attachLabel(anchor: Part, text: string, color: Color3)
+	local cfg = FloatingTextConfig
 	local gui = Instance.new("BillboardGui")
 	gui.Size = UDim2.new(0, cfg.BillboardWidth, 0, cfg.BillboardHeight)
 	gui.AlwaysOnTop = true
@@ -45,9 +47,12 @@ function FloatingTextView.spawn(worldPos: Vector3, text: string, color: Color3)
 	lbl.TextSize = cfg.TextSize
 	lbl.Text = text
 	lbl.Parent = gui
+end
 
-	-- Float upward over ~0.6s in fixed steps, then clean up the temporary Part. Dividing both
-	-- rise distance and lifetime by RiseSteps keeps the popup speed consistent if tuning changes.
+-- Floats upward in fixed steps, then removes the Part. Dividing both rise distance and
+-- lifetime by RiseSteps keeps the popup speed consistent if tuning changes.
+local function riseAndDestroy(anchor: Part)
+	local cfg = FloatingTextConfig
 	local stepRise = cfg.RiseDistance / cfg.RiseSteps
 	local stepDelay = cfg.LifetimeSeconds / cfg.RiseSteps
 	task.spawn(function()
@@ -57,6 +62,13 @@ function FloatingTextView.spawn(worldPos: Vector3, text: string, color: Color3)
 		end
 		anchor:Destroy()
 	end)
+end
+
+-- Spawns a popup that floats upward and self-destructs.
+function FloatingTextView.spawn(worldPos: Vector3, text: string, color: Color3)
+	local anchor = createAnchor(worldPos)
+	attachLabel(anchor, text, color)
+	riseAndDestroy(anchor)
 end
 
 return FloatingTextView

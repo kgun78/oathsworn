@@ -62,6 +62,33 @@ if localPlayer.Character then
 end
 localPlayer.CharacterAdded:Connect(bindCharacter)
 
+-- Refreshes the chase target and the destination marker before the simulation steps.
+local function syncTargeting()
+	local activeTargeter = targeter
+	if resolver then
+		local resolution = resolver:sync()
+		if activeTargeter then
+			activeTargeter:applyResolution(resolution)
+		end
+	end
+	-- Direct movement/dodge cancels auto-walk, so hide the destination marker once idle.
+	if activeTargeter and not state.targetPos then
+		activeTargeter:hideMoveMarker()
+	end
+end
+
+-- Turns the character toward the simulation's facing.
+local function faceHeading(root: BasePart, dt: number)
+	local face = state.facing
+	if face.x * face.x + face.z * face.z <= 1e-4 then
+		return
+	end
+	local lookTarget = root.Position + Vector3.new(face.x, 0, face.z)
+	-- Sharpness is mapped from MovementConfig by MovementRulesMapper; clamping to 1 avoids overshoot on long frames.
+	root.CFrame =
+		root.CFrame:Lerp(CFrame.lookAt(root.Position, lookTarget), math.min(1, MOVEMENT_SETUP.cameraLerpSharpness * dt))
+end
+
 -- Steps planar movement, character facing, target resolution, and camera follow every frame.
 RunService.RenderStepped:Connect(function(dt: number)
 	local hum = humanoid
@@ -72,18 +99,7 @@ RunService.RenderStepped:Connect(function(dt: number)
 	-- Sync planar state from the physics root before resolving chase/arrival math.
 	state.pos.x = root.Position.X
 	state.pos.z = root.Position.Z
-	local activeResolver = resolver
-	local activeTargeter = targeter
-	if activeResolver then
-		local resolution = activeResolver:sync()
-		if activeTargeter then
-			activeTargeter:applyResolution(resolution)
-		end
-	end
-	-- Direct movement/dodge cancels auto-walk, so hide the destination marker once idle.
-	if activeTargeter and not state.targetPos then
-		activeTargeter:hideMoveMarker()
-	end
+	syncTargeting()
 
 	local rawInput = MovementInput.readKeyboardAxis()
 	local moveDir = MovementController.step(state, dt, rawInput, STEP_CONFIG)
@@ -94,15 +110,7 @@ RunService.RenderStepped:Connect(function(dt: number)
 	})
 	hum.WalkSpeed = if state.dodgeRemaining > 0 then MOVEMENT_SETUP.dodgeSpeed else MOVEMENT_SETUP.walkSpeed
 	hum:Move(Vector3.new(moveDir.x, 0, moveDir.z), false)
-	local face = state.facing
-	if face.x * face.x + face.z * face.z > 1e-4 then
-		local lookTarget = root.Position + Vector3.new(face.x, 0, face.z)
-		-- Sharpness is mapped from MovementConfig by MovementRulesMapper; clamping to 1 avoids overshoot on long frames.
-		root.CFrame = root.CFrame:Lerp(
-			CFrame.lookAt(root.Position, lookTarget),
-			math.min(1, MOVEMENT_SETUP.cameraLerpSharpness * dt)
-		)
-	end
+	faceHeading(root, dt)
 	cameraRig:update(dt, root.Position, state.cameraLead)
 end)
 

@@ -23,11 +23,7 @@ local WAYSTONE_CYAN =
 local WAYSTONE_LABEL =
 	Color3.fromRGB(ArenaConfig.WaystoneLabelRGB.r, ArenaConfig.WaystoneLabelRGB.g, ArenaConfig.WaystoneLabelRGB.b)
 
--- Builds the Waystone inside `zoneFolder` and automatically disconnects its animation when `zoneFolder` is destroyed.
-function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: number }?)
-	local pos = posOverride or ArenaConfig.WaystonePos
-	local wx, wz = pos.x, pos.z
-
+local function buildStones(zoneFolder: Folder, wx: number, wz: number)
 	makePart(
 		zoneFolder,
 		"WaystonePedestal",
@@ -48,9 +44,10 @@ function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: 
 		nil,
 		true
 	)
+end
 
-	local origin = Vector3.new(wx, 8.6, wz)
-	local core = makePart(
+local function buildCrystal(zoneFolder: Folder, origin: Vector3): BasePart
+	return makePart(
 		zoneFolder,
 		"WaystoneCrystalCore",
 		Vector3.new(1.8, 1.8, 1.8),
@@ -60,13 +57,17 @@ function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: 
 		nil,
 		false
 	)
+end
 
+local function addGlow(core: BasePart)
 	local light = Instance.new("PointLight")
 	light.Color = WAYSTONE_CYAN
 	light.Brightness = 2.0
 	light.Range = 22
 	light.Parent = core
+end
 
+local function addBanner(core: BasePart)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "WaystoneLabel"
 	gui.Size = UDim2.new(0, 180, 0, 36)
@@ -84,7 +85,10 @@ function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: 
 	-- Banner words come from Glossary (SocialHub + Checkpoint); the decorative stars stay here.
 	label.Text = string.format("✦ %s %s ✦", Glossary.SocialHub, Glossary.Checkpoint)
 	label.Parent = gui
+end
 
+-- Bobs and spins the crystal until the zone is destroyed.
+local function animate(zoneFolder: Folder, core: BasePart, origin: Vector3)
 	local elapsed = 0
 	local heartbeatConn = RunService.Heartbeat:Connect(function(dt: number)
 		elapsed += dt
@@ -95,6 +99,17 @@ function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: 
 	zoneFolder.Destroying:Connect(function()
 		heartbeatConn:Disconnect()
 	end)
+end
+
+-- Builds the Waystone inside `zoneFolder` and automatically disconnects its animation when `zoneFolder` is destroyed.
+function WaystoneBuilder.build(zoneFolder: Folder, posOverride: { x: number, z: number }?)
+	local pos = posOverride or ArenaConfig.WaystonePos
+	buildStones(zoneFolder, pos.x, pos.z)
+	local origin = Vector3.new(pos.x, 8.6, pos.z)
+	local core = buildCrystal(zoneFolder, origin)
+	addGlow(core)
+	addBanner(core)
+	animate(zoneFolder, core, origin)
 end
 
 return WaystoneBuilder

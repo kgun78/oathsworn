@@ -41,6 +41,84 @@ local function warnRateLimited(player: Player, action: string, reason: string)
 	)
 end
 
+-- Target selection and clearing are allowed even while the hero is down.
+local function handleTargeting(encounter: any, player: Player, intent: string, arg: unknown)
+	if intent == CombatIntents.TARGET_CLEAR then
+		EncounterStateAdapter.clearTarget(encounter.state, player)
+		encounter:sendSnapshot(player, nil, 0, nil)
+		return
+	end
+	if typeof(arg) ~= "string" then
+		warnRateLimited(player, intent, "INVALID_TARGET_ARG")
+		return
+	end
+	if EncounterStateAdapter.selectTarget(encounter.state, player, arg) then
+		encounter:sendSnapshot(player, nil, 0, nil)
+	end
+end
+
+-- The selected enemy; an attack with no selection picks and selects the nearest one.
+local function resolveTarget(encounter: any, player: Player, intent: string, attackerPos: any): any
+	local target = EncounterStateAdapter.getActiveTarget(encounter.state, player)
+	local isAttack = intent == CombatIntents.PRIMARY_ATTACK or intent == CombatIntents.SURGE
+	if target or not isAttack then
+		return target
+	end
+	target = EncounterStateAdapter.findNearestLivingEnemy(encounter.state, attackerPos)
+	if target then
+		EncounterStateAdapter.selectTarget(encounter.state, player, target.id)
+	end
+	return target
+end
+
+-- Returns nil for an unknown intent, or an attack with nothing to hit.
+local function runAction(
+	state: CombatController.CombatState,
+	intent: string,
+	attackerPos: any,
+	target: any,
+	combatRules: CombatController.CombatRules
+): CombatController.ActionResult?
+	if intent == CombatIntents.RALLY then
+		return CombatController.tryRally(state, combatRules)
+	end
+	if not target then
+		return nil
+	end
+	if intent == CombatIntents.PRIMARY_ATTACK then
+		return CombatController.tryPrimaryAttack(state, attackerPos, target.state.pos, combatRules)
+	elseif intent == CombatIntents.SURGE then
+		return CombatController.tryCastStaticSurge(state, attackerPos, target.state.pos, combatRules)
+	end
+	return nil
+end
+
+local function isActionIntent(intent: string): boolean
+	return intent == CombatIntents.PRIMARY_ATTACK or intent == CombatIntents.SURGE or intent == CombatIntents.RALLY
+end
+
+-- Carries a successful result into the world; returns where a hit landed, if one did.
+local function applyResult(
+	result: CombatController.ActionResult,
+	vitality: number,
+	humanoid: Humanoid,
+	target: any
+): Vector3?
+	if not result.success then
+		return nil
+	end
+	if result.healingDone > 0 then
+		humanoid.Health = vitality
+	end
+	if result.damageDealt <= 0 or not target then
+		return nil
+	end
+	local hitPos = target.rig.primaryPart.Position
+	EnemyController.applyDamage(target.state, result.damageDealt, target.rules)
+	target.rig:flashHit()
+	return hitPos
+end
+
 -- Validates and routes a single player combat or targeting intent against the active encounter.
 function IntentRouter.process(
 	encounter: any,
@@ -63,48 +141,19 @@ function IntentRouter.process(
 		return
 	end
 
-	-- Handle target selection and clearing before checking living combat actions.
-	if intent == CombatIntents.TARGET_SELECT then
-		if typeof(arg) == "string" and EncounterStateAdapter.selectTarget(encounter.state, player, arg) then
-			encounter:sendSnapshot(player, nil, 0, nil)
-		elseif typeof(arg) ~= "string" then
-			warnRateLimited(player, intent, "INVALID_TARGET_ARG")
-		end
-		return
-	elseif intent == CombatIntents.TARGET_CLEAR then
-		EncounterStateAdapter.clearTarget(encounter.state, player)
-		encounter:sendSnapshot(player, nil, 0, nil)
+	if intent == CombatIntents.TARGET_SELECT or intent == CombatIntents.TARGET_CLEAR then
+		handleTargeting(encounter, player, intent, arg)
 		return
 	end
-
 	if state.vitality <= 0 then
 		return
 	end
 
 	local attackerPos = { x = root.Position.X, z = root.Position.Z }
-	local target = EncounterStateAdapter.getActiveTarget(encounter.state, player)
-	if not target and (intent == CombatIntents.PRIMARY_ATTACK or intent == CombatIntents.SURGE) then
-		target = EncounterStateAdapter.findNearestLivingEnemy(encounter.state, attackerPos)
-		if target then
-			EncounterStateAdapter.selectTarget(encounter.state, player, target.id)
-		end
-	end
-
-	local result: CombatController.ActionResult? = nil
-	if intent == CombatIntents.PRIMARY_ATTACK and target then
-		result = CombatController.tryPrimaryAttack(state, attackerPos, target.state.pos, combatRules)
-	elseif intent == CombatIntents.SURGE and target then
-		result = CombatController.tryCastStaticSurge(state, attackerPos, target.state.pos, combatRules)
-	elseif intent == CombatIntents.RALLY then
-		result = CombatController.tryRally(state, combatRules)
-	end
-
+	local target = resolveTarget(encounter, player, intent, attackerPos)
+	local result = runAction(state, intent, attackerPos, target, combatRules)
 	if not result then
-		if
-			intent ~= CombatIntents.PRIMARY_ATTACK
-			and intent ~= CombatIntents.SURGE
-			and intent ~= CombatIntents.RALLY
-		then
+		if not isActionIntent(intent) then
 			warnRateLimited(player, intent, "UNKNOWN_INTENT")
 		end
 		return
@@ -113,15 +162,7 @@ function IntentRouter.process(
 	if not result.success then
 		warnRateLimited(player, result.action, tostring(result.reason))
 	end
-	if result.success and result.healingDone > 0 then
-		humanoid.Health = state.vitality
-	end
-	local hitPos: Vector3? = nil
-	if result.success and result.damageDealt > 0 and target then
-		hitPos = target.rig.primaryPart.Position
-		EnemyController.applyDamage(target.state, result.damageDealt, target.rules)
-		target.rig:flashHit()
-	end
+	local hitPos = applyResult(result, state.vitality, humanoid, target)
 	encounter:sendSnapshot(player, result, 0, hitPos)
 end
 
