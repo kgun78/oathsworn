@@ -10,6 +10,7 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
 
 ## Structure
 * **`ArenaBuilder.server.luau` → `Worlds/Dev/TestArena/`:**
+  * `ArenaAccessService.luau`: Builds the arena in Studio, or in a published game for the owner when `ArenaConfig.LoadForOwnerWhenPublished` is on.
   * `CourtyardGeometry.luau`: Builds the Greek marble plaza floor, balustrades and bronze inlays.
   * `CourtyardPerimeter.luau` / `CourtyardPalette.luau`: Perimeter columns and braziers; colors from `ArenaConfig`.
   * `WaystoneBuilder.luau`: Builds the bobbing Sanctuary Waystone checkpoint from `ArenaConfig` coordinates and palette entries; disconnects its animation on zone destroy.

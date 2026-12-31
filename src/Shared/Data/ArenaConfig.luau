@@ -4,6 +4,10 @@
 -- and golden-hour Mediterranean lighting. Strictly avoids Roblox runtime globals.
 
 local ArenaConfig = {
+	-- Studio always loads the arena. Turn this on to also load it in your published game
+	-- (owner only) for testing on a real device, and keep that game private.
+	LoadForOwnerWhenPublished = false,
+
 	-- Courtyard floor & perimeter balustrade dimensions (studs)
 	CourtyardSize = 220,
 	FloorThickness = 4,

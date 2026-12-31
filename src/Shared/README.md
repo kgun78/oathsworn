@@ -15,7 +15,7 @@ both Layer 3 roots (`src/Server/` and `src/Client/`).
 
 ## Modules
 * **`Data/ArenaConfig.luau`:** Courtyard dimensions, Waystone placement, golden-hour lighting, world
-  palette, and atmosphere/post-processing tuning.
+  palette, atmosphere/post-processing tuning, and whether a published game loads the arena.
 * **`Data/CombatConfig.luau`:** Vitality, Fervor, Rally healing, 3-hit primary combo, Static Surge
   tuning, Waystone recovery rate, and shared remote instance names.
 * **`Data/Telegraphs/`:** One file per telegraph: shape, size, warning time, colors and icon.
