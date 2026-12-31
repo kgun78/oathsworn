@@ -14,11 +14,13 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **`CombatResults.luau` / `CombatTypes.luau`:** Blocked-action results and the shared combat contracts.
 * **`EnemyController.luau`:** Enemy entry point: lifecycle, aggro, chase, leash and respawn.
 * **`EnemyAttacks.luau` / `EnemyTypes.luau`:** Ordered attack windup and impact, and the enemy contracts.
-* **`PlanarMath.luau`:** Ground-plane distance shared by the controllers, loaded with `require("./PlanarMath")`.
+* **`PlanarMath.luau`:** Ground-plane distance and direction shared by Core modules, loaded with `require("./PlanarMath")`.
 * **`EnemyRegistry.luau`:** Validates enemy and telegraph definitions.
 * **`EncounterComposer.luau`:** Turns dungeon rules and a seed into enemy placements.
 * **`TelegraphShapes.luau`:** Circle and line placement and hit tests.
-* **`MovementController.luau`:** Planar `WASD` + click-to-move/enemy-chase pathing, 2-charge dodge bursts, and camera lead interpolation.
+* **`MovementController.luau`:** Movement entry point: per-frame step and camera lead.
+* **`MovementAutoWalk.luau` / `MovementDodge.luau`:** Click-to-move and enemy chase; the 2-charge dodge.
+* **`MovementTypes.luau`:** Movement contracts.
 * **`TargetingResolver.luau`:** Pure click/chase/arrive targeting state machine emitting structured resolution, movement, and intent commands; adapted by `Client/Movement/TargetingAdapter.luau`.
 * **`EncounterState.luau`:** Pure encounter-session store (player states, targets, enemy entries, last phases) with fallback defaults; adapted by `Server/Combat/EncounterStateAdapter.luau`.
 * **`Behaviors/TelegraphedStrikeBehavior.luau`:** Telegraph, windup and impact for any shape.
