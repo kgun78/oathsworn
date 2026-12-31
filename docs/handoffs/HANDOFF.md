@@ -15,7 +15,10 @@ Last updated: 2026-12-31
 • Enemies, telegraph indicators and dungeons are now data libraries, so a new one is mostly a new file (see AGENTS.md section 7).
 • UI settings live in src/Shared/Data/Ui/, built from reusable HUD components and widgets.
 • The camera now lands on the hero on spawn instead of easing in.
-• Playtested in Roblox Studio: working, apart from the flicker below.
+• The combat, enemy and movement controllers and the courtyard builder are split into smaller modules.
+• Core modules load siblings with require("./Name"), which Roblox, Lune and RobloxMock all resolve. Selene 0.27.1 rejects it, so each such line needs "-- selene: allow(incorrect_standard_library_use)".
+• Studio receives changes through Rojo: run "rojo serve default.project.json", then click Connect in the Rojo plugin.
+• Playtested in Roblox Studio after the splits: working. The first-slam flicker below was noted earlier.
 
 3. Next Task
 
@@ -26,7 +29,7 @@ Slice 6 in docs/ROADMAP.md: fill the thumb arc bubbles with resource and cooldow
 • The screen flickers once on the first Minotaur slam in Studio. Deferred: https://github.com/kgun78/oathsworn/issues/1
 • No in-game enemy uses the line telegraph yet.
 • Replaying a dungeon seed requires editing the combat server.
-• Several modules exceed the ~130 line guideline, the largest being CombatController, CourtyardGeometry, EnemyController and MovementController.
+• A few modules are still slightly over the ~130 line guideline, the largest being TargetingResolver, EncounterState, SafeStore, ThumbArcWidget and EnemyController. Split ThumbArcWidget as part of Slice 6.
 • luau-analyze is not installed on this machine, so types are unchecked. check.ps1 does not run it either.
 
 5. Checks
