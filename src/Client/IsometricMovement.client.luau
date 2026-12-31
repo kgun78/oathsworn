@@ -52,7 +52,7 @@ local function bindCharacter(character: Model)
 	state.pos = { x = root.Position.X, z = root.Position.Z }
 	state.targetPos = nil
 	state.isChasingEnemy = false
-	cameraRig:resetFocus(root.Position)
+	cameraRig:resetFocus()
 end
 
 if localPlayer.Character then

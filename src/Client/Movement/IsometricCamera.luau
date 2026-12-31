@@ -59,9 +59,10 @@ function IsometricCamera.new(): IsometricCamera
 	}, IsometricCamera)
 end
 
--- Resets camera interpolation focus when the player respawns.
-function IsometricCamera.resetFocus(self: IsometricCamera, rootPos: Vector3)
-	self.currentFocus = rootPos
+-- Forgets the eased focus on (re)spawn so the next update lands on the target at once. Storing
+-- the root position here would glide: the character may not be at its spawn point yet.
+function IsometricCamera.resetFocus(self: IsometricCamera)
+	self.currentFocus = nil
 end
 
 -- Smoothly updates the scriptable camera position and orientation each frame.

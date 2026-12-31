@@ -11,6 +11,9 @@ end
 
 local Vector3Meta = {}
 Vector3Meta.__index = Vector3Meta
+function Vector3Meta.Lerp(from, to, alpha)
+	return from + (to - from) * alpha
+end
 
 local function vector3(x, y, z)
 	return value("Vector3", { X = x or 0, Y = y or 0, Z = z or 0 }, Vector3Meta)
