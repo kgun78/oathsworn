@@ -39,5 +39,5 @@ tests/                        # Lune specs, integration/ and helpers/ (RobloxMoc
 
 ```powershell
 rojo sourcemap default.project.json -o sourcemap.json
-./check.ps1   # StyLua, selene_core, selene, and Lune unit tests
+./check.ps1   # StyLua, selene_core, selene, Lune unit tests, and luau-lsp type checking
 ```

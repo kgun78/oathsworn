@@ -28,7 +28,7 @@ function LabelComponent.new(parent: GuiObject, props: LabelProps): TextLabel
 	end
 	label.BackgroundTransparency = 1
 	label.TextColor3 = UiStyle.rgb(props.color or UiTheme.Palette.TextPrimaryRGB)
-	label.Font = (Enum.Font :: any)[UiTheme.Fonts[props.font or "Bold"]]
+	label.Font = (Enum.Font :: any)[(UiTheme.Fonts :: any)[props.font or "Bold"]]
 	label.TextSize = props.textSize
 	if props.text then
 		label.Text = props.text

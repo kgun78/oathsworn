@@ -81,8 +81,9 @@ end
 -- Exponential: BaseDelaySec * 2^(attempt-1), clamped to MaxDelaySec so tail
 -- latency stays bounded during long outages.
 function SafeStore:_delayForAttempt(attempt: number): number
-	local delay = self._tuning.BaseDelaySec * (2 ^ (attempt - 1))
-	return math.min(delay, self._tuning.MaxDelaySec)
+	local tuning = self._tuning :: PersistenceTuning
+	local delay = tuning.BaseDelaySec * (2 ^ (attempt - 1))
+	return math.min(delay, tuning.MaxDelaySec)
 end
 
 -- Shared retry loop: runs `op` up to `MaxAttempts` times, sleeping with

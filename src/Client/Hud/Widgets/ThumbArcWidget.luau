@@ -52,7 +52,8 @@ end
 
 -- Binds the single-action buttons; ATK binds itself and reserved buttons stay unbound.
 local function bindButtons(buttons: { [string]: TextButton }, callbacks: ThumbArcCallbacks): { RBXScriptConnection }
-	local handlers = {
+	-- `Activated` passes arguments that these handlers ignore, hence the variadic type.
+	local handlers: { [string]: (...any) -> () } = {
 		DODGE = callbacks.onDodge,
 		RALLY = callbacks.onRally,
 	}

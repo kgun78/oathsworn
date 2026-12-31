@@ -13,7 +13,8 @@ local HudBubbleRulesMapper = {}
 function HudBubbleRulesMapper.getRules(): HudBubbleController.Rules
 	-- Surge plus any Oath costs, so a new spender only needs a config entry.
 	local costs = { CombatConfig.StaticSurgeFervorCost }
-	for _, cost in ThumbArcConfig.OathFervorCosts do
+	-- The list is empty until the first Oath ships, so its type has to be stated.
+	for _, cost in ThumbArcConfig.OathFervorCosts :: { number } do
 		table.insert(costs, cost)
 	end
 	return { fervorCosts = costs, smoothingRate = ThumbArcConfig.FillSmoothingRate }

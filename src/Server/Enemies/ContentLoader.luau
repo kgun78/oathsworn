@@ -27,13 +27,14 @@ export type Content = {
 -- Requires every module in a folder, in name order so results are stable.
 local function loadFolder(folder: Instance): { any }
 	local children = folder:GetChildren()
-	table.sort(children, function(a, b)
+	table.sort(children, function(a: Instance, b: Instance)
 		return a.Name < b.Name
 	end)
-	local definitions = {}
+	local definitions: { any } = {}
 	for _, child in ipairs(children) do
 		if child:IsA("ModuleScript") then
-			table.insert(definitions, (require :: any)(child))
+			local definition: any = (require :: any)(child)
+			table.insert(definitions, definition)
 		end
 	end
 	return definitions
