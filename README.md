@@ -57,7 +57,7 @@ src/
     ├── Panels/              # Reserved: quest/character/inventory panel roots (README placeholder)
     └── Hud/                  # UiStyle, Effects/FloatingText, Targeting/TargetSelector,
                               # Widgets/{HeroFrame, ResourceBar, TargetBar, ThumbArc}
-tests/                        # Lune specs: CombatController, EnemyController, MovementController,
+tests/                        # Lune specs: CombatController, EnemyController, MovementController, tests/helpers/RobloxMock.luau, tests/integration/IntentValidation.spec.luau,
                               # TargetingResolver, EncounterState, SlamBehavior, SafeStore, ResultContract
                               # (auto-discovered by run_all.luau)
 ```
