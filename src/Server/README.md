@@ -10,7 +10,8 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
 
 ## Structure
 * **`ArenaBuilder.server.luau` → `Worlds/Dev/TestArena/`:**
-  * `CourtyardGeometry.luau`: Builds the Greek marble courtyard, perimeter columns, bronze floor inlays, and braziers from `ArenaConfig` palette entries.
+  * `CourtyardGeometry.luau`: Builds the Greek marble plaza floor, balustrades and bronze inlays.
+  * `CourtyardPerimeter.luau` / `CourtyardPalette.luau`: Perimeter columns and braziers; colors from `ArenaConfig`.
   * `WaystoneBuilder.luau`: Builds the bobbing Sanctuary Waystone checkpoint from `ArenaConfig` coordinates and palette entries; disconnects its animation on zone destroy.
   * `PartFactory.luau`: Shared anchored-`Part` constructor (smoothing, collision, and shape defaults) consumed by both TestArena builders.
   * `TempleLighting.luau`: Applies golden-hour `Lighting`, `Atmosphere`, `BloomEffect`, and `ColorCorrectionEffect` values sourced from `ArenaConfig`.
