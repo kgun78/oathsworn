@@ -4,7 +4,7 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
 
 ## Rules
 * **Intent-Only Networking:** Clients send action intents (`TARGET_SELECT`, `TARGET_CLEAR`, `PRIMARY_ATTACK`, `CAST_Q`, `RALLY`) and never damage numbers or cooldown overrides; the server validates range, cooldowns, and resources via `Shared/Core/` before mutating state.
-* **Explicit Rule Mapping:** Translate `PascalCase` `Shared/Data/` configs into `camelCase` `Shared/Core/` contracts via dedicated mapper modules (`CombatRulesMapper`).
+* **Explicit Rule Mapping:** Translate `PascalCase` `Shared/Data/` configs into `camelCase` `Shared/Core/` contracts via dedicated mapper modules (`CombatRulesMapper`, `DungeonRulesMapper`).
 * **RemoteRegistry Split (Server Creates / Client Consumes):** `Combat/RemoteRegistry.luau` is the only code that creates the `Remotes` folder plus the `CombatIntent` (client → server) and `CombatFeedback` (server → client) `RemoteEvent` instances. Every instance name is read from `Shared/Data/CombatConfig.luau` (`RemotesFolderName`, `CombatIntentName`, `CombatFeedbackName`), and `Client/CombatHud.client.luau` waits for the same config-sourced names, so renaming a remote in one config place keeps both sides in sync.
 * **Rate-Limited Diagnostics:** Untrusted remote rejections in `IntentRouter` are logged through `Shared/Logger.warnThrottled` (tagged `[Oathsworn][IntentRouter]`) with `userId`, `action`, and `reason` context, throttled per player over `PersistenceConfig.WarnCooldownSec` to prevent log flooding.
 
@@ -15,14 +15,19 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
   * `PartFactory.luau`: Shared anchored-`Part` constructor (smoothing, collision, and shape defaults) consumed by both TestArena builders.
   * `TempleLighting.luau`: Applies golden-hour `Lighting`, `Atmosphere`, `BloomEffect`, and `ColorCorrectionEffect` values sourced from `ArenaConfig`.
 * **`CombatServer.server.luau` → `Combat/`:**
-  * `CombatRulesMapper.luau`: Maps `CombatConfig` and `EnemyConfig` into `Core` rule structs.
+  * `CombatRulesMapper.luau`: Maps `CombatConfig` into `Core` rule structs.
   * `EncounterService.luau`: Thin orchestrator (≤130 lines) that wires player sessions, enemy registration, heartbeat stepping, snapshot broadcasts, and intent dispatch.
-  * `EncounterState.luau`: Thin Roblox `Player`-keyed adapter over Core `EncounterState`, injecting controllers/behaviors while Core owns typed encounter tables and safe `or` fallback defaults.
+  * `EncounterStateAdapter.luau`: Thin Roblox `Player`-keyed adapter over Core `EncounterState`.
   * `SnapshotBuilder.luau`: Builds authoritative HUD/combat feedback payloads from encounter state without firing remotes.
   * `WaystoneService.luau`: Applies Sanctuary Waystone recovery ticks using `CombatConfig.WaystoneHealPerSecond` and `ArenaConfig` aura bounds.
   * `IntentRouter.luau`: Validates all five client intents and dispatches them through `CombatController` / `EnemyController`; logs rejected payloads at a rate-limited cadence.
   * `RemoteRegistry.luau`: Creates the shared `Remotes` folder and combat `RemoteEvent`s using `CombatConfig` names.
-  * `Rigs/MinotaurRig.luau`: Manages the Temple Minotaur 3D model, hit-flash palette from `UiConfig`, and accessible ground telegraph.
+* **`CombatServer.server.luau` → `Enemies/`:**
+  * `ContentLoader.luau`: Loads and validates enemy, telegraph and dungeon files.
+  * `DungeonRulesMapper.luau`: Maps content data into `Core` rules.
+  * `EnemySpawner.luau`: Composes the active dungeon from a logged seed and registers its enemies.
+  * `EnemyView.luau`: Builds and animates any enemy from its definition.
+  * `TelegraphViews/`: Circle and line ground markers with icon and text labels.
 
 ## Reserved Feature Folders (README placeholders, ROADMAP Slice 5.5 / Phase 0.1)
 * **`Persistence/`:**

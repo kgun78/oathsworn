@@ -7,7 +7,7 @@ local Shared = ReplicatedStorage.Shared
 local CombatController = require(Shared.Core.CombatController)
 local EnemyController = require(Shared.Core.EnemyController)
 local CombatRulesMapper = require(script.Parent.CombatRulesMapper)
-local EncounterState = require(script.Parent.EncounterState)
+local EncounterStateAdapter = require(script.Parent.EncounterStateAdapter)
 local IntentRouter = require(script.Parent.IntentRouter)
 local SnapshotBuilder = require(script.Parent.SnapshotBuilder)
 local WaystoneService = require(script.Parent.WaystoneService)
@@ -26,7 +26,7 @@ local LOG_TAG = "EncounterService"
 export type EncounterService = typeof(setmetatable(
 	{} :: {
 		feedbackRemote: RemoteEvent,
-		state: EncounterState.EncounterState,
+		state: EncounterStateAdapter.EncounterState,
 	},
 	EncounterService
 ))
@@ -35,7 +35,7 @@ local COMBAT_RULES = CombatRulesMapper.getCombatRules()
 local SPAWN_SNAPSHOT_DELAY_SECONDS = 0.2
 -- Constructs an encounter wired to the authoritative `combatFeedback` RemoteEvent.
 function EncounterService.new(feedbackRemote: RemoteEvent): EncounterService
-	return setmetatable({ feedbackRemote = feedbackRemote, state = EncounterState.new() }, EncounterService)
+	return setmetatable({ feedbackRemote = feedbackRemote, state = EncounterStateAdapter.new() }, EncounterService)
 end
 -- Registers an enemy instance and its 3D rig into the encounter state.
 function EncounterService.registerEnemy(
@@ -43,10 +43,9 @@ function EncounterService.registerEnemy(
 	id: string,
 	name: string,
 	rules: EnemyController.EnemyRules,
-	rig: any,
-	behavior: EnemyController.AttackBehavior?
+	rig: any
 )
-	EncounterState.registerEnemy(self.state, id, name, rules, rig, behavior)
+	EncounterStateAdapter.registerEnemy(self.state, id, name, rules, rig)
 end
 -- Sends an authoritative HUD & combat feedback snapshot to `player`.
 function EncounterService.sendSnapshot(
@@ -64,12 +63,12 @@ function EncounterService.sendSnapshot(
 end
 -- Registers a player session and resets their combat pools on character spawn.
 function EncounterService.addPlayer(self: EncounterService, player: Player)
-	EncounterState.addPlayer(self.state, player, COMBAT_RULES)
+	EncounterStateAdapter.addPlayer(self.state, player, COMBAT_RULES)
 	-- Info-level session telemetry (verbose-gated): useful when tracing which
 	-- userIds were in an encounter during a reproduction session.
 	Logger.info(LOG_TAG, "player joined encounter", { userId = player.UserId })
 	player.CharacterAdded:Connect(function(character: Model)
-		EncounterState.resetPlayerOnSpawn(self.state, player, COMBAT_RULES)
+		EncounterStateAdapter.resetPlayerOnSpawn(self.state, player, COMBAT_RULES)
 		task.wait(SPAWN_SNAPSHOT_DELAY_SECONDS)
 		self:sendSnapshot(player, nil, 0, nil)
 		local humanoid = character:WaitForChild("Humanoid") :: Humanoid
@@ -79,7 +78,7 @@ function EncounterService.addPlayer(self: EncounterService, player: Player)
 end
 -- Cleans up player state upon disconnect.
 function EncounterService.removePlayer(self: EncounterService, player: Player)
-	EncounterState.removePlayer(self.state, player)
+	EncounterStateAdapter.removePlayer(self.state, player)
 	Logger.info(LOG_TAG, "player left encounter", { userId = player.UserId })
 end
 -- Steps player cooldowns, Waystone recovery, enemy AI, and slam impacts each heartbeat.
@@ -112,7 +111,7 @@ function EncounterService.stepEnemies(self: EncounterService, dt: number, living
 				nearestPos = playerEntry.pos
 			end
 		end
-		local stepEvent = EnemyController.step(entry.state, dt, nearestPos, entry.rules, entry.behavior)
+		local stepEvent = EnemyController.step(entry.state, dt, nearestPos, entry.rules)
 		entry.rig:sync(entry.state, stepEvent.telegraphProgress)
 		if entry.state.phase ~= self.state.lastPhases[id] then
 			self.state.lastPhases[id] = entry.state.phase
@@ -122,10 +121,10 @@ function EncounterService.stepEnemies(self: EncounterService, dt: number, living
 		end
 		if stepEvent.telegraphImpacted then
 			for _, playerEntry in ipairs(livingPlayers) do
-				if EnemyController.isInsideTelegraph(entry.state, playerEntry.pos, entry.behavior) then
-					playerEntry.state.vitality = math.max(0, playerEntry.state.vitality - entry.rules.slamDamage)
+				if EnemyController.isInsideTelegraph(entry.state, playerEntry.pos, entry.rules) then
+					playerEntry.state.vitality = math.max(0, playerEntry.state.vitality - stepEvent.damage)
 					playerEntry.humanoid.Health = playerEntry.state.vitality
-					self:sendSnapshot(playerEntry.player, nil, entry.rules.slamDamage, nil)
+					self:sendSnapshot(playerEntry.player, nil, stepEvent.damage, nil)
 				end
 			end
 		end

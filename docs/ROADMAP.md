@@ -52,7 +52,7 @@ Slice 6 — Bubble-Integrated HUD Fills & Accessibility Polish
 	• Attack / Surge Bubble: Fills from current Fervor (0 -> 35 threshold -> 100 max) with threshold pulse + numeric readout (replacing the standalone Fervor bar in ResourceBar.luau).
 	• Dodge Bubble: Fills from active recharge timer (0.0 -> 1.0) alongside 2-charge pips + server-authoritative i-frames.
 	• Rally & Ability Bubbles: Fill from remaining cooldown/charge timers paired with non-color numeric/pip cues.
-	• Settings Drawer: Basic UIScale (80%–130%) and keybind display wired to UiConfig.
+	• Settings Drawer: Basic UIScale (80%–130%) and keybind display wired to Data/Ui/.
 
 Slice 7 — Small Multi-Stage Trial Dungeon (~12 Enemies + Minotaur Mini-Boss)
 

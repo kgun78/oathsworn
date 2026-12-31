@@ -50,7 +50,7 @@ Always state the target file path before writing code and enforce strict separat
    * Keep thin composition roots (`*.server.luau`, `*.client.luau`) at the root of `Server/` and `Client/`, delegating work to focused feature packages (`Combat/`, `Worlds/`, `Hud/`, `Movement/`).
    * **Data Mapping:** Explicitly map Layer 1 `PascalCase` config tables into Layer 2 `camelCase` rule contracts inside dedicated adapter modules (e.g., `CombatRulesMapper.luau`).
    * **Server Authority & Safe Persistence (`src/Server/`):** Clients send **intent only** (never damage numbers, cooldown overrides, or loot results). Server validates all actions via `Core/` modules before mutating state. Wrap every `DataStoreService` read/write in `pcall` with retry/fallback handling and never write on every hit (batch saves on milestone/leave).
-   * **Cross-Platform Presentation & Accessibility (`src/Client/`):** Support both **PC (Keyboard/Mouse) and Mobile (Touch/Thumbstick/Buttons)** equally—never rely on mouse-hover-only mechanics or hardcode PC keybind text without mobile touch equivalents. Read colors, flash limits, and HUD scales from `src/Shared/Data/UiConfig.luau`. Never convey boss telegraphs or status cues by color alone—always pair shapes, icons, and audio cues with colors.
+   * **Cross-Platform Presentation & Accessibility (`src/Client/`):** Support both **PC (Keyboard/Mouse) and Mobile (Touch/Thumbstick/Buttons)** equally—never rely on mouse-hover-only mechanics or hardcode PC keybind text without mobile touch equivalents. Read colors and fonts from `src/Shared/Data/Ui/UiTheme.luau`, and layouts, limits, and HUD scales from the other configs in `src/Shared/Data/Ui/`. Never convey boss telegraphs or status cues by color alone—always pair shapes, icons, and audio cues with colors.
 
 ## 3. Mandatory Verification & Self-Healing Workflow
 After creating, moving, deleting, or editing any `.luau` file:
@@ -70,7 +70,7 @@ After creating, moving, deleting, or editing any `.luau` file:
 * Register new `.spec.luau` files inside `tests/run_all.luau` so `.\check.ps1` and `.git/hooks/pre-commit` run them automatically.
 
 ## 5. Living Glossary & UI-to-Code Traceability (Mandatory)
-* **Single Source of Truth (`src/Shared/Data/Glossary.luau`):** Never hardcode player-facing game terms (resource names, stat names, ability labels, currency, or world nouns) inside `src/Client/` or `src/Server/`. Always read display strings from `Glossary.luau` so terms can be renamed in one place.
+* **Single Source of Truth (`src/Shared/Data/Glossary.luau`):** Never hardcode player-facing game terms (resource names, stat names, ability labels, currency, or world nouns) inside `src/Client/` or `src/Server/`. Always read display strings from `Glossary.luau` so terms can be renamed in one place. Content names that grow with each era (enemy names) live in that era's strings file, `src/Shared/Data/Eras/<Era>/<Era>Strings.luau`.
 * **Canonical Code Keys -> Display Labels:** Use clear, domain-aligned identifiers in `Core/` and `Server/` (e.g., `vitality`, `fervor`, `rallyCharges`) that map 1-to-1 to keys in `Glossary.luau` (`Glossary.Health`, `Glossary.ClassResource`, `Glossary.HealAbility`).
 * **Easy UI-to-Code Traceability:** Name UI instances, widget modules, and Remote intents after their canonical domain concept (e.g., `Btn_RALLY` -> `"RALLY"` intent -> `CombatEngine.useRally` -> `Glossary.HealAbility`) so any player-facing button or bar traces directly back to its handler and config in one search.
 
@@ -87,3 +87,23 @@ After creating, moving, deleting, or editing any `.luau` file:
   * In `src/Server/` and `src/Client/`, route diagnostics through a shared `Logger` utility (or tagged `warn("[Oathsworn][ModuleName] ...")` format) including relevant context (`userId`, `action`, `reason`).
   * Never log inside per-frame `Heartbeat`/`RenderStepped` loops, and rate-limit warnings triggered by untrusted client remote calls to prevent log flooding.
 * **Clean, Deterministic Unit Tests (Arrange–Act–Assert):** Structure every `.spec.luau` file into small, independent local test functions covering one behavior each (happy path, boundary values, and blocked/invalid guard states). Step simulation forward deterministically with explicit `dt` increments—never use real-time delays or rely on shared mutable state across test cases.
+
+## 7. Naming & Content Conventions
+The suffix says what a file is:
+
+| Suffix | Meaning |
+|---|---|
+| `Config`, `Theme`, `Strings`, `Telegraph`, `Enemy`, `Dungeon` | Layer 1 data only |
+| `Controller`, `Registry`, `Composer`, `Behavior`, `Shapes` | Engine-free rules (`Core/`) |
+| `Component` | Reusable UI building block |
+| `Widget`, `Panel` | HUD element or full screen |
+| `View` | Creates and updates engine instances |
+| `Service`, `Spawner`, `Loader` | Server coordination |
+| `Adapter`, `Mapper` | Connects layers |
+
+* **UI:** widgets compose `Client/Hud/Components/` and read every size, color, and icon from `Data/Ui/`. Each widget has `:destroy()`.
+* **Enemies:** one file in `Data/Eras/<Era>/Enemies/` plus a name in `<Era>Strings`. No index to edit.
+* **Telegraphs:** one file in `Data/Telegraphs/`. A new shape needs an entry in `Core/TelegraphShapes` and a view in `Server/Enemies/TelegraphViews/`.
+* **Attack behaviors:** one module in `Core/Behaviors/`, registered in `Server/Enemies/ContentLoader`.
+* **Dungeons:** one file in `Data/Eras/<Era>/Dungeons/`; `Data/DungeonConfig` picks the active one. Random spawns must come from the run seed.
+* **Headless tests:** `tests/helpers/RobloxMock.luau` mounts `src/` like Rojo does, so Layer 3 can be tested in `tests/integration/`.

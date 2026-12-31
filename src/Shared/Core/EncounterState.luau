@@ -18,7 +18,6 @@ export type EnemyEntry = {
 	name: string,
 	state: any,
 	rules: any,
-	behavior: any,
 	rig: any,
 }
 
@@ -80,23 +79,21 @@ function EncounterStateStore.removePlayer(state: EncounterState, playerKey: any)
 	state.playerTargets[playerKey] = nil
 end
 
--- Registers an enemy entry with caller-created enemy state and behavior fallback already
--- resolved by Layer 3, seeding `lastPhases` with a safe persisted-phase fallback.
+-- Registers an enemy entry with caller-created enemy state already
+-- built by Layer 3, seeding `lastPhases` with a safe persisted-phase fallback.
 function EncounterStateStore.registerEnemy(
 	state: EncounterState,
 	id: string,
 	name: string,
 	rules: any,
 	rig: any,
-	enemyState: any,
-	behavior: any
+	enemyState: any
 ): EnemyEntry
 	local entry: EnemyEntry = {
 		id = id,
 		name = name,
 		state = enemyState,
 		rules = rules,
-		behavior = behavior,
 		rig = rig,
 	}
 	state.enemies[id] = entry

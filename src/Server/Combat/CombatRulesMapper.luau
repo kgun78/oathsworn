@@ -1,15 +1,12 @@
 --!strict
 -- Layer 3 (Server Adapter - Single Responsibility):
--- Maps Layer 1 PascalCase configuration tables (CombatConfig, EnemyConfig)
--- into Layer 2 camelCase rule contracts (CombatRules, EnemyRules).
+-- into Layer 2 camelCase rule contracts (CombatRules). Enemy rules are mapped in `Enemies/DungeonRulesMapper`.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local CombatConfig = require(Shared.Data.CombatConfig)
-local EnemyConfig = require(Shared.Data.EnemyConfig)
 local CombatController = require(Shared.Core.CombatController)
-local EnemyController = require(Shared.Core.EnemyController)
 
 local CombatRulesMapper = {}
 
@@ -33,23 +30,6 @@ function CombatRulesMapper.getCombatRules(): CombatController.CombatRules
 		staticSurgeCooldown = CombatConfig.StaticSurgeCooldown,
 		staticSurgeRange = CombatConfig.StaticSurgeRange,
 		staticSurgeBaseDamage = CombatConfig.StaticSurgeBaseDamage,
-	}
-end
-
--- Maps EnemyConfig constants into a typed EnemyRules contract.
-function CombatRulesMapper.getDefaultEnemyRules(): EnemyController.EnemyRules
-	return {
-		maxVitality = EnemyConfig.MaxVitality,
-		spawnPos = EnemyConfig.SpawnPos,
-		aggroRange = EnemyConfig.AggroRange,
-		leashRange = EnemyConfig.LeashRange,
-		moveSpeed = EnemyConfig.MoveSpeed,
-		attackTriggerRange = EnemyConfig.AttackTriggerRange,
-		telegraphWindupSeconds = EnemyConfig.TelegraphWindupSeconds,
-		telegraphRadius = EnemyConfig.TelegraphRadius,
-		slamDamage = EnemyConfig.SlamDamage,
-		attackCooldownSeconds = EnemyConfig.AttackCooldownSeconds,
-		respawnSeconds = EnemyConfig.RespawnSeconds,
 	}
 end
 

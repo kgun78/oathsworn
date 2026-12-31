@@ -1,285 +1,296 @@
---!strict
+--!nocheck
+-- Test helper (Lune only): a small in-memory Roblox so Layer 3 modules can run headlessly.
+-- It mirrors the Rojo tree from `default.project.json` out of the filesystem, so modules use
+-- their real `script.Parent` and `game:GetService(...)` paths and a wrong path fails a test.
+-- Only the engine surface this project touches is modelled; add to it as modules need more.
+
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local Types = require("./RobloxTypes")
 
 local RobloxMock = {}
 
-function RobloxMock.new()
-	local env = {}
-	local remoteLog = {}
-	local warnings = {}
-	local moduleCache = {}
+-- Event names that resolve to a connectable signal instead of nil.
+local SIGNALS = {
+	Activated = true,
+	InputBegan = true,
+	Heartbeat = true,
+	RenderStepped = true,
+	PlayerAdded = true,
+	PlayerRemoving = true,
+	CharacterAdded = true,
+	OnServerEvent = true,
+	OnClientEvent = true,
+}
 
-	local function normalizePath(path)
-		return path:gsub("\\", "/")
-	end
-
-	local function createModuleEnv()
-		local moduleEnv = {}
-		setmetatable(moduleEnv, { __index = _G })
-
-		-- script: virtual node representing filePath
-		moduleEnv.script = {
-			Parent = function()
-				return moduleEnv.script
-			end,
-
-			__index = function(self, key)
-				if key == "Name" then
-					return self.filePath
-				end
-
-				if key == "Parent" then
-					return self.Parent
-				end
-
-				if key == "Children" then
-					return function()
-						local dir = self.filePath:match("^(.-)")
-						local files = fs.readdir(dir)
-						local children = {}
-						for _, file in ipairs(files) do
-							if file:match(".luau$") or file:match("/init.luau$") then
-								table.insert(children, { Name = file })
-							end
-						end
-						return children
-					end
+-- Creates a signal whose connections can be fired by a test.
+local function newSignal()
+	local listeners = {}
+	local signal = {}
+	function signal:Connect(callback)
+		table.insert(listeners, callback)
+		return {
+			Disconnect = function()
+				local index = table.find(listeners, callback)
+				if index then
+					table.remove(listeners, index)
 				end
 			end,
 		}
+	end
+	function signal:Fire(...)
+		for _, callback in table.clone(listeners) do
+			callback(...)
+		end
+	end
+	function signal:Count()
+		return #listeners
+	end
+	return signal
+end
 
-		-- require(target)
-		moduleEnv.require = function(target)
-			if type(target) == "string" then
-				if target:startswith("@lune/") then
-					return require(target)
-				end
-			else
-				local resolvedPath = target.filePath
-				return loadModule(resolvedPath)
+local Methods = {}
+local InstanceMeta = {}
+
+function InstanceMeta.__index(self, key)
+	if Methods[key] then
+		return Methods[key]
+	end
+	local props = rawget(self, "_props")
+	if props[key] ~= nil then
+		return props[key]
+	end
+	if SIGNALS[key] then
+		props[key] = newSignal()
+		return props[key]
+	end
+	return Methods.FindFirstChild(self, key)
+end
+
+function InstanceMeta.__newindex(self, key, value)
+	if key ~= "Parent" then
+		rawget(self, "_props")[key] = value
+		return
+	end
+	local old = rawget(self, "_parent")
+	if old then
+		local siblings = rawget(old, "_children")
+		table.remove(siblings, table.find(siblings, self))
+	end
+	rawset(self, "_parent", value)
+	if value then
+		table.insert(rawget(value, "_children"), self)
+	end
+end
+
+local function newInstance(className)
+	local instance = { _props = { ClassName = className, Name = className }, _children = {}, _attributes = {} }
+	return setmetatable(instance, InstanceMeta)
+end
+
+-- `Parent` lives outside `_props`, so expose it through a method-table lookup.
+local baseIndex = InstanceMeta.__index
+function InstanceMeta.__index(self, key)
+	if key == "Parent" then
+		return rawget(self, "_parent")
+	end
+	return baseIndex(self, key)
+end
+
+function Methods.FindFirstChild(self, name)
+	for _, child in rawget(self, "_children") do
+		if child.Name == name then
+			return child
+		end
+	end
+	return nil
+end
+
+-- Headless tests have no replication delay, so a missing child is a real error.
+function Methods.WaitForChild(self, name)
+	return Methods.FindFirstChild(self, name) or error("WaitForChild: no child named " .. tostring(name))
+end
+
+function Methods.FindFirstChildOfClass(self, className)
+	for _, child in rawget(self, "_children") do
+		if child.ClassName == className then
+			return child
+		end
+	end
+	return nil
+end
+
+function Methods.GetChildren(self)
+	return table.clone(rawget(self, "_children"))
+end
+
+function Methods.IsA(self, className)
+	return self.ClassName == className
+end
+
+function Methods.Destroy(self)
+	self.Parent = nil
+	for _, child in Methods.GetChildren(self) do
+		Methods.Destroy(child)
+	end
+end
+
+function Methods.SetAttribute(self, name, value)
+	rawget(self, "_attributes")[name] = value
+end
+
+function Methods.GetAttribute(self, name)
+	return rawget(self, "_attributes")[name]
+end
+
+-- Remote calls are recorded so tests can assert on what would cross the network.
+function Methods.FireServer(self, ...)
+	table.insert(self.Sent, { ... })
+end
+
+function Methods.FireClient(self, player, ...)
+	table.insert(self.Sent, { player, ... })
+end
+
+-- Mirrors one source directory into Folder / ModuleScript instances, as Rojo would.
+local function mountDirectory(directory, instance)
+	local entries = fs.readDir(directory)
+	table.sort(entries)
+	for _, entry in entries do
+		local path = directory .. "/" .. entry
+		if fs.isDir(path) then
+			local folder = newInstance("Folder")
+			folder.Name = entry
+			folder.Parent = instance
+			mountDirectory(path, folder)
+		elseif string.match(entry, "%.luau$") then
+			local module = newInstance("ModuleScript")
+			module.Name = (string.gsub(string.gsub(entry, "%.luau$", ""), "%.%a+$", ""))
+			module.SourcePath = path
+			module.Parent = instance
+		end
+	end
+end
+
+local function makeService(game, name, className)
+	local service = newInstance(className or name)
+	service.Name = name
+	service.Parent = game
+	return service
+end
+
+-- Builds the DataModel skeleton described by `default.project.json`.
+local function buildGame(root)
+	local game = newInstance("DataModel")
+	local services = {}
+	for _, name in { "ReplicatedStorage", "ServerScriptService", "StarterPlayer", "Workspace", "Lighting", "Players" } do
+		services[name] = makeService(game, name)
+	end
+	services.RunService = makeService(game, "RunService")
+	services.RunService.IsStudio = function()
+		return true
+	end
+	services.UserInputService = makeService(game, "UserInputService")
+	services.UserInputService.IsKeyDown = function()
+		return false
+	end
+	services.Players.GetPlayers = function()
+		return {}
+	end
+
+	local scripts = newInstance("Folder")
+	scripts.Name = "StarterPlayerScripts"
+	scripts.Parent = services.StarterPlayer
+
+	for _, mount in
+		{
+			{ "Shared", services.ReplicatedStorage, "/src/Shared" },
+			{ "Server", services.ServerScriptService, "/src/Server" },
+			{ "Client", scripts, "/src/Client" },
+		}
+	do
+		local folder = newInstance("Folder")
+		folder.Name = mount[1]
+		folder.Parent = mount[2]
+		mountDirectory(root .. mount[3], folder)
+	end
+
+	rawget(game, "_props").GetService = function(_, name)
+		return services[name] or error("Unmocked service " .. name)
+	end
+	return game, services, scripts
+end
+
+-- Creates an isolated world. `root` is the repository folder whose `src/` gets mounted.
+function RobloxMock.new(root)
+	local game, services, clientScripts = buildGame(root or ".")
+	local world = { game = game, services = services, warnings = {}, prints = {}, delayed = {} }
+	local cache = {}
+	local loadInstance
+
+	local environment = Types.create()
+	environment.game = game
+	environment.workspace = services.Workspace
+	environment.Instance = {
+		new = function(className)
+			local instance = newInstance(className)
+			if className == "RemoteEvent" then
+				instance.Sent = {}
 			end
-		end
-
-		-- game:GetService(name)
-		moduleEnv.game = {
-			GetService = function(name)
-				if name == "ReplicatedStorage" then
-					return {
-						Parent = function()
-							return moduleEnv.game
-						end,
-
-						__index = function(self, key)
-							if key == "Name" then
-								return self.Name
-							end
-
-							if key == "Parent" then
-								return self.Parent
-							end
-
-							if key == "Children" then
-								return function()
-									local dir = self.Name == "Shared" and "src/Shared"
-										or self.Name == "Server" and "src/Server"
-									local files = fs.readdir(dir)
-									local children = {}
-									for _, file in ipairs(files) do
-										if file:match(".luau$") or file:match("/init.luau$") then
-											table.insert(children, { Name = file })
-										end
-									end
-									return children
-								end
-							end
-						end,
-					}
-				elseif name == "DataStoreService" then
-					return {
-						GetAsync = function(key)
-							return ""
-						end,
-						SetAsync = function(key, value)
-							-- In-memory store
-						end,
-						UpdateAsync = function(key, func)
-							return func("")
-						end,
-					}
-				elseif name == "Players" then
-					return {
-						GetPlayers = function()
-							return {}
-						end,
-					}
-				elseif name == "ServerStorage" then
-					return {
-						Parent = function()
-							return moduleEnv.game
-						end,
-
-						__index = function(self, key)
-							if key == "Name" then
-								return self.Name
-							end
-
-							if key == "Parent" then
-								return self.Parent
-							end
-
-							if key == "Children" then
-								return function()
-									local dir = "src/Server"
-									local files = fs.readdir(dir)
-									local children = {}
-									for _, file in ipairs(files) do
-										if file:match(".luau$") or file:match("/init.luau$") then
-											table.insert(children, { Name = file })
-										end
-									end
-									return children
-								end
-							end
-						end,
-					}
-				end
-			end,
-		}
-
-		-- Instance.new(className)
-		moduleEnv.Instance = {
-			new = function(className)
-				local instance = {
-					Name = "",
-					Parent = nil,
-					ClassName = className,
-					Children = {},
-
-					FindFirstChild = function(self, name)
-						for _, child in ipairs(self.Children) do
-							if child.Name == name then
-								return child
-							end
-						end
-						return nil
-					end,
-
-					WaitForChild = function(self, name)
-						return self.FindFirstChild(self, name)
-					end,
-
-					FireClient = function(self, ...)
-						table.insert(remoteLog, { event = self.ClassName, args = { ... } })
-					end,
-
-					FireAllClients = function(self, ...)
-						table.insert(remoteLog, { event = self.ClassName, args = { ... } })
-					end,
-
-					FireServer = function(self, ...)
-						table.insert(remoteLog, { event = self.ClassName, args = { ... } })
-					end,
-
-					Connect = function(self, callback)
-						return {
-							Disconnect = function()
-								-- No-op
-							end,
-						}
-					end,
-				}
-				return instance
-			end,
-		}
-
-		-- Vector3.new(x, y, z)
-		moduleEnv.Vector3 = {
-			new = function(x, y, z)
-				return {
-					X = x,
-					Y = y,
-					Z = z,
-					Position = { X = x, Y = y, Z = z },
-
-					__add = function(self, other)
-						return Vector3.new(self.X + other.X, self.Y + other.Y, self.Z + other.Z)
-					end,
-
-					__sub = function(self, other)
-						return Vector3.new(self.X - other.X, self.Y - other.Y, self.Z - other.Z)
-					end,
-
-					Magnitude = function(self)
-						return math.sqrt(self.X ^ 2 + self.Y ^ 2 + self.Z ^ 2)
-					end,
-				}
-			end,
-		}
-
-		-- CFrame.new(x, y, z)
-		moduleEnv.CFrame = {
-			new = function(x, y, z)
-				return {
-					X = x,
-					Y = y,
-					Z = z,
-
-					__add = function(self, other)
-						return CFrame.new(self.X + other.X, self.Y + other.Y, self.Z + other.Z)
-					end,
-
-					__sub = function(self, other)
-						return CFrame.new(self.X - other.X, self.Y - other.Y, self.Z - other.Z)
-					end,
-				}
-			end,
-		}
-
-		-- task
-		moduleEnv.task = {
-			wait = function()
-				return 0
-			end,
-
-			spawn = function(fn, ...)
-				return fn(...)
-			end,
-
-			defer = function(fn, ...)
-				return fn(...)
-			end,
-		}
-
-		-- warn(...)
-		moduleEnv.warn = function(...)
-			table.insert(warnings, table.concat({ "--WARN: " }, { ... }))
-		end
-
-		return moduleEnv
-	end
-
-	local function loadModule(filePath)
-		local normalizedPath = normalizePath(filePath)
-		if moduleCache[normalizedPath] then
-			return moduleCache[normalizedPath]
-		end
-
-		local source = fs.readFile(filePath)
-		local moduleEnv = createModuleEnv()
-		moduleEnv.script.filePath = filePath
-
-		local result = luau.load(source, { debugName = filePath, environment = moduleEnv })()
-		moduleCache[normalizedPath] = result
-		return result
-	end
-
-	return {
-		env = env,
-		remoteLog = remoteLog,
-		warnings = warnings,
-		loadModule = loadModule,
+			return instance
+		end,
 	}
+	-- Deferred work is queued, not run, so tests stay deterministic.
+	environment.task = {
+		wait = function() end,
+		spawn = function(callback, ...)
+			table.insert(world.delayed, table.pack(callback, ...))
+		end,
+		delay = function(_, callback)
+			table.insert(world.delayed, table.pack(callback))
+		end,
+	}
+	environment.warn = function(...)
+		table.insert(world.warnings, table.concat({ ... }, " "))
+	end
+	environment.print = function(...)
+		table.insert(world.prints, table.concat({ ... }, " "))
+	end
+
+	function loadInstance(module)
+		if cache[module] == nil then
+			local moduleEnvironment = table.clone(environment)
+			moduleEnvironment.script = module
+			moduleEnvironment.require = loadInstance
+			local chunk = luau.load(fs.readFile(module.SourcePath), {
+				debugName = module.SourcePath,
+				environment = moduleEnvironment,
+			})
+			local result = chunk()
+			cache[module] = if result == nil then true else result
+		end
+		return cache[module]
+	end
+
+	-- Loads a module or script by slash path, e.g. "Server/Combat/IntentRouter".
+	function world.load(path)
+		local segments = string.split(path, "/")
+		local roots = {
+			Shared = services.ReplicatedStorage,
+			Server = services.ServerScriptService,
+			Client = clientScripts,
+		}
+		local instance = roots[segments[1]]
+		for _, segment in segments do
+			instance = instance:FindFirstChild(segment) or error("No module at " .. path)
+		end
+		return loadInstance(instance)
+	end
+
+	world.newInstance = environment.Instance.new
+	world.types = environment
+
+	return world
 end
 
 return RobloxMock

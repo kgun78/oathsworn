@@ -5,17 +5,17 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local UiConfig = require(ReplicatedStorage.Shared.Data.UiConfig)
+local FloatingTextConfig = require(ReplicatedStorage.Shared.Data.Ui.FloatingTextConfig)
 
-local FloatingText = {}
+local FloatingTextView = {}
 
 -- Fixed-seed RNG for horizontal popup jitter. Keeping one module-local generator avoids touching
 -- Lua's global random state and makes the popup spread reproducible across playtests.
-local jitterRng = Random.new(UiConfig.FloatingText.RandomSeed)
+local jitterRng = Random.new(FloatingTextConfig.RandomSeed)
 
 -- Spawns a temporary invisible anchor with a BillboardGui that floats upward and self-destructs.
-function FloatingText.spawn(worldPos: Vector3, text: string, color: Color3)
-	local cfg = UiConfig.FloatingText
+function FloatingTextView.spawn(worldPos: Vector3, text: string, color: Color3)
+	local cfg = FloatingTextConfig
 
 	-- Horizontal jitter offsets stacked popups so multiple hits remain readable; the bound is
 	-- stored in tenths of a stud to preserve the legacy unseeded random range.
@@ -59,4 +59,4 @@ function FloatingText.spawn(worldPos: Vector3, text: string, color: Color3)
 	end)
 end
 
-return FloatingText
+return FloatingTextView

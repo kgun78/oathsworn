@@ -1,34 +1,35 @@
 --!strict
--- Layer 3 (Server Composition Root): Wires RemoteRegistry, EncounterService,
--- and active enemy rigs into Roblox Player and RunService lifecycle events.
+-- Layer 3 (Server Composition Root): loads content, spawns the active dungeon and wires the
+-- encounter into Player and RunService events.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local EnemyConfig = require(ReplicatedStorage.Shared.Data.EnemyConfig)
-local SlamBehavior = require(ReplicatedStorage.Shared.Core.Behaviors.SlamBehavior)
+local DungeonConfig = require(ReplicatedStorage.Shared.Data.DungeonConfig)
 
 local CombatFolder = script.Parent.Combat
-local CombatRulesMapper = require(CombatFolder.CombatRulesMapper)
 local EncounterService = require(CombatFolder.EncounterService)
-local MinotaurRig = require(CombatFolder.Rigs.MinotaurRig)
 local RemoteRegistry = require(CombatFolder.RemoteRegistry)
-
+local ContentLoader = require(script.Parent.Enemies.ContentLoader)
+local EnemySpawner = require(script.Parent.Enemies.EnemySpawner)
 local Logger = require(script.Parent.Shared.Logger)
 
--- Verbose diagnostics (info-level lines) are enabled only inside Studio so
--- shipped builds never spam the console. Warn/error always route through.
+-- Info-level diagnostics only in Studio; warnings and errors always show.
 Logger.setVerbose(RunService:IsStudio())
 
 local remotes = RemoteRegistry.create()
 local encounter = EncounterService.new(remotes.combatFeedback)
 
--- Register the Temple Minotaur in the Dev Test Arena using mapped camelCase rules.
-local minotaurId = "TempleMinotaur"
-local minotaurRules = CombatRulesMapper.getDefaultEnemyRules()
-local minotaurRig = MinotaurRig.new(minotaurId, minotaurRules.spawnPos)
-encounter:registerEnemy(minotaurId, EnemyConfig.Name, minotaurRules, minotaurRig, SlamBehavior)
+-- The seed is logged so any run can be reproduced.
+local seed = os.time()
+local content = ContentLoader.load(DungeonConfig.ActiveEra)
+local spawned = EnemySpawner.spawnDungeon(encounter, content, DungeonConfig.ActiveDungeon, seed)
+Logger.info("CombatServer", "dungeon spawned", {
+	dungeon = DungeonConfig.ActiveDungeon,
+	seed = seed,
+	enemies = spawned,
+})
 
 for _, existingPlayer in ipairs(Players:GetPlayers()) do
 	encounter:addPlayer(existingPlayer)
@@ -40,9 +41,7 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	encounter:removePlayer(player)
 end)
 
--- The tick is the server's main loop: a raise inside it would kill the
--- heartbeat permanently, so every frame is wrapped in an xpcall boundary.
--- Failures are logged (rate-limited by the engine) but never crash the server.
+-- Guarded so one bad tick is logged instead of killing the heartbeat.
 RunService.Heartbeat:Connect(function(dt: number)
 	Logger.runGuarded("CombatServer", function()
 		encounter:step(dt)

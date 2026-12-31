@@ -5,15 +5,18 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 ## Rules
 * **Strict Typing & Isolation:** Every file begins with `--!strict` and contains **zero** Roblox globals (`game`, `workspace`, `Instance`, `Vector3`, `CFrame`, `task`). Enforced by `selene --config selene_core.toml`.
 * **Event-Driven Output:** Return structured domain result tables rather than spawning VFX, UI, or audio directly.
-* **Mandatory Unit Tests:** Every module here must have a matching `<ModuleName>.spec.luau` file, including `Behaviors/SlamBehavior.luau` -> `tests/SlamBehavior.spec.luau`. `tests/run_all.luau` auto-discovers all `*.spec.luau` files alphabetically (no manual registration).
+* **Mandatory Unit Tests:** Every module here must have a matching `<ModuleName>.spec.luau` file, including `Behaviors/TelegraphedStrikeBehavior.luau` -> `tests/TelegraphedStrikeBehavior.spec.luau`. `tests/run_all.luau` auto-discovers all `*.spec.luau` files alphabetically (no manual registration).
 
 ## Modules
 * **`CombatController.luau`:** Player combat state, 3-hit primary combo sequencing, Fervor builder/Surge spender validation, Rally healing, and Burden stacks.
-* **`EnemyController.luau`:** Enemy aggro, chase movement, leash resets, and attack cooldown state machine.
+* **`EnemyController.luau`:** Enemy aggro, chase, leash, ordered attacks and respawn.
+* **`EnemyRegistry.luau`:** Validates enemy and telegraph definitions.
+* **`EncounterComposer.luau`:** Turns dungeon rules and a seed into enemy placements.
+* **`TelegraphShapes.luau`:** Circle and line placement and hit tests.
 * **`MovementController.luau`:** Planar `WASD` + click-to-move/enemy-chase pathing, 2-charge dodge bursts, and camera lead interpolation.
-* **`TargetingResolver.luau`:** Pure click/chase/arrive targeting state machine emitting structured resolution, movement, and intent commands; adapted by `Client/Movement/TargetingResolver.luau`.
-* **`EncounterState.luau`:** Pure encounter-session store (player states, targets, enemy entries, last phases) with fallback defaults; adapted by `Server/Combat/EncounterState.luau`.
-* **`Behaviors/SlamBehavior.luau`:** Pluggable circular AoE slam telegraph windup, lock-in, and impact resolution.
+* **`TargetingResolver.luau`:** Pure click/chase/arrive targeting state machine emitting structured resolution, movement, and intent commands; adapted by `Client/Movement/TargetingAdapter.luau`.
+* **`EncounterState.luau`:** Pure encounter-session store (player states, targets, enemy entries, last phases) with fallback defaults; adapted by `Server/Combat/EncounterStateAdapter.luau`.
+* **`Behaviors/TelegraphedStrikeBehavior.luau`:** Telegraph, windup and impact for any shape.
 
 ## Models (`Models/`) — Typed Contract Stubs (ROADMAP Slice 5.5 / Phase 0.1)
 Contract-only modules: exported Luau `type` interfaces with factory stubs returning `{ ok = false, code = "NOT_IMPLEMENTED" }`. Specs land with the first slice implementing real logic.

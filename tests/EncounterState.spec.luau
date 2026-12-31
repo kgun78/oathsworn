@@ -92,31 +92,23 @@ end
 local function testRegisterEnemyPhaseFallback()
 	local state = EncounterState.new()
 	local enemyWithoutPhase = { pos = { x = 0, z = 0 }, phase = nil }
-	local entry = EncounterState.registerEnemy(
-		state,
-		"minotaur",
-		"Temple Minotaur",
-		ENEMY_RULES,
-		"rig-a",
-		enemyWithoutPhase,
-		"behavior-a"
-	)
+	local entry =
+		EncounterState.registerEnemy(state, "minotaur", "Temple Minotaur", ENEMY_RULES, "rig-a", enemyWithoutPhase)
 	assertTrue(entry.id == "minotaur" and entry.name == "Temple Minotaur", "Entry stores id and name")
 	assertTrue(entry.state == enemyWithoutPhase and entry.rig == "rig-a", "Entry stores state and rig")
-	assertTrue(entry.behavior == "behavior-a", "Entry stores injected behavior")
 	assertTrue(state.enemies["minotaur"] == entry, "Enemy indexed by id")
 	assertTrue(state.lastPhases["minotaur"] == "IDLE", "Missing phase falls back to IDLE")
 
 	local phased = { pos = { x = 5, z = 0 }, phase = "CHASE" }
-	EncounterState.registerEnemy(state, "harpy", "Harpy", ENEMY_RULES, "rig-b", phased, "behavior-b")
+	EncounterState.registerEnemy(state, "harpy", "Harpy", ENEMY_RULES, "rig-b", phased)
 	assertTrue(state.lastPhases["harpy"] == "CHASE", "Existing phase seeds lastPhases")
 end
 
 -- Test 6: Target selection and active-target lookup guard missing and defeated enemies.
 local function testTargetSelectionGuards()
 	local state = EncounterState.new()
-	EncounterState.registerEnemy(state, "living", "Living", ENEMY_RULES, "rig", { phase = "CHASE" }, "b")
-	EncounterState.registerEnemy(state, "dead", "Dead", ENEMY_RULES, "rig", { phase = "DEFEATED" }, "b")
+	EncounterState.registerEnemy(state, "living", "Living", ENEMY_RULES, "rig", { phase = "CHASE" })
+	EncounterState.registerEnemy(state, "dead", "Dead", ENEMY_RULES, "rig", { phase = "DEFEATED" })
 
 	assertTrue(EncounterState.selectTarget(state, "p1", "missing") == false, "Unknown enemy cannot be selected")
 	assertTrue(
@@ -146,15 +138,15 @@ local function testFindNearestLivingEnemy()
 	EncounterState.registerEnemy(state, "far", "Far", ENEMY_RULES, "rig", {
 		phase = "IDLE",
 		pos = { x = 0, z = 10 },
-	}, "b")
+	})
 	EncounterState.registerEnemy(state, "near", "Near", ENEMY_RULES, "rig", {
 		phase = "IDLE",
 		pos = { x = 0, z = 1 },
-	}, "b")
+	})
 	EncounterState.registerEnemy(state, "dead", "Dead", ENEMY_RULES, "rig", {
 		phase = "DEFEATED",
 		pos = { x = 0, z = 0 },
-	}, "b")
+	})
 
 	local nearest = EncounterState.findNearestLivingEnemy(state, { x = 0, z = 0 })
 	assertTrue(nearest ~= nil and nearest.id == "near", "Picks closest living enemy")

@@ -13,11 +13,11 @@ local MovementController = require(Shared:WaitForChild("Core"):WaitForChild("Mov
 
 local MovementFolder = script.Parent:WaitForChild("Movement")
 local ClickMoveInput = require(MovementFolder:WaitForChild("ClickMoveInput"))
-local ClickMoveTargeter = require(MovementFolder:WaitForChild("ClickMoveTargeter"))
+local MovementIndicatorAdapter = require(MovementFolder:WaitForChild("MovementIndicatorAdapter"))
 local IsometricCamera = require(MovementFolder:WaitForChild("IsometricCamera"))
 local MovementInput = require(MovementFolder:WaitForChild("MovementInput"))
 local MovementRulesMapper = require(MovementFolder:WaitForChild("MovementRulesMapper"))
-local TargetingResolver = require(MovementFolder:WaitForChild("TargetingResolver"))
+local TargetingAdapter = require(MovementFolder:WaitForChild("TargetingAdapter"))
 
 -- All Layer 1 MovementConfig reads flow through MovementRulesMapper; the composition
 -- root consumes only this mapped setup and its typed StepConfig.
@@ -36,8 +36,8 @@ local cameraRig = IsometricCamera.new()
 local clickInput = ClickMoveInput.new()
 local humanoid: Humanoid? = nil
 local rootPart: BasePart? = nil
-local resolver: TargetingResolver.TargetingResolver? = nil
-local targeter: ClickMoveTargeter.ClickMoveTargeter? = nil
+local resolver: TargetingAdapter.TargetingAdapter? = nil
+local targeter: MovementIndicatorAdapter.MovementIndicatorAdapter? = nil
 
 -- Binds a newly spawned character's Humanoid and RootPart to the movement controller.
 local function bindCharacter(character: Model)
@@ -104,10 +104,10 @@ end)
 task.spawn(function()
 	local remotes = ReplicatedStorage:WaitForChild(CombatConfig.RemotesFolderName)
 	local combatIntentRemote = remotes:WaitForChild(CombatConfig.CombatIntentName) :: RemoteEvent
-	local activeTargeter = ClickMoveTargeter.new()
+	local activeTargeter = MovementIndicatorAdapter.new()
 	activeTargeter:start()
 	targeter = activeTargeter
-	local activeResolver = TargetingResolver.new(state, combatIntentRemote)
+	local activeResolver = TargetingAdapter.new(state, combatIntentRemote)
 	activeResolver:start()
 	resolver = activeResolver
 

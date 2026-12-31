@@ -93,7 +93,7 @@ Oathsworn — Game Overview & Design Pillars
 • Player Avatar Equipment & Attachments:
 	• Player R15 avatars dynamically attach equipped Armaments (weapons and armor pieces) and active Cosmetic Skins via standard Roblox Accessory / Motor6D attachment points (RightGripAttachment, torso/shoulder/helm mounts) driven by server-replicated loadout state.
 • Enemy Rigs & Boss Visuals:
-	• Placeholder geometric rigs (such as MinotaurRig) will transition to custom-rigged R15/skinned enemy models with attached weapons, telegraphed ground/weapon indicators, and state-driven hit reactions.
+	• Placeholder geometric rigs (built by EnemyView) will transition to custom-rigged R15/skinned enemy models with attached weapons, telegraphed ground/weapon indicators, and state-driven hit reactions.
 • Animation & VFX Controller (Client Layer 3):
 	• Dedicated client presentation controllers map deterministic movement and combat states (IDLE, RUN, DODGE, COMBO_1/2/3, CAST_Q/E/R, RALLY, TELEGRAPH, SLAM, DEFEATED) to Roblox AnimationTrack playback, weapon slash trails, hitstop/camera impulses, and deity-themed VFX—with asset IDs stored in Layer 1 config tables (src/Shared/Data/).
 
@@ -119,14 +119,14 @@ Oathsworn is structured around modular Mythological Eras so new pantheons plug i
 • Player Avatar Equipment & Attachments:
 	• Player R15 avatars dynamically attach equipped Armaments (weapons and armor pieces) and active Cosmetic Skins via standard Roblox Accessory / Motor6D attachment points (RightGripAttachment, torso/shoulder/helm mounts) driven by server-replicated loadout state.
 • Enemy Rigs & Boss Visuals:
-	• Placeholder geometric rigs (such as MinotaurRig) will transition to custom-rigged R15/skinned enemy models with attached weapons, telegraphed ground/weapon indicators, and state-driven hit reactions.
+	• Placeholder geometric rigs (built by EnemyView) will transition to custom-rigged R15/skinned enemy models with attached weapons, telegraphed ground/weapon indicators, and state-driven hit reactions.
 • Animation & VFX Controller (Client Layer 3):
 	• Dedicated client presentation controllers map deterministic movement and combat states (IDLE, RUN, DODGE, COMBO_1/2/3, CAST_Q/E/R, RALLY, TELEGRAPH, SLAM, DEFEATED) to Roblox AnimationTrack playback, weapon slash trails, hitstop/camera impulses, and deity-themed VFX—with asset IDs stored in Layer 1 config tables (src/Shared/Data/).
 
 12. Technical & Architectural Principles (AGENTS.md)
 
 • Strict 3-Layer Separation:
-	• Layer 1 (src/Shared/Data/): Pure primitive configuration tables (ArenaConfig, CombatConfig, EnemyConfig, MovementConfig, UiConfig, Glossary, Eras/) with zero Roblox engine dependencies.
+	• Layer 1 (src/Shared/Data/): Pure primitive configuration tables (ArenaConfig, CombatConfig, MovementConfig, Ui/, Telegraphs/, Glossary, Eras/) with zero Roblox engine dependencies.
 • Multi-Tier Headless Testing (./check.ps1):
 	• Layer 2 Unit Specs (lune): Pure deterministic specs (tests/*.spec.luau) testing combat math, movement, enemy state machines, stat aggregation, quests, and inventory rules with zero engine dependencies.
 	• Layer 3 Headless Integration Tests (lune + Roblox Mock Shim): Lightweight mock remotes and DataStore stubs in tests/integration/ that exercise full end-to-end server intent routing, encounter loops, trade transactions, and snapshot payloads outside Roblox Studio—reserving manual Studio (F5) playtests for camera feel, animations, audio, and visual polish.

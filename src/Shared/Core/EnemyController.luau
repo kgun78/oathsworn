@@ -1,8 +1,7 @@
 --!strict
--- Layer 2 (Core - Universal Enemy Engine): Pure 2D (x, z) enemy AI lifecycle machine.
--- Delegates specific attack patterns to pluggable Behavior strategies (e.g., SlamBehavior)
--- so new enemy archetypes never bloat this core module.
--- Strictly avoids Roblox globals so `selene_core.toml` and Lune unit tests validate cleanly.
+-- Layer 2 (Core - Universal Enemy Engine): pure 2D (x, z) enemy lifecycle machine.
+-- Each enemy rule lists attacks; an attack pairs a behavior (how) with a telegraph (where).
+-- Attacks are used in order and repeat.
 
 export type Vec2 = {
 	x: number,
@@ -11,11 +10,18 @@ export type Vec2 = {
 
 export type EnemyPhase = "IDLE" | "CHASE" | "TELEGRAPH" | "COOLDOWN" | "DEFEATED"
 
--- Pluggable attack strategy contract implemented by modules in `Shared/Core/Behaviors/`.
+-- Strategy contract implemented by modules in `Shared/Core/Behaviors/`.
 export type AttackBehavior = {
-	begin: (attackerPos: Vec2, facing: Vec2, rules: any) -> any,
+	begin: (attackerPos: Vec2, facing: Vec2, telegraph: any) -> any,
 	stepWindup: (attackState: any, dt: number) -> (boolean, number),
 	isHit: (attackState: any, targetPos: Vec2) -> boolean,
+}
+
+export type AttackRules = {
+	behavior: AttackBehavior,
+	telegraph: any,
+	damage: number,
+	cooldownSeconds: number,
 }
 
 export type EnemyState = {
@@ -26,8 +32,8 @@ export type EnemyState = {
 	maxVitality: number,
 	phase: EnemyPhase,
 	phaseTimer: number,
-	telegraphCenter: Vec2,
-	telegraphRadius: number,
+	attackIndex: number, -- Attack currently winding up or recovering
+	nextAttackIndex: number,
 	activeAttack: any?,
 }
 
@@ -36,6 +42,7 @@ export type EnemyStepEvent = {
 	telegraphImpacted: boolean,
 	respawned: boolean,
 	telegraphProgress: number,
+	damage: number, -- Damage of the attack that impacted, else 0
 }
 
 export type EnemyRules = {
@@ -45,43 +52,13 @@ export type EnemyRules = {
 	leashRange: number,
 	moveSpeed: number,
 	attackTriggerRange: number,
-	telegraphWindupSeconds: number,
-	telegraphRadius: number,
-	slamDamage: number,
-	attackCooldownSeconds: number,
 	respawnSeconds: number,
+	attacks: { AttackRules },
 }
 
 local MIN_VECTOR_LEN = 1e-5
-local TELEGRAPH_FORWARD_OFFSET_RATIO = 0.45
 
 local EnemyController = {}
-
--- Default built-in slam fallback so callers/tests without a behavior argument still work seamlessly.
-local defaultSlamBehavior: AttackBehavior = {
-	begin = function(attackerPos: Vec2, facing: Vec2, rules: EnemyRules)
-		return {
-			center = {
-				x = attackerPos.x + facing.x * (rules.telegraphRadius * TELEGRAPH_FORWARD_OFFSET_RATIO),
-				z = attackerPos.z + facing.z * (rules.telegraphRadius * TELEGRAPH_FORWARD_OFFSET_RATIO),
-			},
-			radius = rules.telegraphRadius,
-			windupRemaining = rules.telegraphWindupSeconds,
-			windupDuration = rules.telegraphWindupSeconds,
-		}
-	end,
-	stepWindup = function(slam: any, dt: number): (boolean, number)
-		slam.windupRemaining -= dt
-		local elapsed = slam.windupDuration - math.max(0, slam.windupRemaining)
-		local progress = math.max(0, math.min(1, elapsed / slam.windupDuration))
-		return slam.windupRemaining <= 0, progress
-	end,
-	isHit = function(slam: any, targetPos: Vec2): boolean
-		local dx = targetPos.x - slam.center.x
-		local dz = targetPos.z - slam.center.z
-		return math.sqrt(dx * dx + dz * dz) <= slam.radius
-	end,
-}
 
 -- Helper: computes planar 2D distance between two ground points.
 function EnemyController.distance2D(a: Vec2, b: Vec2): number
@@ -105,7 +82,7 @@ local function faceTarget(state: EnemyState, targetPos: Vec2): (number, number, 
 	return 0, 0, len
 end
 
--- Constructor: creates a fresh EnemyState initialized at `rules.spawnPos`.
+-- Constructor: creates a fresh EnemyState at `rules.spawnPos`.
 function EnemyController.new(rules: EnemyRules): EnemyState
 	return {
 		pos = { x = rules.spawnPos.x, z = rules.spawnPos.z },
@@ -115,13 +92,13 @@ function EnemyController.new(rules: EnemyRules): EnemyState
 		maxVitality = rules.maxVitality,
 		phase = "IDLE",
 		phaseTimer = 0,
-		telegraphCenter = { x = rules.spawnPos.x, z = rules.spawnPos.z },
-		telegraphRadius = rules.telegraphRadius,
+		attackIndex = 1,
+		nextAttackIndex = 1,
 		activeAttack = nil,
 	}
 end
 
--- Applies damage to the enemy and transitions to DEFEATED when Vitality reaches 0.
+-- Applies damage and transitions to DEFEATED at 0 Vitality.
 function EnemyController.applyDamage(state: EnemyState, amount: number, rules: EnemyRules): boolean
 	if state.phase == "DEFEATED" or amount <= 0 then
 		return false
@@ -138,109 +115,95 @@ function EnemyController.applyDamage(state: EnemyState, amount: number, rules: E
 	return false
 end
 
--- Returns true if `targetPos` lies inside the enemy's active attack telegraph zone.
-function EnemyController.isInsideTelegraph(state: EnemyState, targetPos: Vec2, behavior: AttackBehavior?): boolean
-	local strat = behavior or defaultSlamBehavior
-	if state.activeAttack ~= nil then
-		return strat.isHit(state.activeAttack, targetPos)
+-- Returns true if `targetPos` is inside the active attack's telegraph.
+function EnemyController.isInsideTelegraph(state: EnemyState, targetPos: Vec2, rules: EnemyRules): boolean
+	if state.activeAttack == nil then
+		return false
 	end
-	return EnemyController.distance2D(state.telegraphCenter, targetPos) <= state.telegraphRadius
+	return rules.attacks[state.attackIndex].behavior.isHit(state.activeAttack, targetPos)
 end
 
--- Advances the enemy AI state machine by `dt` seconds, delegating attack windups to `behavior`.
-function EnemyController.step(
-	state: EnemyState,
-	dt: number,
-	playerPos: Vec2?,
-	rules: EnemyRules,
-	behavior: AttackBehavior?
-): EnemyStepEvent
-	local strat = behavior or defaultSlamBehavior
-	local event: EnemyStepEvent = {
-		telegraphStarted = false,
-		telegraphImpacted = false,
-		respawned = false,
-		telegraphProgress = 0,
-	}
+-- Restores the enemy to its spawn point at full Vitality with its attack order reset.
+local function resetToSpawn(state: EnemyState, rules: EnemyRules)
+	state.pos = { x = state.spawnPos.x, z = state.spawnPos.z }
+	state.vitality = rules.maxVitality
+	state.phase = "IDLE"
+	state.phaseTimer = 0
+	state.activeAttack = nil
+	state.nextAttackIndex = 1
+end
 
-	-- Handle defeated respawn countdown before processing active states.
-	if state.phase == "DEFEATED" then
-		state.phaseTimer -= dt
-		if state.phaseTimer <= 0 then
-			state.pos = { x = state.spawnPos.x, z = state.spawnPos.z }
-			state.vitality = rules.maxVitality
-			state.phase = "IDLE"
-			state.phaseTimer = 0
-			event.respawned = true
-		end
-		return event
+local function startAttack(state: EnemyState, rules: EnemyRules)
+	state.attackIndex = state.nextAttackIndex
+	state.nextAttackIndex = state.attackIndex % #rules.attacks + 1
+	local attack = rules.attacks[state.attackIndex]
+	state.activeAttack = attack.behavior.begin(state.pos, state.facing, attack.telegraph)
+	state.phase = "TELEGRAPH"
+	state.phaseTimer = attack.telegraph.windupSeconds
+end
+
+local function stepTelegraph(state: EnemyState, dt: number, rules: EnemyRules, event: EnemyStepEvent)
+	local attack = rules.attacks[state.attackIndex]
+	local impacted, progress = attack.behavior.stepWindup(state.activeAttack, dt)
+	event.telegraphProgress = progress
+	if impacted then
+		event.telegraphImpacted = true
+		event.damage = attack.damage
+		state.phase = "COOLDOWN"
+		state.phaseTimer = attack.cooldownSeconds
 	end
+end
 
-	-- Delegate active attack windup to the injected AttackBehavior strategy.
-	if state.phase == "TELEGRAPH" then
-		local attack = state.activeAttack or strat.begin(state.pos, state.facing, rules)
-		state.activeAttack = attack
-		local impacted, progress = strat.stepWindup(attack, dt)
-		event.telegraphProgress = progress
-		if impacted then
-			event.telegraphImpacted = true
-			state.phase = "COOLDOWN"
-			state.phaseTimer = rules.attackCooldownSeconds
-		end
-		return event
-	end
-
-	-- Wait out post-attack recovery cooldown before re-evaluating targets.
-	if state.phase == "COOLDOWN" then
-		state.phaseTimer -= dt
-		if state.phaseTimer <= 0 then
-			state.phase = "IDLE"
-			state.phaseTimer = 0
-			state.activeAttack = nil
-		end
-		return event
-	end
-
-	-- Return to idle when no living players are present.
-	if playerPos == nil then
-		state.phase = "IDLE"
-		return event
-	end
-
-	-- Leash back to spawn and restore Vitality if pulled beyond `leashRange`.
+-- Leash, face, then attack, chase or idle depending on distance to the target.
+local function engage(state: EnemyState, dt: number, playerPos: Vec2, rules: EnemyRules, event: EnemyStepEvent)
 	if EnemyController.distance2D(state.pos, state.spawnPos) > rules.leashRange then
-		state.pos = { x = state.spawnPos.x, z = state.spawnPos.z }
-		state.vitality = rules.maxVitality
-		state.phase = "IDLE"
-		state.activeAttack = nil
-		return event
+		resetToSpawn(state, rules)
+		return
 	end
 
-	local dirX, dirZ, distToPlayer = faceTarget(state, playerPos)
-
-	-- Begin attack telegraph when target enters trigger range.
-	if distToPlayer <= rules.attackTriggerRange then
-		local attack = strat.begin(state.pos, state.facing, rules)
-		state.activeAttack = attack
-		if attack.center and attack.radius then
-			state.telegraphCenter = attack.center
-			state.telegraphRadius = attack.radius
-		end
-		state.phase = "TELEGRAPH"
-		state.phaseTimer = rules.telegraphWindupSeconds
+	local dirX, dirZ, distance = faceTarget(state, playerPos)
+	if distance <= rules.attackTriggerRange then
+		startAttack(state, rules)
 		event.telegraphStarted = true
-		return event
-	end
-
-	-- Chase target if inside aggro radius; otherwise idle.
-	if distToPlayer <= rules.aggroRange then
+	elseif distance <= rules.aggroRange then
 		state.phase = "CHASE"
 		state.pos.x += dirX * rules.moveSpeed * dt
 		state.pos.z += dirZ * rules.moveSpeed * dt
 	else
 		state.phase = "IDLE"
 	end
+end
 
+-- Advances the enemy state machine by `dt` seconds.
+function EnemyController.step(state: EnemyState, dt: number, playerPos: Vec2?, rules: EnemyRules): EnemyStepEvent
+	local event: EnemyStepEvent = {
+		telegraphStarted = false,
+		telegraphImpacted = false,
+		respawned = false,
+		telegraphProgress = 0,
+		damage = 0,
+	}
+
+	if state.phase == "DEFEATED" then
+		state.phaseTimer -= dt
+		if state.phaseTimer <= 0 then
+			resetToSpawn(state, rules)
+			event.respawned = true
+		end
+	elseif state.phase == "TELEGRAPH" then
+		stepTelegraph(state, dt, rules, event)
+	elseif state.phase == "COOLDOWN" then
+		state.phaseTimer -= dt
+		if state.phaseTimer <= 0 then
+			state.phase = "IDLE"
+			state.phaseTimer = 0
+			state.activeAttack = nil
+		end
+	elseif playerPos == nil then
+		state.phase = "IDLE"
+	else
+		engage(state, dt, playerPos, rules, event)
+	end
 	return event
 end
 

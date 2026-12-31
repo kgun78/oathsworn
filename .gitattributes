@@ -1,0 +1,3 @@
+# Keep sources LF on every OS so `stylua --check` agrees with the checked-in files.
+*.luau text eol=lf
+*.toml text eol=lf

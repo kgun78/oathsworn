@@ -18,12 +18,12 @@ both Layer 3 roots (`src/Server/` and `src/Client/`).
   palette, and atmosphere/post-processing tuning.
 * **`Data/CombatConfig.luau`:** Vitality, Fervor, Rally healing, 3-hit primary combo, Static Surge
   tuning, Waystone recovery rate, and shared remote instance names.
-* **`Data/EnemyConfig.luau`:** Enemy stats, leash/aggro radii, and slam telegraph windup/radius tuning.
+* **`Data/Telegraphs/`:** One file per telegraph: shape, size, warning time, colors and icon.
+* **`Data/DungeonConfig.luau`:** Which era and dungeon the server loads.
 * **`Data/Glossary.luau`:** `--!strict` canonical player-facing terminology (nouns, ability labels,
   telegraph/reserved tags, floating-text fragments, and PC key hints).
 * **`Data/MovementConfig.luau`:** Walk/dodge tuning, stop thresholds, 45° isometric camera settings,
   and camera focus height offset.
-* **`Data/UiConfig.luau`:** Accessible color palette, HUD scale bounds, and 7-button Thumb Arc layout
-  definitions (including reserved Oath slots; labels/keys are composed from `Glossary` in `ThumbArc`).
-* **`Data/Eras/`:** Era content pack placeholders (`Greek/`).
+* **`Data/Ui/`:** `UiTheme`, `HudLayoutConfig`, `ThumbArcConfig`, `FloatingTextConfig`, `WorldIndicatorConfig`.
+* **`Data/Eras/`:** Era content: names, enemies and dungeons (`Greek/`).
 * **`Core/`:** Deterministic gameplay simulation modules and pluggable enemy behaviors (see `Core/README.md`).

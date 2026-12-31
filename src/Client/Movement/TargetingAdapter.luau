@@ -14,8 +14,8 @@ local MovementConfig = require(Shared.Data.MovementConfig)
 local MovementController = require(Shared.Core.MovementController)
 local TargetingCore = require(Shared.Core.TargetingResolver)
 
-local TargetingResolver = {}
-TargetingResolver.__index = TargetingResolver
+local TargetingAdapter = {}
+TargetingAdapter.__index = TargetingAdapter
 
 -- World hit passed in from ClickMoveInput (structural type keeps gameplay state decoupled
 -- from the raycast module's concrete table type).
@@ -24,13 +24,13 @@ export type WorldClickHit = { x: number, z: number, instance: Instance }
 -- Structured outcome of a click/sync; position and enemyId are only set for MOVE/CHASE/ATTACK.
 export type Resolution = TargetingCore.Resolution
 
-export type TargetingResolver = typeof(setmetatable(
+export type TargetingAdapter = typeof(setmetatable(
 	{} :: {
 		state: MovementController.MovementState,
 		combatIntentRemote: RemoteEvent,
 		targeting: TargetingCore.TargetingState,
 	},
-	TargetingResolver
+	TargetingAdapter
 ))
 
 -- Walks up from a hit part to the nearest enemy Model (an `EnemyId` attribute) and returns
@@ -52,7 +52,7 @@ end
 
 -- Applies pure Core outcome commands to movement state and the server remote.
 -- Guard clauses keep nil commands/arguments safe; returns only the resolution for visuals.
-local function applyOutcome(self: TargetingResolver, outcome: TargetingCore.Outcome): Resolution
+local function applyOutcome(self: TargetingAdapter, outcome: TargetingCore.Outcome): Resolution
 	for _, intent in ipairs(outcome.intents) do
 		if intent.arg ~= nil then
 			self.combatIntentRemote:FireServer(intent.action, intent.arg)
@@ -77,24 +77,24 @@ local function applyOutcome(self: TargetingResolver, outcome: TargetingCore.Outc
 end
 
 -- Constructs the resolver with idle targeting state. No remotes or scene reads occur here.
-function TargetingResolver.new(
+function TargetingAdapter.new(
 	state: MovementController.MovementState,
 	combatIntentRemote: RemoteEvent
-): TargetingResolver
+): TargetingAdapter
 	return setmetatable({
 		state = state,
 		combatIntentRemote = combatIntentRemote,
 		targeting = TargetingCore.new(),
-	}, TargetingResolver)
+	}, TargetingAdapter)
 end
 
 -- Resets targeting state on activation; the resolver owns no connections or instances.
-function TargetingResolver.start(self: TargetingResolver)
+function TargetingAdapter.start(self: TargetingAdapter)
 	TargetingCore.reset(self.targeting)
 end
 
 -- Resolves a translated world click into an enemy chase/attack or a ground move.
-function TargetingResolver.handleWorldClick(self: TargetingResolver, hit: WorldClickHit): Resolution
+function TargetingAdapter.handleWorldClick(self: TargetingAdapter, hit: WorldClickHit): Resolution
 	local enemyPos, enemyId = readEnemyTarget(hit.instance)
 	local target: TargetingCore.WorldTarget? = nil
 	if enemyPos and enemyId then
@@ -108,7 +108,7 @@ end
 
 -- Per-frame chase/arrive sync: reads the chased enemy's live position then delegates the
 -- range/auto-attack/despawn transitions to the pure Core state machine.
-function TargetingResolver.sync(self: TargetingResolver): Resolution
+function TargetingAdapter.sync(self: TargetingAdapter): Resolution
 	local enemy: TargetingCore.WorldTarget? = nil
 	local chasedId = self.targeting.chasedEnemyId
 	if self.state.isChasingEnemy and chasedId then
@@ -123,10 +123,10 @@ function TargetingResolver.sync(self: TargetingResolver): Resolution
 end
 
 -- Clears gameplay targeting state when the owning movement system is torn down.
-function TargetingResolver.destroy(self: TargetingResolver)
+function TargetingAdapter.destroy(self: TargetingAdapter)
 	if TargetingCore.destroy(self.targeting) then
 		self.state.isChasingEnemy, self.state.targetPos = false, nil
 	end
 end
 
-return TargetingResolver
+return TargetingAdapter

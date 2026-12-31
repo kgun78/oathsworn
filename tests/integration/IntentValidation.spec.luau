@@ -1,57 +1,52 @@
---!strict
--- Intent Validation Integration Tests
--- Tests intent routing and validation logic
+--!nocheck
+-- Integration: malformed, unknown, out-of-range and unaffordable client intents are rejected
+-- by the real server without changing combat state.
 
-local IntentRouter = require(game.ServerScriptService.Shared.Core.Combat.IntentRouter)
-local CombatUtils = require(game.ServerScriptService.Shared.Core.Combat.Utils)
-local CoreUtils = require(game.ServerScriptService.Shared.Core.Utils)
+local CombatWorld = require("../helpers/CombatWorld")
 
--- Mock dependencies
-local mockPlayer = {}
-mockPlayer.GetUserId = function(self)
-	return 123456
+local function assertTrue(condition, label)
+	if not condition then
+		error("[FAIL] " .. label)
+	end
 end
 
--- Test fixtures
-local validIntents = {
-	"attack",
-	"heal",
-	"use_item",
-	"defend",
-}
+local function testMalformedIntentsAreIgnored()
+	local session = CombatWorld.new()
+	local sentBefore = #session.feedback
 
-local invalidIntents = {
-	"invalid_action",
-	"cheat",
-	"debug",
-}
+	session.send(12345)
+	session.send(nil)
+	session.send("GIVE_ME_LOOT")
+	session.send("TARGET_SELECT", { "not a string" })
 
--- Test 1: Intent validation
-describe("Intent Validation", function()
-	it("should validate valid intents", function()
-		for _, intent in ipairs(validIntents) do
-			local isValid, err = IntentRouter.validateIntent(intent, mockPlayer)
-			assert.is_true(isValid)
-			assert.is_nil(err)
-		end
-	end)
+	assertTrue(#session.feedback == sentBefore, "No snapshot is produced for bad intents")
+	assertTrue(#session.world.warnings > 0, "Rejections are logged")
+end
 
-	it("should reject invalid intents", function()
-		for _, intent in ipairs(invalidIntents) do
-			local isValid, err = IntentRouter.validateIntent(intent, mockPlayer)
-			assert.is_false(isValid)
-			assert.is_not_nil(err)
-		end
-	end)
-end)
+local function testOutOfRangeAttackDealsNoDamage()
+	local session = CombatWorld.new()
+	session.moveTo(0, 40)
 
--- Test 2: Intent routing
-describe("Intent Routing", function()
-	it("should route valid intents correctly", function()
-		for _, intent in ipairs(validIntents) do
-			local handler = IntentRouter.getHandler(intent)
-			assert.is_not_nil(handler)
-			assert.is_function(handler)
-		end
-	end)
-end)
+	session.send("PRIMARY_ATTACK")
+
+	local snapshot = session.latest()
+	assertTrue(not snapshot.result.success, "Attack from range is refused")
+	assertTrue(snapshot.target.vitality == 600, "Enemy is untouched")
+end
+
+local function testSpammedRejectionsAreThrottled()
+	local session = CombatWorld.new()
+
+	for _ = 1, 50 do
+		session.send("GIVE_ME_LOOT")
+	end
+
+	assertTrue(#session.world.warnings == 1, "Repeated bad intents log once per window")
+end
+
+testMalformedIntentsAreIgnored()
+testOutOfRangeAttackDealsNoDamage()
+testSpammedRejectionsAreThrottled()
+
+print("ALL INTENT VALIDATION INTEGRATION TESTS PASSED!")
+return true

@@ -8,7 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local CombatController = require(Shared.Core.CombatController)
 
-local EncounterState = require(script.Parent.EncounterState)
+local EncounterStateAdapter = require(script.Parent.EncounterStateAdapter)
 
 export type TargetPayload = {
 	id: string,
@@ -36,7 +36,7 @@ local SnapshotBuilder = {}
 
 -- Returns the snapshot payload for `player`, or nil when the player has no active session.
 function SnapshotBuilder.build(
-	state: EncounterState.EncounterState,
+	state: EncounterStateAdapter.EncounterState,
 	player: Player,
 	result: CombatController.ActionResult?,
 	incomingDamage: number?,
@@ -47,7 +47,7 @@ function SnapshotBuilder.build(
 		return nil
 	end
 
-	local target = EncounterState.getActiveTarget(state, player)
+	local target = EncounterStateAdapter.getActiveTarget(state, player)
 	local targetPayload: TargetPayload? = nil
 	if target then
 		targetPayload = {

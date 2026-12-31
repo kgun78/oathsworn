@@ -1,3 +1,3 @@
 # Client Panels (`src/Client/Panels/`)
 **Intent:** Reserved namespace for quest, achievement, and bank panels (ROADMAP Slices 9, 11+).
-**Design Rule:** Every panel supports PC (keyboard/mouse) and Mobile (touch/thumbstick) equally — no mouse-hover-only mechanics and no hardcoded PC keybind text without mobile touch equivalents. Panel layout/scales read from `Shared/Data/UiConfig.luau`; all player-facing nouns come from `Shared/Data/Glossary.luau`.
+**Design Rule:** Every panel supports PC (keyboard/mouse) and Mobile (touch/thumbstick) equally — no mouse-hover-only mechanics and no hardcoded PC keybind text without mobile touch equivalents. Panel layout/scales read from `Shared/Data/Ui/`; all player-facing nouns come from `Shared/Data/Glossary.luau`.

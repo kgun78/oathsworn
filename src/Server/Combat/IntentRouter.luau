@@ -10,8 +10,8 @@ local CombatController = require(Shared.Core.CombatController)
 local EnemyController = require(Shared.Core.EnemyController)
 local PersistenceConfig = require(Shared.Data.PersistenceConfig)
 
-local EncounterState = require(script.Parent.EncounterState)
-local Logger = require(script.Parent.Shared.Logger)
+local EncounterStateAdapter = require(script.Parent.EncounterStateAdapter)
+local Logger = require(script.Parent.Parent.Shared.Logger)
 
 local IntentRouter = {}
 
@@ -64,14 +64,14 @@ function IntentRouter.process(
 
 	-- Handle target selection and clearing before checking living combat actions.
 	if intent == "TARGET_SELECT" then
-		if typeof(arg) == "string" and EncounterState.selectTarget(encounter.state, player, arg) then
+		if typeof(arg) == "string" and EncounterStateAdapter.selectTarget(encounter.state, player, arg) then
 			encounter:sendSnapshot(player, nil, 0, nil)
 		elseif typeof(arg) ~= "string" then
 			warnRateLimited(player, intent, "INVALID_TARGET_ARG")
 		end
 		return
 	elseif intent == "TARGET_CLEAR" then
-		EncounterState.clearTarget(encounter.state, player)
+		EncounterStateAdapter.clearTarget(encounter.state, player)
 		encounter:sendSnapshot(player, nil, 0, nil)
 		return
 	end
@@ -81,11 +81,11 @@ function IntentRouter.process(
 	end
 
 	local attackerPos = { x = root.Position.X, z = root.Position.Z }
-	local target = EncounterState.getActiveTarget(encounter.state, player)
+	local target = EncounterStateAdapter.getActiveTarget(encounter.state, player)
 	if not target and (intent == "PRIMARY_ATTACK" or intent == "CAST_Q") then
-		target = EncounterState.findNearestLivingEnemy(encounter.state, attackerPos)
+		target = EncounterStateAdapter.findNearestLivingEnemy(encounter.state, attackerPos)
 		if target then
-			EncounterState.selectTarget(encounter.state, player, target.id)
+			EncounterStateAdapter.selectTarget(encounter.state, player, target.id)
 		end
 	end
 

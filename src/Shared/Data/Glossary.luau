@@ -23,7 +23,9 @@ local Glossary = {
 	Charge = "Charge",
 	Hit = "Hit",
 	SlamWarning = "SLAM",
+	LineWarning = "STRIKE",
 	ReservedButtonTag = "LOCKED",
+	LevelAbbreviation = "Lv.",
 
 	-- PC input hints displayed inside the mobile ThumbArc buttons for cross-platform parity
 	PrimaryAttackKey = "LMB",
