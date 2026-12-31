@@ -14,6 +14,7 @@ local RobloxMock = {}
 local SIGNALS = {
 	Activated = true,
 	InputBegan = true,
+	InputEnded = true,
 	Heartbeat = true,
 	RenderStepped = true,
 	PlayerAdded = true,

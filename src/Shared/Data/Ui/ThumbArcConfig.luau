@@ -10,6 +10,7 @@ local ThumbArcConfig = {
 	SecondaryButtonSize = 46,
 	ButtonTransparency = 0.1,
 	FillSmoothingRate = 14, -- How quickly bubble fills catch up (higher is snappier)
+	SurgeHoldSeconds = 0.4, -- How long ATK must be held to cast Surge
 	OathFervorCosts = {}, -- Fervor cost of each Oath ability; add one here as it ships
 
 	Buttons = {

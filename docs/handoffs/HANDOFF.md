@@ -23,12 +23,12 @@ Last updated: 2026-12-31
 
 3. Next Task
 
-Finish Slice 6 in docs/ROADMAP.md: the settings drawer (HUD scale 80–130% and key bindings) and a touch control for Surge. Then Slice 6.2 (server-side dodge invulnerability). Ask for a plan first and approve it before any files change.
+Finish Slice 6 in docs/ROADMAP.md: the settings drawer (HUD scale 80–130% and key bindings). Then Slice 6.2 (server-side dodge invulnerability). Ask for a plan first and approve it before any files change.
 
 4. Known Issues and Gaps
 
 • The screen flickers once on the first Minotaur slam in Studio. Deferred: https://github.com/kgun78/oathsworn/issues/1
-• Touch players cannot cast Surge: its button was removed in 6.1 and only right-click casts it.
+• Touch players cast Surge by holding ATK; this still needs a playtest on a real device.
 • No in-game enemy uses the line telegraph yet.
 • Replaying a dungeon seed requires editing the combat server.
 • A few modules are still slightly over the ~130 line guideline, the largest being TargetingResolver, EncounterState, SafeStore, ThumbArcWidget and EnemyController. HeroFrameWidget is also about there.

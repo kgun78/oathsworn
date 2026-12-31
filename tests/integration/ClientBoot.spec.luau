@@ -143,7 +143,54 @@ local function testMovementRootStartsIndicators()
 	assertTrue(status ~= nil and status.charges == status.maxCharges, "Dodge status is published")
 end
 
+local function testAttackTapsAndHoldsForSurge()
+	local world, gui, remotes = newClientWorld()
+	world.load("Client/CombatHud")
+	local arc = gui:FindFirstChild("OathswornCombatHud"):FindFirstChild("BottomRightThumbArc")
+	local attack = arc:FindFirstChild("Btn_PRIMARY")
+	local label = attack:FindFirstChild("Label")
+	local sent = remotes:FindFirstChild("CombatIntent").Sent
+	local input = world.services.UserInputService
+	local finger = { UserInputType = world.types.Enum.UserInputType.Touch }
+	local otherFinger = { UserInputType = world.types.Enum.UserInputType.Touch }
+	local function tick(dt)
+		world.services.RunService.RenderStepped:Fire(dt)
+	end
+
+	attack.InputBegan:Fire(finger)
+	assertTrue(#sent == 1 and sent[1][1] == "PRIMARY_ATTACK", "A press attacks at once")
+	input.InputEnded:Fire(finger)
+	tick(1)
+	assertTrue(#sent == 1, "A tap never casts Surge")
+
+	attack.InputBegan:Fire(finger)
+	input.InputEnded:Fire(otherFinger)
+	tick(1)
+	tick(1)
+	assertTrue(#sent == 3 and sent[3][1] == "CAST_Q", "Holding casts Surge once, despite other fingers")
+
+	attack.InputBegan:Fire({ UserInputType = world.types.Enum.UserInputType.MouseButton2 })
+	assertTrue(#sent == 3, "Right-click is left to the movement input")
+
+	local function sendFervor(fervor)
+		remotes:FindFirstChild("CombatFeedback").OnClientEvent:Fire({
+			vitality = 90,
+			maxVitality = 200,
+			fervor = fervor,
+			maxFervor = 100,
+			rallyCharges = 1,
+			maxRallyCharges = 2,
+			incomingDamage = 0,
+		})
+	end
+	sendFervor(20)
+	assertTrue(string.find(label.Text, "HOLD") == nil, "No hint without enough Fervor")
+	sendFervor(80)
+	assertTrue(string.find(label.Text, "HOLD") ~= nil, "Hint shows when affordable")
+end
+
 testHudRendersSnapshotAndPopups()
+testAttackTapsAndHoldsForSurge()
 testBubblesFollowSnapshotAndDodge()
 testHeroFrameStaysClearOfTheArc()
 testMovementRootStartsIndicators()

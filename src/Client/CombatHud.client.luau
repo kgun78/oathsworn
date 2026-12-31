@@ -49,6 +49,7 @@ heroFrame:start(screenGui)
 local targetBar = TargetBarWidget.new(screenGui)
 local thumbArc = ThumbArcWidget.new(screenGui, {
 	onPrimaryAttack = sendIntent("PRIMARY_ATTACK"),
+	onSurge = sendIntent("CAST_Q"),
 	-- Shares Spacebar's movement path, so the HUD stores no dodge state.
 	onDodge = DodgeRequestBridge.requestDodge,
 	onRally = sendIntent("RALLY"),

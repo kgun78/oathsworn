@@ -16,6 +16,7 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **`EnemyAttacks.luau` / `EnemyTypes.luau`:** Ordered attack windup and impact, and the enemy contracts.
 * **`PlanarMath.luau`:** Ground-plane distance and direction shared by Core modules, loaded with `require("./PlanarMath")`.
 * **`HudBubbleController.luau` / `BubbleFillShapes.luau`:** Thumb arc fill levels, smoothing, spend threshold and fill gradient stops.
+* **`HoldPressController.luau`:** Press-and-hold timer behind the ATK bubble's hold-to-Surge.
 * **`HudPlacementShapes.luau`:** Keeps the bottom hero frame clear of the thumb arc at any screen width.
 * **`EnemyRegistry.luau`:** Validates enemy and telegraph definitions.
 * **`EncounterComposer.luau`:** Turns dungeon rules and a seed into enemy placements.

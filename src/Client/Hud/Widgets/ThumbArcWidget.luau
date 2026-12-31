@@ -1,6 +1,7 @@
 --!strict
 -- Layer 3 (Client HUD Widget): bottom-right thumb arc driven by `ThumbArcConfig`. The ATK,
 -- Dodge and Rally bubbles show their resource as a fill computed by `HudBubbleController`.
+-- ATK attacks on press and casts Surge when held.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -14,6 +15,8 @@ local HudBubbleController = require(Shared.Core.HudBubbleController)
 local DodgeStatusBridge = require(script.Parent.Parent.Parent.Movement.DodgeStatusBridge)
 local ArcButtonComponent = require(script.Parent.Parent.Components.ArcButtonComponent)
 local BubbleFillView = require(script.Parent.Parent.Effects.BubbleFillView)
+local HoldHintView = require(script.Parent.Parent.Effects.HoldHintView)
+local HoldPressAdapter = require(script.Parent.Parent.HoldPressAdapter)
 local HudBubbleRulesMapper = require(script.Parent.Parent.HudBubbleRulesMapper)
 local UiStyle = require(script.Parent.Parent.UiStyle)
 
@@ -22,6 +25,7 @@ ThumbArcWidget.__index = ThumbArcWidget
 
 export type ThumbArcCallbacks = {
 	onPrimaryAttack: () -> (),
+	onSurge: () -> (),
 	onDodge: () -> (),
 	onRally: () -> (),
 }
@@ -32,6 +36,8 @@ export type ThumbArcWidget = typeof(setmetatable(
 		bubbles: HudBubbleController.State,
 		fills: { [string]: BubbleFillView.BubbleFillView },
 		attackOutline: UIStroke,
+		attackPress: HoldPressAdapter.HoldPressAdapter,
+		surgeHint: HoldHintView.HoldHintView,
 		connections: { RBXScriptConnection },
 	},
 	ThumbArcWidget
@@ -48,10 +54,9 @@ local function createAnchor(parent: ScreenGui): Frame
 	return anchor
 end
 
--- Binds each enabled button to its callback; reserved buttons stay unbound.
+-- Binds the single-action buttons; ATK uses `HoldPressAdapter` and reserved buttons stay unbound.
 local function bindButtons(buttons: { [string]: TextButton }, callbacks: ThumbArcCallbacks): { RBXScriptConnection }
 	local handlers = {
-		PRIMARY = callbacks.onPrimaryAttack,
 		DODGE = callbacks.onDodge,
 		RALLY = callbacks.onRally,
 	}
@@ -85,6 +90,11 @@ local function render(self: ThumbArcWidget)
 	self.attackOutline.Thickness = if ready then UiTheme.Stroke.Ready else UiTheme.Stroke.Primary
 end
 
+-- The hint follows Surge's own cost, not other spenders that share the ready outline.
+local function showSurgeHint(self: ThumbArcWidget, fervor: number)
+	self.surgeHint:setShown(HudBubbleController.canSpend(fervor, { CombatConfig.StaticSurgeFervorCost }))
+end
+
 function ThumbArcWidget.new(parent: ScreenGui, callbacks: ThumbArcCallbacks): ThumbArcWidget
 	local anchor = createAnchor(parent)
 	local buttons: { [string]: TextButton } = {}
@@ -102,8 +112,16 @@ function ThumbArcWidget.new(parent: ScreenGui, callbacks: ThumbArcCallbacks): Th
 		},
 		attackOutline = buttons.PRIMARY:FindFirstChildOfClass("UIStroke") :: UIStroke,
 		connections = bindButtons(buttons, callbacks),
+		attackPress = HoldPressAdapter.new(
+			buttons.PRIMARY,
+			ThumbArcConfig.SurgeHoldSeconds,
+			callbacks.onPrimaryAttack,
+			callbacks.onSurge
+		),
 	}, ThumbArcWidget)
+	self.surgeHint = HoldHintView.new(buttons.PRIMARY:FindFirstChild("Label") :: TextLabel)
 	render(self)
+	showSurgeHint(self, CombatConfig.StartingFervor)
 	return self
 end
 
@@ -116,6 +134,7 @@ function ThumbArcWidget.start(self: ThumbArcWidget)
 			if dodge then
 				HudBubbleController.setDodge(self.bubbles, dodge.charges, dodge.maxCharges, dodge.rechargeRatio)
 			end
+			self.attackPress:step(dt)
 			HudBubbleController.step(self.bubbles, dt)
 			render(self)
 		end)
@@ -133,6 +152,7 @@ function ThumbArcWidget.updateStates(
 	HudBubbleController.setFervor(self.bubbles, fervor, maxFervor)
 	HudBubbleController.setRally(self.bubbles, rallyCharges, maxRallyCharges)
 	render(self)
+	showSurgeHint(self, fervor)
 end
 
 function ThumbArcWidget.destroy(self: ThumbArcWidget)
@@ -140,6 +160,7 @@ function ThumbArcWidget.destroy(self: ThumbArcWidget)
 		connection:Disconnect()
 	end
 	table.clear(self.connections)
+	self.attackPress:destroy()
 	self.root:Destroy()
 end
 

@@ -48,7 +48,7 @@ Phase B — HUD Polish & Small Trial Dungeon
 Slice 6 — Bubble-Integrated HUD Fills & Accessibility Polish
 
 • Goal: Replace external floating cooldown bars and the separate Fervor gauge bar with internal timer/resource fills directly inside the circular Thumb Arc bubbles.
-• Status: 6.1 is COMPLETE: Fervor, Rally and Dodge fills, a blue ready outline on ATK, no Fervor bar or Surge button, and the hero frame moved to bottom-center. Still open: the settings drawer, and a touch control for Surge.
+• Status: 6.1 is COMPLETE: Fervor, Rally and Dodge fills, a blue ready outline on ATK, no Fervor bar or Surge button, and the hero frame moved to bottom-center. Holding ATK casts Surge on touch. Still open: the settings drawer.
 • Deliverables:
 	• Attack / Surge Bubble: ✅ ATK fills from Fervor and its outline changes at the spend threshold.
 	• Dodge Bubble: ✅ Fills by charges plus recharge progress. Server-authoritative i-frames are Slice 6.2.

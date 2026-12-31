@@ -16,6 +16,7 @@ local Glossary = {
 	ClassResource = "Fervor",
 	HealAbility = "Rally",
 	SurgeAbility = "Surge",
+	Hold = "Hold",
 	Dodge = "Dodge",
 	PrimaryAttack = "ATK",
 
