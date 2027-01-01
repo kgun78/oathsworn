@@ -1,3 +1,3 @@
 # Client Audio (`src/Client/Audio/`)
-**Intent:** Reserved namespace for the `AudioConfig`-driven SFX/music player (ROADMAP Slice 12).
+**Intent:** Reserved namespace for the `AudioConfig`-driven SFX/music player (ROADMAP Slice 14).
 **Design Rule:** Never convey boss telegraphs or status cues by sound alone without visual pairing, and vice versa — audio cues are always paired with shapes/icons/colors per the multi-cue accessibility rule. All audio tuning constants are read from `Shared/Data/AudioConfig.luau`, never hardcoded here.

@@ -1,3 +1,3 @@
 # Server Economy (`src/Server/Economy/`)
-**Intent:** Reserved namespace for currency, banking, and trading (ROADMAP Slice 11+).
+**Intent:** Reserved namespace for currency, banking, and trading (ROADMAP Slices 20, 23).
 **Design Rule:** All economy mutations are server-authoritative: clients send intents only, and the server validates affordability/ownership via `Shared/Core/` before mutating state. Economy nouns are sourced from `Shared/Data/Glossary.luau` — never hardcoded in this package.

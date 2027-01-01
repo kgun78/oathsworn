@@ -1,13 +1,16 @@
 Oathsworn — Comprehensive Game & Technical Roadmap
 
 
-Strategy: Foundation First → Complete Dungeon Blueprint → Hub & Systems → Pantheon Climb
+Strategy: Core Dungeon Mechanics → Look & Sound → Saving & Gear → Hub & Systems → Pantheon Climb
 
-1. Engineering Bedrock & Combat Feel (Slices 5.5–6.2): Folder layout and headless testing (done), then the HUD settings drawer, real-device touch play and server-authoritative Dodge invulnerability (i-frames) before scaling content.
-2. The "Labyrinth Blueprint" (Slice 7 — Complete Intro Trial): Build the Cretan Labyrinth end-to-end—multi-stage rooms, Hero & Minotaur rigs/animations, music, 3D combat SFX, a basic saved profile and escape rewards—establishing a reusable data-driven Trial Dungeon Pattern for all later deity trials.
-3. The Sanctuary Hub & Tier 0 Foundation (Slice 8): Connect the Labyrinth escape to a central Sanctuary Hub anchored by the Tier 0 gods (Hermes for Waystone travel & Starter Oath, Hestia for Hearth/Rally upgrades, Hephaestus for forging), then add co-op parties.
-4. Progression Systems (Slices 9–10): The reusable Oath Skill Tree engine (starting with Hermes), Quests/Bounties, Achievements, Inventory/Vault, Gear Reforging and trading.
-5. Climbing the Pantheon & Multi-Mythos Scale (Slices 11–13): Clone the proven Trial Dungeon and Oath templates across Tier 1 (Wilds & Hunt), Tier 2 (War, Wisdom & Light) and Tier 3 (Cosmic Sovereigns, culminating in Zeus), followed by endgame Trial Sigils and future Mythos Eras.
+1. Core Dungeon Mechanics (Slices 7–12): Make the Cretan Labyrinth play well with placeholder shapes—server-authoritative dodge, touch movement, rooms, enemies, revives and a reusable data-driven dungeon format.
+2. Look & Sound (Slices 13–14): Fit Hero & Minotaur animations to the timings set in Phase A, then add music, 3D combat SFX and the settings drawer.
+3. Saving & Gear (Slices 15–17): A basic saved profile, then items that change the hero's appearance, then escape rewards.
+4. Hub & Shop (Slices 18–21): The Sanctuary Hub with Hermes and Hestia, Hephaestus's Forge, the shop and co-op parties.
+5. Progression Systems (Slices 22–23): The reusable Oath Skill Tree engine (starting with Hermes), Quests/Bounties, Achievements, Inventory/Vault, Gear Reforging and trading.
+6. Climbing the Pantheon & Multi-Mythos Scale (Slices 24–26): Clone the proven Trial Dungeon and Oath templates across Tier 1 (Wilds & Hunt), Tier 2 (War, Wisdom & Light) and Tier 3 (Cosmic Sovereigns, culminating in Zeus), followed by endgame Trial Sigils and future Mythos Eras.
+
+Solo until parties arrive in Slice 21, but new dungeon code must handle more than one player from the start (enemy targeting, damage, revives).
 
 Completed Baseline (Slices 1–5.7 + 6.1 + 3-Layer Refactor)
 
@@ -56,19 +59,10 @@ Build one vertical spine up the ladder before expanding into sibling deities:
 3. Tier 2: Athena (or Ares)
 4. Tier 3: Zeus (apex endgame trial)
 
-Phase A — Remaining HUD Polish & Combat Feel
+Phase A — Core Dungeon Mechanics
 
 
-Slice 6 (Remaining) — Touch Play & Settings Drawer
-
-• Goal: Make the game properly playable on phones and tablets and finish the HUD settings.
-• Deliverables:
-	• Thumbstick Movement: The default Roblox thumbstick drives the hero through the same movement input as WASD, including dodge direction (https://github.com/kgun78/oathsworn/issues/2).
-	• Real-Device Test: Work through the tablet checklist in issue 2.
-	• Slam Flicker: Fix the one-time screen flicker on the first Minotaur slam (https://github.com/kgun78/oathsworn/issues/1).
-	• Settings Drawer: UIScale (80%–130%), keybind display and Music / SFX / VO volume sliders (sliders take effect once audio arrives in 7.3), wired to Shared/Data/Ui/.
-
-Slice 6.2 — Server-Authoritative Dodge Invulnerability (i-frames)
+Slice 7 — Server-Authoritative Dodge Invulnerability (i-frames)
 
 • Goal: A dodge briefly protects the hero from damage, decided by the server rather than the client.
 • Deliverables:
@@ -76,52 +70,91 @@ Slice 6.2 — Server-Authoritative Dodge Invulnerability (i-frames)
 	• A configurable invulnerability window in Shared/Data/, applied when enemy telegraphs resolve.
 	• Headless tests for blocked damage, expiry and dodge spam.
 
-Phase B — The Cretan Labyrinth & Reusable Trial Dungeon Blueprint
+Slice 8 — Touch Movement & Real-Device Test
 
-
-Slice 7.1 — Multi-Stage Labyrinth Layout & Enemy Archetypes
-
-• Goal: Expand TestArena into the handcrafted Cretan Labyrinth (~12 enemies across 3–4 encounter packs, mid-run Waystone checkpoint and the Temple Minotaur finale).
+• Goal: Make the game properly playable on phones and tablets.
 • Deliverables:
-	• Handcrafted Labyrinth Geometry (src/Server/Worlds/): Connected stone corridors and courtyards with clear isometric sightlines, progression barriers that open when each pack is cleared, and a mid-run Waystone checkpoint.
+	• Thumbstick Movement: The default Roblox thumbstick drives the hero through the same movement input as WASD, including dodge direction (https://github.com/kgun78/oathsworn/issues/2).
+	• Real-Device Test: Work through the tablet checklist in issue 2.
+
+Slice 9 — Labyrinth Layout: Rooms, Barriers & Checkpoint
+
+• Goal: Expand TestArena into the handcrafted Cretan Labyrinth.
+• Deliverables:
+	• Handcrafted Labyrinth Geometry (src/Server/Worlds/): Connected stone corridors and courtyards with clear isometric sightlines.
+	• Encounter Flow: 3–4 enemy packs, progression barriers that open when each pack is cleared, server-seeded spawns and a mid-run Waystone checkpoint.
+
+Slice 10 — Enemy Archetypes
+
+• Goal: Give the Labyrinth roughly 12 enemies of differing behavior ahead of the Temple Minotaur finale.
+• Deliverables:
 	• Trash Enemy Variety (src/Shared/Core/Behaviors/): 1–2 lightweight archetypes (e.g., fast melee Labyrinth Cultist / Bronze Automaton and ranged Torch Acolyte with telegraphed ground lines/circles).
-	• Mythic Trial Rules: Server-seeded pack spawns and a 3-Fall revive counter with Burden stacks (-10% max Vitality per revive). Solo until parties arrive in 8.3.
+	• Attack timings (windup, active, recovery) set in Shared/Data/ with placeholder shapes, for animations to follow.
 
-Slice 7.2 — Articulated Hero & Minotaur Rigs + Combat Animations
+Slice 11 — Revives, Failure & Victory
 
-• Goal: Replace boxy placeholders with articulated rigs (Motor6D joints, weapon attachments) and readable combat animations.
-• Scope: First pass covers the Hero and Minotaur only; other enemies follow. Animation assets have to be made or sourced.
+• Goal: Make a run something that can be lost or won.
+• Deliverables:
+	• A 3-Fall revive counter with Burden stacks (-10% max Vitality per revive).
+	• Run failure, restart, and a victory state at the exit once the Minotaur falls.
+
+Slice 12 — Reusable Trial Dungeon Format
+
+• Goal: Codify the Labyrinth into a data-driven Trial Dungeon Blueprint (TrialDefinition) while it is still fresh.
+• Deliverables:
+	• Declarative Trial Schema (src/Shared/Data/Trials/): Room sequence, enemy packs, boss and checkpoints (CretanLabyrinth.luau as Template #1), with optional fields for music/lighting theme, level/gear gates and reward tables filled by later slices.
+
+Phase B — Look & Sound
+
+
+Slice 13 — Articulated Hero & Minotaur Rigs + Combat Animations
+
+• Goal: Replace boxy placeholders with articulated characters and readable combat animations.
+• Scope: First pass covers the Hero and Minotaur only; other enemies follow. The Hero is the player's standard R15 avatar (see Slice 16). Animation assets have to be made or sourced.
 • Deliverables:
 	• Layer 1 Rig & Animation Manifests (src/Shared/Data/): Rig proportions, attachment points and animation timings/IDs.
 	• Layer 2 State & Timing Windows (src/Shared/Core/): Windup, active swing, recovery, dodge-roll and stagger timing verified by Lune tests.
 	• Layer 3 Rig Builders & Animation Controllers (src/Client/ & src/Server/): Movement cycles, 3-hit combos, Surge bursts, Dodge rolls and the telegraphed ground slam.
 
-Slice 7.3 — Dungeon Audio: Adaptive Music, 3D Combat SFX & Escape Encounter
+Slice 14 — Dungeon Audio, Settings Drawer & Polish
 
-• Goal: Bring the Labyrinth to life with dungeon music, spatialized combat sound and Hermes's greeting at the exit. Audio assets have to be made or sourced.
+• Goal: Bring the Labyrinth to life and let players tune it. Audio assets have to be made or sourced.
 • Deliverables:
 	• Data-Driven Audio Config (src/Shared/Data/AudioConfig.luau): Sound IDs, volume curves, pitch variance and crossfade rules for exploration vs. combat/boss intensity.
 	• Client Audio Controller (src/Client/Audio/): 3D positional SFX for swings, impacts, Surge, Dodge, Rally and the Minotaur slam, plus music transitions.
+	• Settings Drawer: UIScale (80%–130%), keybind display and Music / SFX / VO volume sliders, wired to Shared/Data/Ui/.
+	• Slam Flicker: Fix the one-time screen flicker on the first Minotaur slam (https://github.com/kgun78/oathsworn/issues/1).
 	• Labyrinth Exit Dialogue: A brief scripted encounter where Hermes acknowledges the escape and opens the path to the Sanctuary Hub.
 
-Slice 7.4 — Basic Saved Profile & Character Levels
+Phase C — Saving & Gear
+
+
+Slice 15 — Basic Saved Profile & Character Levels
 
 • Goal: Make rewards and unlocks survive leaving the game, before any are handed out.
 • Deliverables:
 	• Persistent Profile (PlayerProfileModel.luau + SafeStore): Session-locked, batched saves of Coin, Materials, gear, deity unlocks and onboarding completion.
 	• Character Levels: XP, level curve and level gates defined in Shared/Data/ and computed in Shared/Core/.
 
-Slice 7.5 — Reusable Trial Dungeon Schema & Escape Rewards
+Slice 16 — Items, Equipment & Appearance
 
-• Goal: Codify the Labyrinth into a data-driven Trial Dungeon Blueprint (TrialDefinition) and grant the first progression rewards.
+• Goal: Gear that drops, can be equipped and visibly changes the hero. Details and open questions are in docs/ITEM_DESIGN.md (draft).
 • Deliverables:
-	• Declarative Trial Schema (src/Shared/Data/Trials/): Room sequence, enemy packs, boss, music/lighting theme, level/gear gates and reward tables (CretanLabyrinth.luau as Template #1).
-	• Trial Completion & Reward Summary: Post-run screen granting the Hermes unlock (Waystone Network; Starter Oath recorded now, its abilities arrive in Slice 9), XP, Coin, Materials and starter gear.
+	• Avatar: Players keep their face and hair; the game supplies gear and a standard R15 body size.
+	• Slots: Weapon, Helm, Chest and Boots first, each with a visible model. Models have to be made or sourced.
+	• Server-rolled loot, rarity and a basic stat calculation (CharacterStatsModel.luau).
+	• A simple inventory and equip screen (InventoryModel.luau).
 
-Phase C — The Sanctuary Hub & Tier 0 Foundation Gods
+Slice 17 — Escape Rewards
+
+• Goal: Grant the first progression rewards for completing a trial.
+• Deliverables:
+	• Trial Completion & Reward Summary: Post-run screen granting the Hermes unlock (Waystone Network; Starter Oath recorded now, its abilities arrive in Slice 22), XP, Coin, Materials and starter gear.
+
+Phase D — The Sanctuary Hub, Forge, Shop & Co-Op
 
 
-Slice 8.1 — Sanctuary Hub, Hermes Waystone & Hestia's Hearth
+Slice 18 — Sanctuary Hub, Hermes Waystone & Hestia's Hearth
 
 • Goal: Build the hub players enter after escaping the Labyrinth.
 • Deliverables:
@@ -130,51 +163,59 @@ Slice 8.1 — Sanctuary Hub, Hermes Waystone & Hestia's Hearth
 	• The Ashen Sanctum: A short hearth-lighting quest that unlocks Hestia.
 	• Hestia (The Sanctuary Hearth): Spend Materials/Coin to upgrade Rally / Ambrosia Flask charges and potency and unlock persistent blessings.
 
-Slice 8.2 — Hephaestus's Foundry Trial & The Forge
+Slice 19 — Hephaestus's Foundry Trial & The Forge
 
 • Goal: Clone the Trial Blueprint to ship the Foundry of Mount Etna and unlock the Forge.
 • Deliverables:
 	• Foundry Trial (src/Shared/Data/Trials/FoundryOfEtna.luau), gated behind Labyrinth completion.
 	• The Forge (src/Shared/Core/Models/ForgeModel.luau & UI): Craft and upgrade Tier 0–1 weapons and armor to meet the power threshold for Tier 1 trials.
 
-Slice 8.3 — Co-Op Parties & Trial Teleport
+Slice 20 — Shop & Cosmetics
+
+• Goal: Sell cosmetics and better loot chances, never exclusive power.
+• Deliverables:
+	• Cosmetics: Weapon glows and trails, armor dyes, ability color effects and transmog.
+	• Loot Boost: Real odds shown as numbers before purchase and updated while active, with ineligible players excluded through PolicyService (https://create.roblox.com/docs/production/monetization/paid-random-items; re-check before building).
+	• Server-validated purchases that are never granted twice or lost.
+
+Slice 21 — Co-Op Parties & Trial Teleport
 
 • Goal: Let 1–4 players run trials together.
 • Deliverables:
 	• Party formation in the hub and server-validated TeleportService transfer into reserved trial servers.
 	• Shared 3-Fall counter, encounter health scaling, personal loot and graceful disconnect/rejoin handling.
 
-Phase D — Core Progression Systems, Quests & Itemization
+Phase E — Core Progression Systems & Quests
 
 
-Slice 9 — Data-Driven Oath Skill Tree & Respecs (Starting With Hermes)
+Slice 22 — Data-Driven Oath Skill Tree & Respecs (Starting With Hermes)
 
 • Goal: Establish the reusable Diablo-style Oath Skill Tree engine using Hermes's Starter Oath (active abilities Q, E, R, passive nodes, cross-skill synergies and frictionless respecs), so every later god plugs into the same schema.
 • Deliverables:
 	• Layer 1 Oath Schema (src/Shared/Data/Oaths/HermesOath.luau): Tree nodes, point costs, synergy multipliers and ability tuning.
-	• Layer 2 Stat & Skill Engine (CharacterStatsModel.luau, SkillTreeModel.luau): Base stats (MaxVitality, MaxFervor, AttackPower, AbilityPower, Armor, MoveSpeed, CooldownHaste, CritChance) + passive nodes + respec validation.
+	• Layer 2 Stat & Skill Engine (SkillTreeModel.luau, extending CharacterStatsModel.luau from Slice 16): Full base stats (MaxVitality, MaxFervor, AttackPower, AbilityPower, Armor, MoveSpeed, CooldownHaste, CritChance) + passive nodes + respec validation.
 	• Layer 3 Execution & UI: Server-validated CAST_E / CAST_R intents, Oath HUD bubble fills, client VFX and a Skill Tree & Respec panel.
 
-Slice 10 — Quests, Achievements & Armament Reforging
+Slice 23 — Quests, Achievements & Armament Reforging
 
-• Goal: Add structured objectives, deeper itemization, hub storage and trading on top of the Slice 7.4 profile.
+• Goal: Add structured objectives, deeper itemization, hub storage and trading on top of the Slice 15 profile.
 • Deliverables:
 	• Profile Extensions: Skill Tree loadouts, Seals, Charms and hub upgrades, with saves on player exit and major milestones.
 	• Quests, Bounties & Achievements (QuestController.luau, AchievementController.luau): Repeatable Trial Bounties, deity story quests and career milestones granting micro-stat bonuses and Titles.
-	• Reforging, Inventory, Vault & Trading: Rarity tiers, Crest socketing (Oath Word combinations), affix rerolling, Bag vs. Hub Vault (InventoryModel.luau) and dual-confirm server-authoritative trading (TradeService.luau).
+	• Reforging, Vault & Trading: Crest socketing (Oath Word combinations), affix rerolling, Bag vs. Hub Vault (InventoryModel.luau) and dual-confirm server-authoritative trading (TradeService.luau).
 
-Phase E — Climbing Tiers 1 → 3 & Multi-Mythos Scale
+Phase F — Climbing Tiers 1 → 3 & Multi-Mythos Scale
 
 
-Slice 11 — Tier 1 Olympians: The Wilds & Hunt (Artemis, Demeter, Dionysus)
+Slice 24 — Tier 1 Olympians: The Wilds & Hunt (Artemis, Demeter, Dionysus)
 
 • Goal: Clone the Trial Dungeon + Oath templates to ship Tier 1 (Artemis first), gated behind Tier 0 forged gear.
 
-Slice 12 — Tier 2 Olympians: War, Wisdom & Light (Athena, Ares, Apollo)
+Slice 25 — Tier 2 Olympians: War, Wisdom & Light (Athena, Ares, Apollo)
 
 • Goal: Ship Tier 2 trials (Athena first), introducing cross-deity ability mixing and higher-tier forged armaments.
 
-Slice 13 — Tier 3 Cosmic Sovereigns (Hades, Poseidon, Zeus), Endgame & Era 2
+Slice 26 — Tier 3 Cosmic Sovereigns (Hades, Poseidon, Zeus), Endgame & Era 2
 
 • Goal: Ship the apex trials (Hades, then Poseidon, culminating in Zeus), craftable Trial Sigils with Elite Enemy Affixes, Deity Set Bonuses, seasonal events (Shared/Data/Events/) and Era 2 (e.g., Norse Mythos) using the modular Era pack layout.
 • Polish: Custom R15/skinned models for the remaining placeholder rigs, and deity Voice-Overs.

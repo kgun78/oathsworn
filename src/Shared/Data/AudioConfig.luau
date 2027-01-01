@@ -7,7 +7,7 @@
 -- Never convey telegraphs by audio OR color alone — pair sound + shape/icon + color.
 
 -- Canonical cue keys used by both the future Server audio emitter and Client Audio player.
--- Values are reserved string ids; Roblox asset ids land with the audio implementation slice (Slice 12).
+-- Values are reserved string ids; Roblox asset ids land with the audio implementation slice (Slice 14).
 export type CueKey = string
 
 local AudioConfig = {
