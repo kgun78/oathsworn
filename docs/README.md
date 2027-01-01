@@ -26,7 +26,8 @@ src/
 │   │   ├── Ui/               # UiTheme, HudLayout, ThumbArc, FloatingText, WorldIndicator configs
 │   │   ├── Telegraphs/       # One file per telegraph
 │   │   ├── Eras/Greek/       # GreekStrings, Enemies/, Dungeons/
-│   │   └── *.luau            # Arena, Audio, Combat, Dungeon, Movement, Persistence, Stat, Glossary
+│   │   ├── Rooms/            # One text map per room (docs/ROOM_GUIDE.md)
+│   │   └── *.luau            # Arena, Audio, Combat, Dungeon, Room, DevMenu and other configs, Glossary
 │   └── Core/                 # Layer 2: deterministic, unit-tested rules
 │       ├── Behaviors/        # TelegraphedStrikeBehavior
 │       ├── Models/           # ResultContract and typed model stubs
@@ -37,12 +38,15 @@ src/
 │   ├── CombatServer.server.luau
 │   ├── Combat/               # Encounter orchestration, intents, snapshots, Waystone, remotes
 │   ├── Enemies/              # ContentLoader, EnemySpawner, EnemyView, TelegraphViews/
+│   ├── Dev/                  # Studio-only test menu server
 │   ├── Persistence/          # SafeStore
 │   ├── Shared/               # Logger
-│   └── Worlds/Dev/TestArena/ # Courtyard, Waystone, parts, lighting
+│   └── Worlds/               # Rooms/ (room loader and builder), Dev/TestArena/ courtyard
 └── Client/
     ├── CombatHud.client.luau
     ├── IsometricMovement.client.luau
+    ├── TestMenu.client.luau
+    ├── DevMenu/              # Studio-only test menu
     ├── Movement/             # Camera, input, targeting and indicator adapters
     ├── WorldIndicators/      # Selection diamond and move marker views
     └── Hud/                  # Components/, Widgets/, Effects/, Targeting/

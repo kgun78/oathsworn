@@ -26,6 +26,7 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **`MovementAutoWalk.luau` / `MovementDodge.luau`:** Click-to-move and enemy chase; the 2-charge dodge.
 * **`MovementTypes.luau`:** Movement contracts.
 * **`TargetingResolver.luau`:** Pure click/chase/arrive targeting state machine emitting structured resolution, movement, and intent commands; adapted by `Client/Movement/TargetingAdapter.luau`.
+* **Rooms:** `RoomMapParser` reads a text map; `RoomMapRules` is the one entry point that checks it, using `RoomShapeRules` (size and outline), `RoomEdgeRules` (walls and doorways) and `RoomPathRules` (reachability); `RoomGeometryShapes` places squares in the world.
 * **`EncounterState.luau`:** Pure encounter-session store (player states, targets, enemy entries, last phases) with fallback defaults; adapted by `Server/Combat/EncounterStateAdapter.luau`.
 * **`Behaviors/TelegraphedStrikeBehavior.luau`:** Telegraph, windup and impact for any shape.
 

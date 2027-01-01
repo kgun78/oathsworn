@@ -15,6 +15,16 @@ local function assertTrue(cond: boolean, label: string)
 	end
 end
 
+local function testClearEnemies()
+	local state = EncounterState.new()
+	EncounterState.registerEnemy(state, "a", "A", ENEMY_RULES, nil, { phase = "IDLE" })
+	EncounterState.selectTarget(state, "player-1", "a")
+	EncounterState.clearEnemies(state)
+	assertTrue(next(state.enemies) == nil and next(state.lastPhases) == nil, "enemies are gone")
+	assertTrue(next(state.playerTargets) == nil, "targets are gone")
+end
+testClearEnemies()
+
 -- Test 1: Constructor returns isolated empty encounter tables.
 local function testNewCreatesEmptyTables()
 	local state = EncounterState.new()

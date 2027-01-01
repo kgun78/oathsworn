@@ -101,6 +101,13 @@ function EncounterStateStore.registerEnemy(
 	return entry
 end
 
+-- Forgets every enemy, its last phase and every player's target.
+function EncounterStateStore.clearEnemies(state: EncounterState)
+	state.enemies = {}
+	state.lastPhases = {}
+	state.playerTargets = {}
+end
+
 -- Selects a living enemy target for `playerKey`; returns false for unknown or defeated enemies.
 function EncounterStateStore.selectTarget(state: EncounterState, playerKey: any, enemyId: string): boolean
 	local entry = state.enemies[enemyId]

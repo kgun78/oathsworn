@@ -113,6 +113,9 @@ function Types.create()
 		UDim = { new = udim },
 		UDim2 = {
 			new = udim2,
+			fromOffset = function(x, y)
+				return udim2(0, x, 0, y)
+			end,
 			fromScale = function(x, y)
 				return udim2(x, 0, y, 0)
 			end,

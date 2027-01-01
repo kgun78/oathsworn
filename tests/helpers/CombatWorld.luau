@@ -26,6 +26,8 @@ end
 
 function CombatWorld.new()
 	local world = RobloxMock.new(".")
+	-- These specs fight the dungeon spawned at boot, so the Studio test menu is off.
+	world.load("Shared/Data/DevMenuConfig").Enabled = false
 	world.load("Server/CombatServer")
 	local remotes = world.services.ReplicatedStorage:FindFirstChild("Remotes")
 	local session = { world = world, feedback = remotes:FindFirstChild("CombatFeedback").Sent }

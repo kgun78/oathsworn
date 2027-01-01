@@ -10,7 +10,8 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
 
 ## Structure
 * **`ArenaBuilder.server.luau` → `Worlds/Dev/TestArena/`:**
-  * `ArenaAccessService.luau`: Builds the arena in Studio, or in a published game for the owner when `ArenaConfig.LoadForOwnerWhenPublished` is on.
+  * `ArenaAccessService.luau`: Builds the arena in a published game for the owner when `ArenaConfig.LoadForOwnerWhenPublished` is on. In Studio the test menu builds it instead (set `DevMenuConfig.Enabled` to false for the old behaviour).
+  * `CourtyardScene.luau`: Builds or removes the whole courtyard.
   * `CourtyardGeometry.luau`: Builds the Greek marble plaza floor, balustrades and bronze inlays.
   * `CourtyardPerimeter.luau` / `CourtyardPalette.luau`: Perimeter columns and braziers; colors from `ArenaConfig`.
   * `WaystoneBuilder.luau`: Builds the bobbing Sanctuary Waystone checkpoint from `ArenaConfig` coordinates and palette entries; disconnects its animation on zone destroy.
@@ -30,6 +31,12 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
   * `EnemySpawner.luau`: Composes the active dungeon from a logged seed and registers its enemies.
   * `EnemyView.luau`: Builds and animates any enemy from its definition.
   * `TelegraphViews/`: Circle and line ground markers with icon and text labels.
+
+* **Studio test menu (`Dev/`, started by `CombatServer`):**
+  * `DevMenuService.luau`: Creates the menu remote in Studio only and validates requests.
+  * `TestSceneService.luau`: Swaps between the courtyard and a room, clearing enemies.
+  * `HeroPlacer.luau`: Moves heroes to the scene's start.
+* **`Worlds/Rooms/`:** `RoomLoader.luau` (reads and checks a room file) and `RoomView.luau` (builds its parts).
 
 ## Reserved Feature Folders (README placeholders, ROADMAP Slice 5.5 / Phase 0.1)
 * **`Persistence/`:**

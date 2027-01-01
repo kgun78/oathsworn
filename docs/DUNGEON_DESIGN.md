@@ -32,7 +32,7 @@ What you have afterwards
 2. Dodge & Healing (AGREED)
 
 • Heroes start with 1 dodge charge and 1 Rally charge. Try a 4-second dodge recharge first.
-• A dodge protects for 0.4 seconds from its start, against all enemy damage.
+• A dodge protects for 0.4 seconds from its start, against all enemy and trap damage.
 • Dodging through enemies is earned, not basic. Until then, enemies must not be able to fully surround a hero.
 • Rally is the only carried heal; there is no separate flask. A charge heals 35% of maximum Vitality, and dealing 200 damage restores a spent charge.
 • A run starts with full Vitality, full charges and no Fervor.
@@ -103,7 +103,9 @@ Legend (reserved letters)
 | R | Ranged enemy spot |
 | H | Hero start (start room only) |
 | * | Rest point (rest room only) |
-| ~ | Pit: blocks walking; ranged attacks cross it |
+| ~ | Pit or deep water: blocks walking; ranged attacks cross it |
+| , | Slow ground (not built yet) |
+| ^ | Spikes (not built yet) |
 
 • A room can add its own letters for objects, and link them (a lever opens a gate), or name a specific enemy for a set piece. A new kind of object needs code once. Reserved letters never change meaning.
 • Objects needing exact positions go in a list beside the map.
@@ -111,6 +113,27 @@ Legend (reserved letters)
 • Automated checks: doorways line up and every spawn is reachable.
 • The map is the gameplay skeleton; themes and decoration supply the look.
 • LATER: support maps drawn in Tiled (mapeditor.org, free), converted to the same room data. Each room is edited as text or in Tiled, never both.
+
+Ground Hazards (not built yet)
+| Ground | Map | What it does |
+|---|---|---|
+| Slow (mud, shallows) | , | Slows heroes and enemies. Dodge works as normal |
+| Spikes | ^ | Rise and fall on a steady rhythm, so they can be crossed with timing |
+| Arrow plate | room's own letter | Stepping on it shows a line warning, then arrows fly |
+| Boulder plate | room's own letter | Stepping on it shows a circle warning, then a boulder drops |
+
+• Traps are always visible, and each kind has its own shape, not just a color.
+• A trap shows where it will hit and leaves time to move. A well-timed dodge also protects.
+• Traps hurt enemies too. Only heroes set off plates.
+• Trap damage is a share of maximum Vitality, starting around 15%.
+• No traps near doorways or the hero start.
+• Plates reuse the line and circle warnings that enemy attacks already use.
+
+Outdoor Zones
+• Outdoor areas such as swamps are rooms with an outdoor theme, linked like dungeon rooms. There is no free-roaming open world.
+• The same letters apply: walls become reeds or dead trees, pits become deep water, and doorways become gaps in a thicket closed by mist.
+• Shapes stay as they are. Blocking squares inside a room gives it a ragged outline.
+• The Labyrinth comes first. The Hydra's marsh at Lerna is a candidate for the first outdoor trial.
 
 Height
 • Room data is a list of levels, each a flat text map. Every room starts with one.

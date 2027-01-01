@@ -69,6 +69,11 @@ function EncounterStateAdapter.registerEnemy(
 	return EncounterStateCore.registerEnemy(state, id, name, rules, rig, enemyState)
 end
 
+-- Forgets every enemy and target; the caller destroys the models first.
+function EncounterStateAdapter.clearEnemies(state: EncounterState)
+	EncounterStateCore.clearEnemies(state)
+end
+
 -- Selects a living enemy target for `player`; returns false for unknown or defeated enemies.
 function EncounterStateAdapter.selectTarget(state: EncounterState, player: Player, enemyId: string): boolean
 	return EncounterStateCore.selectTarget(state, player, enemyId)

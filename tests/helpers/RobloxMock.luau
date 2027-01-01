@@ -22,6 +22,7 @@ local SIGNALS = {
 	CharacterAdded = true,
 	OnServerEvent = true,
 	OnClientEvent = true,
+	Destroying = true,
 }
 
 -- Creates a signal whose connections can be fired by a test.
@@ -133,10 +134,19 @@ function Methods.IsA(self, className)
 end
 
 function Methods.Destroy(self)
+	local destroying = rawget(self, "_props").Destroying
+	if destroying then
+		destroying:Fire()
+	end
 	self.Parent = nil
 	for _, child in Methods.GetChildren(self) do
 		Methods.Destroy(child)
 	end
+end
+
+-- Moving a model records where it went.
+function Methods.PivotTo(self, cframe)
+	rawget(self, "_props").Pivot = cframe
 end
 
 function Methods.SetAttribute(self, name, value)

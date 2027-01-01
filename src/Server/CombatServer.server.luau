@@ -14,6 +14,7 @@ local RemoteRegistry = require(CombatFolder.RemoteRegistry)
 local ContentLoader = require(script.Parent.Enemies.ContentLoader)
 local EnemySpawner = require(script.Parent.Enemies.EnemySpawner)
 local Logger = require(script.Parent.Shared.Logger)
+local DevMenuService = require(script.Parent.Dev.DevMenuService)
 
 -- Info-level diagnostics only in Studio; warnings and errors always show.
 Logger.setVerbose(RunService:IsStudio())
@@ -21,15 +22,21 @@ Logger.setVerbose(RunService:IsStudio())
 local remotes = RemoteRegistry.create()
 local encounter = EncounterService.new(remotes.combatFeedback)
 
--- The seed is logged so any run can be reproduced.
-local seed = os.time()
 local content = ContentLoader.load(DungeonConfig.ActiveEra)
-local spawned = EnemySpawner.spawnDungeon(encounter, content, DungeonConfig.ActiveDungeon, seed)
-Logger.info("CombatServer", "dungeon spawned", {
-	dungeon = DungeonConfig.ActiveDungeon,
-	seed = seed,
-	enemies = spawned,
-})
+
+-- In Studio the test menu decides what to load; otherwise the active dungeon spawns now.
+if DevMenuService.isEnabled() then
+	DevMenuService.start(encounter, content)
+else
+	-- The seed is logged so any run can be reproduced.
+	local seed = os.time()
+	local spawned = EnemySpawner.spawnDungeon(encounter, content, DungeonConfig.ActiveDungeon, seed)
+	Logger.info("CombatServer", "dungeon spawned", {
+		dungeon = DungeonConfig.ActiveDungeon,
+		seed = seed,
+		enemies = spawned,
+	})
+end
 
 for _, existingPlayer in ipairs(Players:GetPlayers()) do
 	encounter:addPlayer(existingPlayer)

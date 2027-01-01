@@ -7,6 +7,9 @@
 - `Ui/` — `UiTheme` (colors, fonts, icons), `HudLayoutConfig`, `ThumbArcConfig`, `FloatingTextConfig`, `WorldIndicatorConfig`.
 - `Telegraphs/` — one file per telegraph (shape, size, warning time, colors, icon).
 - `DungeonConfig.luau` — active era and dungeon.
+- `Rooms/` — one text map per room; `RoomShapeConfig.luau` holds the shapes and sizes (see `docs/ROOM_GUIDE.md`).
+- `RoomBuildConfig.luau` — square size, wall heights and placeholder room colors.
+- `DevMenuConfig.luau` — the Studio-only test menu: on/off, text and layout.
 - `CombatConfig.luau` — Vitality, Fervor, Rally healing, 3-hit primary combo, Static Surge tuning, Waystone recovery rate, and shared remote instance names.
 - `ArenaConfig.luau` — Courtyard dimensions, Waystone coordinates, golden-hour lighting, TestArena material/brazier/Waystone-label palette, and atmosphere/bloom/color-correction tuning.
 - `PersistenceConfig.luau` — DataStore retry/backoff tuning (`MaxAttempts`, `BaseDelaySec`, `MaxDelaySec`) and logger warn-throttle window (`WarnCooldownSec`) consumed by `Server/Persistence/SafeStore` and `Server/Shared/Logger`.

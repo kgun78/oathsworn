@@ -27,6 +27,8 @@ export type EncounterService = typeof(setmetatable(
 	{} :: {
 		feedbackRemote: RemoteEvent,
 		state: EncounterStateAdapter.EncounterState,
+		isWaystoneActive: boolean,
+		isInvincible: boolean, -- Studio test menu only
 	},
 	EncounterService
 ))
@@ -35,7 +37,36 @@ local COMBAT_RULES = CombatRulesMapper.getCombatRules()
 local SPAWN_SNAPSHOT_DELAY_SECONDS = 0.2
 -- Constructs an encounter wired to the authoritative `combatFeedback` RemoteEvent.
 function EncounterService.new(feedbackRemote: RemoteEvent): EncounterService
-	return setmetatable({ feedbackRemote = feedbackRemote, state = EncounterStateAdapter.new() }, EncounterService)
+	return setmetatable({
+		feedbackRemote = feedbackRemote,
+		state = EncounterStateAdapter.new(),
+		isWaystoneActive = true,
+		isInvincible = false,
+	}, EncounterService)
+end
+
+-- Removes every enemy and its model, and clears the HUD's target.
+function EncounterService.clearEnemies(self: EncounterService)
+	for _, entry in pairs(self.state.enemies) do
+		entry.rig:destroy()
+	end
+	EncounterStateAdapter.clearEnemies(self.state)
+	for player in pairs(self.state.playerStates) do
+		self:sendSnapshot(player, nil, 0, nil)
+	end
+end
+
+-- Refills every hero's pools, as a fresh spawn would.
+function EncounterService.restorePlayers(self: EncounterService)
+	for player in pairs(self.state.playerStates) do
+		local playerState = EncounterStateAdapter.resetPlayerOnSpawn(self.state, player, COMBAT_RULES)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.Health = playerState.vitality
+		end
+		self:sendSnapshot(player, nil, 0, nil)
+	end
 end
 -- Registers an enemy instance and its 3D rig into the encounter state.
 function EncounterService.registerEnemy(
@@ -92,7 +123,7 @@ function EncounterService.step(self: EncounterService, dt: number)
 		if root and humanoid and state.vitality > 0 then
 			local pos = { x = root.Position.X, z = root.Position.Z }
 			table.insert(livingPlayers, { player = player, state = state, pos = pos, humanoid = humanoid })
-			if WaystoneService.tickPlayer(state, pos, humanoid, dt) then
+			if self.isWaystoneActive and WaystoneService.tickPlayer(state, pos, humanoid, dt) then
 				self:sendSnapshot(player, nil, 0, nil)
 			end
 		end
@@ -131,6 +162,9 @@ function EncounterService.strikePlayers(
 	damage: number,
 	livingPlayers: { LivingPlayer }
 )
+	if self.isInvincible then
+		return
+	end
 	for _, playerEntry in ipairs(livingPlayers) do
 		if EnemyController.isInsideTelegraph(entry.state, playerEntry.pos, entry.rules) then
 			playerEntry.state.vitality = math.max(0, playerEntry.state.vitality - damage)

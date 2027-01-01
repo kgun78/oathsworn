@@ -25,6 +25,8 @@ Client-side isometric camera, input handling, and accessible HUD widgets.
   * `Effects/BubbleFillView.luau`: Circular bottom-to-top fill; `HudBubbleRulesMapper.luau` feeds its Core rules.
 * **`WorldIndicators/`:** `SelectionDiamondView`, `MoveMarkerView`, and their shared `IndicatorPartView`.
 
+* **`TestMenu.client.luau` -> `DevMenu/`:** Studio-only test menu (`TestMenuPanel`, `MenuRowComponent`); plain buttons for mouse and touch.
+
 ## Reserved Feature Folders (README placeholders, ROADMAP Slice 5.5 / Phase 0.1)
 * **`Panels/`:** Quest, character, and inventory panel composition roots (mobile + PC touch parity required).
 * **`Animation/`:** Rig animation controllers.
