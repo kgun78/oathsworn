@@ -5,7 +5,7 @@ Strategy: Core Dungeon Mechanics → Look & Sound → Saving & Gear → Hub & Sy
 
 1. Core Dungeon Mechanics (Slices 7–12): Make the Cretan Labyrinth play well with placeholder shapes—server-authoritative dodge, touch movement, rooms, enemies, revives and a reusable data-driven dungeon format.
 2. Look & Sound (Slices 13–14.5): Fit Hero & Minotaur animations to the timings set in Phase A, then add music, 3D combat SFX, the settings drawer and environment art.
-3. Saving & Gear (Slices 15–17): A basic saved profile, then items that change the hero's appearance, then escape rewards.
+3. Saving & Gear (Slices 15–17.5): A basic saved profile, then items that change the hero's appearance, escape rewards, and favor upgrades and Boons.
 4. Hub & Shop (Slices 18–21): The Sanctuary Hub with Hermes and Hestia, Hephaestus's Forge, the shop and co-op parties.
 5. Progression Systems (Slices 22–23): The reusable Oath Skill Tree engine (starting with Hermes), Quests/Bounties, Achievements, Inventory/Vault, Gear Reforging and trading.
 6. Climbing the Pantheon & Multi-Mythos Scale (Slices 24–26): Clone the proven Trial Dungeon and Oath templates across Tier 1 (Wilds & Hunt), Tier 2 (War, Wisdom & Light) and Tier 3 (Cosmic Sovereigns, culminating in Zeus), followed by endgame Trial Sigils and future Mythos Eras.
@@ -88,6 +88,7 @@ Slice 9 — Labyrinth Layout: Rooms, Doors & Rest Point
 	• Room Templates (src/Shared/Data/): Base shapes (square, rectangle, L) and about eight combat room variations plus start, rest and boss rooms, written as text maps with melee/ranged spots. Room data holds a list of flat levels, starting with one.
 	• Layout Generator & Pathing (src/Shared/Core/): Seeded room connection, reachability checks and enemy pathing around walls, verified by Lune tests.
 	• World Builder (src/Server/Worlds/): Builds the rooms in the theme's materials, with clear isometric sightlines.
+	• Room-Based Enemies: Replace the 45-stud leash and 28-stud notice range with room-wide waking and resets, and stop dungeon enemies respawning (the Courtyard may keep it).
 	• Studio Test Menu: Play opens a Studio-only menu to load one room (later a dungeon or the hub). Rules are in docs/DUNGEON_DESIGN.md.
 	• Encounter Flow: Three combat rooms, one-way doors that clear when each pack is defeated and a rest point (Sacred Flame) with a banked rest before the boss. Rules are in docs/DUNGEON_DESIGN.md.
 
@@ -107,6 +108,8 @@ Slice 11 — Revives, Failure & Victory
 • Goal: Make a run something that can be lost or won.
 • Deliverables:
 	• 3 revives per player with Burden stacks (-10% max Vitality per revive). Rules are in docs/DUNGEON_DESIGN.md.
+	• Replace Roblox's automatic respawn, which today resets a hero's combat values, with the revive rules.
+	• Start runs with full Vitality and charges and no Fervor, replacing today's test values (140 Vitality, 35 Fervor).
 	• Run failure, restart, and a victory state at the exit once the Minotaur falls.
 
 Slice 12 — Reusable Trial Dungeon Format

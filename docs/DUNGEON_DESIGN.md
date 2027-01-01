@@ -13,7 +13,7 @@ Numbers are starting points to tune in playtests. Timers and sizes are settings,
 • Defeated enemies stay defeated and survivors keep their damage. Solo, survivors go back to their spawn spots.
 • Out of revives: you spectate unless a teammate saves you while you are down. Enemy health scales down as it does for a disconnect.
 • The run fails when nobody is standing and nobody has a revive left.
-• Mini-bosses and bosses reset to full health if nobody inside is left standing, and keep their damage while anyone is still fighting.
+• If nobody inside a room is left standing or down, the fight resets: enemies return to their spawn spots. Ordinary enemies keep their damage and defeated ones stay defeated; mini-bosses and bosses return to full health.
 • Exception to returning inside the room: if everyone falls to a mini-boss or boss, players return outside its door, where a banked rest can be used before walking back in. While a teammate is still fighting, a returning player comes back inside.
 • A failed run restarts the dungeon. You keep what you picked up but get no completion reward.
 • A spectator gets the completion reward only if they took part in the final boss fight.
@@ -34,7 +34,8 @@ What you have afterwards
 • Heroes start with 1 dodge charge and 1 Rally charge. Try a 4-second dodge recharge first.
 • A dodge protects for 0.4 seconds from its start, against all enemy damage.
 • Dodging through enemies is earned, not basic. Until then, enemies must not be able to fully surround a hero.
-• Rally is the only carried heal; there is no separate flask.
+• Rally is the only carried heal; there is no separate flask. A charge heals 35% of maximum Vitality, and dealing 200 damage restores a spent charge.
+• A run starts with full Vitality, full charges and no Fervor.
 • Refilling happens by resting (section 5).
 
 Favor: gifts from the gods
@@ -69,13 +70,17 @@ Doors
 • Combat and boss rooms have one-way doors: anyone can walk in at any time, nobody walks back out until the room is cleared.
 • The fight starts when the first player steps in. The exit stays barred until the enemies are defeated.
 • Attacks do not cross a doorway barrier in either direction.
-• If nobody inside is left standing or down, the fight resets (bosses to full health), even with a teammate still outside.
+• A teammate waiting outside does not stop the fight resetting (section 1).
+• An enemy notices heroes anywhere in its room and does not reset for being chased far from its spawn.
 • The one-way side is shown by shape and a glow, not color alone.
 
 Rooms
 • A shape sets the outline, size and allowed doorways. A room is one data file that names a shape and adds walls, obstacles and spawn spots; tests reject rooms that break their shape.
 • One map square is 4 studs (about one hero wide).
-• Doorways and passages are at least 2 squares wide. Doorways may sit on any straight outer wall; unused ones are walled up.
+• Every outer edge is wall or doorway, and the walls count toward the room's size.
+• Doorways and passages are at least 2 squares wide. Doorways may sit on any straight outer wall, never in a corner; unused ones are walled up.
+• Combat rooms have at least two doorways; start and boss rooms at least one.
+• A combat room marks as many M and R spots as its size's enemy count.
 
 Sizes (PROVISIONAL until the first three rooms have been walked)
 | Shape | Map size | Starting enemy count |

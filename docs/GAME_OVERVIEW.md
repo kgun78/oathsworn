@@ -83,7 +83,7 @@ Oathsworn — Game Overview & Design Pillars
 • Single-Hero Profile with Saved Loadouts: 
     • Every player progresses a single persistent hero rather than managing alternate character slots—using frictionless skill respecs and saved Build Loadouts to swap between roles and multi-deity kits seamlessly.
 • Place Architecture & Party Teleportation (TeleportService): 
-    • Shared social Era Hubs and instanced 1–4 player Trials run as dedicated Roblox Places (or reserved servers via TeleportService), passing party membership and selected Trial/Sigil parameters securely with server-side validation on arrival.
+    • Shared social Era Hubs and instanced 1–4 player Trials run from one Roblox place: public servers are the hub and private reserved servers (TeleportService) run Trials, passing party membership and selected Trial/Sigil parameters securely with server-side validation on arrival.
 • Graceful Disconnect Handling: 
     • If a party member disconnects mid-Trial, the server scales remaining encounter health cleanly without consuming a Fall and allows a brief rejoin window.
 
@@ -102,7 +102,7 @@ Oathsworn — Game Overview & Design Pillars
 • Adaptive Era & Encounter Music:
 	• Context-Driven Tracks: Smooth crossfades between Title/Overview themes, Era Hub ambience (e.g., the Sanctuary), Trial exploration, and high-intensity Boss encounters—configured per Era and world state in Layer 1 (src/Shared/Data/AudioConfig.luau).
 • 3D Positional Combat & UI SFX:
-	• Event-Driven Feedback: Weapon swings, combo impacts, lightning/tidal/shadow deity abilities, Dodge whooshes, enemy telegraph warnings, Waystone heals, forging anvils, and UI button clicks play via a thin Layer 3 client AudioController triggered by CombatFeedback snapshots and local state transitions.
+	• Event-Driven Feedback: Weapon swings, combo impacts, lightning/tidal/shadow deity abilities, Dodge whooshes, enemy telegraph warnings, rest point chimes, forging anvils, and UI button clicks play via a thin Layer 3 client AudioController triggered by CombatFeedback snapshots and local state transitions.
 	• Audio Accessibility: Important combat audio cues (such as enemy slam telegraphs and low-Vitality alerts) always pair with visual ground/HUD indicators so the game remains fully playable with sound muted.
 • Deity & Hub Voice-Overs (VO):
 	• Narrative & Combat Barks: Spoken dialogue lines for hub deities (starting with Hermes) when swearing Oaths, accepting multi-step Quest Arcs, or unleashing signature abilities—paired with on-screen subtitles/dialogue text and independent Music / SFX / VO volume sliders in the Settings drawer.

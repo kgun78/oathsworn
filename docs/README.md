@@ -10,7 +10,7 @@ A cross-platform PC & Mobile tactical live-action isometric MMO/ARPG built in st
 | :--- | :--- | :--- |
 | **Move / Primary Strike** | `LMB` (Smart ground move or enemy chase + auto-attack) or `WASD` / `Arrows` | Tap ground/enemy or HUD `ATK` button |
 | **Fervor Surge (Spender)** | `RMB` (Right-Click) or hold the `ATK` button | Hold the `ATK` button |
-| **Dodge / Evade (2 Charges)** | `Spacebar` | HUD `DODGE` button |
+| **Dodge / Evade (charges)** | `Spacebar` | HUD `DODGE` button |
 | **Rally (Charge Heal)** | `F` | HUD `RALLY` button |
 | **Oath Abilities 1–3** | `Q`, `E`, `R` *(Reserved; no active handler yet)* | HUD `OATH 1–3` buttons *(reserved, rendered disabled/locked)* |
 | **Clear Target** | `Esc` | Tap empty ground |
