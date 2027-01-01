@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Data.RoomBuildConfig)
 local RoomGeometryShapes = require(Shared.Core.RoomGeometryShapes)
+local RoomMapParser = require(Shared.Core.RoomMapParser)
 local PartFactory = require(script.Parent.Parent.Dev.TestArena.PartFactory)
 
 local FOLDER_NAME = Config.FolderName
@@ -125,8 +126,11 @@ function RoomView.build(room: any): Folder
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = FOLDER_NAME
-	-- Set before parenting so it reaches players' devices with the folder.
-	folder:SetAttribute("RoomName", room.grid.name)
+	-- The map players' devices use for paths; added before parenting so both arrive together.
+	local walkMap = Instance.new("StringValue")
+	walkMap.Name = "WalkMap"
+	walkMap.Value = table.concat(RoomMapParser.rows(room.grid), "\n")
+	walkMap.Parent = folder
 	folder.Parent = Workspace
 
 	buildSurfaces(folder, room.grid)

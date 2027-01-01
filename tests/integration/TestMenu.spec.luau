@@ -70,6 +70,10 @@ local function testMenuSwapsScenes()
 	assertTrue(not send({ scene = "Room", room = "Nope" }).ok, "a bad room is refused")
 	assertTrue(workspace:FindFirstChild("TestRoom") ~= nil, "and the scene is left alone")
 
+	local reply = send({ scene = "Dungeon", seed = 7 })
+	assertTrue(reply.ok and string.find(reply.message, "7") ~= nil, reply.message)
+	assertTrue(workspace:FindFirstChild("TestRoom") ~= nil, "dungeon is built")
+
 	assertTrue(send({ scene = "Courtyard", enemies = false }).ok, "courtyard again")
 	assertTrue(enemies() == 0 and workspace:FindFirstChild("TestRoom") == nil, "empty courtyard")
 end

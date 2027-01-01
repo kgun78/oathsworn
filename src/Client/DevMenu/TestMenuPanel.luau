@@ -21,7 +21,7 @@ export type TestMenuPanel = typeof(setmetatable(
 		panel: Frame,
 		status: TextLabel,
 		seedBox: TextBox,
-		toggles: { [string]: boolean }, -- "enemies" and "invincible"
+		toggles: { [string]: boolean }, -- "enemies", "invincible" and "party"
 		send: (any) -> (),
 		rows: number,
 	},
@@ -35,9 +35,12 @@ local function nextRow(self: TestMenuPanel): number
 	return y
 end
 
--- One drop-down for the courtyard and every room; picking an entry loads it.
+-- One drop-down for the courtyard, the dungeon and every room; picking an entry loads it.
 local function addScenes(self: TestMenuPanel, rooms: { string })
-	local choices = { { label = TEXT.Courtyard, value = { scene = "Courtyard" } } }
+	local choices: { { label: string, value: { scene: string, room: string? } } } = {
+		{ label = TEXT.Courtyard, value = { scene = "Courtyard" } },
+		{ label = TEXT.Dungeon, value = { scene = "Dungeon" } },
+	}
 	for _, room in ipairs(rooms) do
 		local label = TEXT.RoomPrefix .. (string.gsub(room, "Room$", ""))
 		table.insert(choices, { label = label, value = { scene = "Room", room = room } })
@@ -49,6 +52,7 @@ local function addScenes(self: TestMenuPanel, rooms: { string })
 			room = choice.room,
 			enemies = self.toggles.enemies,
 			invincible = self.toggles.invincible,
+			party = self.toggles.party,
 			seed = tonumber(self.seedBox.Text),
 		})
 	end)
@@ -103,7 +107,7 @@ function TestMenuPanel.new(parent: Instance, rooms: { string }, send: (any) -> (
 	local self = setmetatable({
 		gui = gui,
 		panel = panel,
-		toggles = { enemies = true, invincible = false },
+		toggles = { enemies = true, invincible = false, party = false },
 		send = send,
 		rows = 0,
 	}, TestMenuPanel) :: any
@@ -112,6 +116,7 @@ function TestMenuPanel.new(parent: Instance, rooms: { string }, send: (any) -> (
 	addScenes(self, rooms)
 	addToggle(self, TEXT.Enemies, "enemies")
 	addToggle(self, TEXT.Invincible, "invincible")
+	addToggle(self, TEXT.Party, "party")
 	self.seedBox = MenuRowComponent.input(panel, TEXT.Seed, nextRow(self))
 	self.status = MenuRowComponent.label(panel, "", nextRow(self))
 	panel.Size = UDim2.fromOffset(Config.Width, Config.Gap + self.rows * (Config.RowHeight + Config.Gap))

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local DevMenuConfig = require(Shared.Data.DevMenuConfig)
 local DungeonConfig = require(Shared.Data.DungeonConfig)
+local DungeonLayoutConfig = require(Shared.Data.DungeonLayoutConfig)
 local RoomBuildConfig = require(Shared.Data.RoomBuildConfig)
 local RoomGeometryShapes = require(Shared.Core.RoomGeometryShapes)
 
@@ -14,11 +15,19 @@ local Server = script.Parent.Parent
 local CourtyardScene = require(Server.Worlds.Dev.TestArena.CourtyardScene)
 local RoomLoader = require(Server.Worlds.Rooms.RoomLoader)
 local RoomView = require(Server.Worlds.Rooms.RoomView)
+local DungeonLoader = require(Server.Worlds.Rooms.DungeonLoader)
 local EnemySpawner = require(Server.Enemies.EnemySpawner)
 local HeroPlacer = require(script.Parent.HeroPlacer)
 local Logger = require(Server.Shared.Logger)
 
-export type Request = { scene: string, room: string?, enemies: boolean, invincible: boolean, seed: number? }
+export type Request = {
+	scene: string,
+	room: string?,
+	enemies: boolean,
+	invincible: boolean,
+	party: boolean,
+	seed: number?,
+}
 
 local TestSceneService = {}
 TestSceneService.__index = TestSceneService
@@ -54,30 +63,48 @@ local function showCourtyard(self: TestSceneService, request: Request): string
 	return "Courtyard"
 end
 
--- Returns (ok, message for the menu). A bad room leaves the current scene alone.
-function TestSceneService.show(self: TestSceneService, request: Request): (boolean, string)
-	local name = request.room
-	local message: string
+-- Builds a checked room or dungeon and remembers where heroes start in it.
+local function showMap(self: TestSceneService, request: Request, map: any)
+	reset(self, request, false)
+	RoomView.build(map)
+	local col, row = RoomGeometryShapes.startSquare(map)
+	local x, z = RoomGeometryShapes.position(map.grid, col, row, RoomBuildConfig.CellSize)
+	self.start = { x = x, z = z }
+end
+
+-- Returns the name shown in the menu, or nil and what went wrong.
+local function showScene(self: TestSceneService, request: Request): (string?, string?)
 	if request.scene == "Courtyard" then
-		message = showCourtyard(self, request)
-	elseif request.scene == "Room" and name then
-		local result = RoomLoader.load(name)
-		local room = result.data
-		if not room then
-			return false, result.message or name
+		local name = showCourtyard(self, request)
+		return name, nil
+	elseif request.scene == "Room" and request.room then
+		local result = RoomLoader.load(request.room)
+		if not result.data then
+			return nil, result.message or request.room
 		end
-		reset(self, request, false)
-		RoomView.build(room)
-		local col, row = RoomGeometryShapes.startSquare(room)
-		local x, z = RoomGeometryShapes.position(room.grid, col, row, RoomBuildConfig.CellSize)
-		self.start = { x = x, z = z }
-		message = name
-	else
-		return false, "unknown scene"
+		showMap(self, request, result.data)
+		return request.room, nil
+	elseif request.scene == "Dungeon" then
+		local partySize = if request.party then DungeonLayoutConfig.PartyFrom else 1
+		local result = DungeonLoader.load(request.seed or os.time(), partySize)
+		if not result.data then
+			return nil, result.message
+		end
+		showMap(self, request, result.data)
+		return string.format("%s %d", DevMenuConfig.Text.Dungeon, result.seed :: number), nil
+	end
+	return nil, "unknown scene"
+end
+
+-- Returns (ok, message for the menu). A scene that fails leaves the current one alone.
+function TestSceneService.show(self: TestSceneService, request: Request): (boolean, string)
+	local name, problem = showScene(self, request)
+	if not name then
+		return false, problem or request.scene
 	end
 	HeroPlacer.placeAll(self.start)
 	self.encounter:restorePlayers()
-	return true, DevMenuConfig.Text.Loaded .. message
+	return true, DevMenuConfig.Text.Loaded .. name
 end
 
 return TestSceneService

@@ -16,6 +16,8 @@ return {
 		Choose = "Choose a scene",
 		Courtyard = "Courtyard (Minotaur)",
 		RoomPrefix = "Room: ",
+		Dungeon = "Dungeon",
+		Party = "Dungeon for a party",
 		Enemies = "Courtyard enemies",
 		Invincible = "Invincible",
 		On = "ON",

@@ -9,6 +9,13 @@ local function assertTrue(cond: boolean, label: string)
 	end
 end
 
+local function testRowsRoundTrip()
+	local rows = { "#D~", ".,#", "  #" }
+	local grid = assert(RoomMapParser.parse("T", { Levels = { rows } }).data)
+	local again = RoomMapParser.rows(grid)
+	assertTrue(again[1] == rows[1] and again[2] == rows[2] and again[3] == rows[3], "rows survive")
+end
+
 local function testReadsCellsAndMarks()
 	local result = RoomMapParser.parse("T", { Levels = { { "#D~", ".MR" } } })
 	local grid = assert(result.data, result.message)
@@ -32,6 +39,7 @@ local function testRejectsBadMaps()
 	assertTrue(not RoomMapParser.parse("T", { Levels = {} }).ok, "no map")
 end
 
+testRowsRoundTrip()
 testReadsCellsAndMarks()
 testLegendLetters()
 testRejectsBadMaps()

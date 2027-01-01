@@ -8,9 +8,8 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 local MovementConfig = require(Shared.Data.MovementConfig)
 local RoomBuildConfig = require(Shared.Data.RoomBuildConfig)
-local RoomShapeConfig = require(Shared.Data.RoomShapeConfig)
 local MovementController = require(Shared.Core.MovementController)
-local RoomMapRules = require(Shared.Core.RoomMapRules)
+local RoomMapParser = require(Shared.Core.RoomMapParser)
 local RoomWalkRules = require(Shared.Core.RoomWalkRules)
 local RoomRouteRules = require(Shared.Core.RoomRouteRules)
 
@@ -33,25 +32,23 @@ function RoomWalkAdapter.new(): RoomWalkAdapter
 	return setmetatable({ folder = nil, walk = nil, steer = nil }, RoomWalkAdapter)
 end
 
--- Reads the room named on the folder from the same file the server built it from.
-local function loadWalk(folder: Instance): RoomWalkRules.Walk?
-	local name = folder:GetAttribute("RoomName")
-	local module = name and (Shared.Data :: any).Rooms:FindFirstChild(name)
-	if not module then
-		return nil
-	end
-	local room = RoomMapRules.load(name :: string, (require :: any)(module), RoomShapeConfig).data
-	return if room then RoomWalkRules.new(room.grid, RoomBuildConfig.CellSize) else nil
+-- Reads the map the server stored with the room or dungeon it built.
+local function loadWalk(map: StringValue): RoomWalkRules.Walk?
+	local rows = string.split(map.Value, "\n")
+	local grid = RoomMapParser.parse("Built", { Levels = { rows } }).data
+	return if grid then RoomWalkRules.new(grid, RoomBuildConfig.CellSize) else nil
 end
 
 -- Notices a room being built, swapped or removed, and drops any walk from the old one.
 local function refresh(self: RoomWalkAdapter, state: MovementController.MovementState)
 	local folder = Workspace:FindFirstChild(RoomBuildConfig.FolderName)
-	if folder == self.folder then
+	local map = folder and folder:FindFirstChild("WalkMap")
+	-- The folder can arrive a moment before its map; look again next frame.
+	if folder == self.folder or (folder and not map) then
 		return
 	end
 	self.folder = folder
-	local walk = if folder then loadWalk(folder) else nil
+	local walk = if map then loadWalk(map :: StringValue) else nil
 	self.walk = walk
 	self.steer = if walk then RoomRouteRules.follower(walk, SETTINGS) else nil
 	state.targetPos, state.isChasingEnemy = nil, false

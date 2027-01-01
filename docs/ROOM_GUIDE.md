@@ -61,6 +61,7 @@ If a room breaks a rule, the test menu says which room and what is wrong, usuall
 
 • The menu is in Studio only. The button in the top left opens and closes it.
 • After editing a map, press Stop and then Play to load the new version.
+• Pick Dungeon in the drop-down to chain rooms into a full run. Type a seed to get the same one again, and switch "Dungeon for a party" on for the larger rooms. Start, rest and boss rooms join in like any other.
 • Click or tap to walk: your hero goes round walls and pits, and keeps out of mud where it can.
-• Doorways are blocked for now; rooms get connected later. Enemy spots are markers; enemies come later.
+• A single room's doorways are blocked; a dungeon connects them. Enemy spots are markers; enemies come later.
 • To check every room without Studio, run ./check.ps1.

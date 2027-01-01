@@ -2,7 +2,7 @@
 -- All lengths are in studs. Themes replace the look in ROADMAP Slice 14.5.
 
 return {
-	FolderName = "TestRoom", -- The built room's folder; its RoomName attribute names the file
+	FolderName = "TestRoom", -- The built room's folder; its WalkMap value holds its map
 	CellSize = 4, -- One map square
 	FloorThickness = 1, -- The floor's top surface sits at Y = 0
 	WallHeight = 4, -- Low, so the isometric camera can see past

@@ -83,21 +83,40 @@ function RoomWalkRules.lineClear(walk: Walk, from: Vec2, to: Vec2, radius: numbe
 	return true
 end
 
--- `point` if a body fits there, otherwise the centre of the closest open square.
-function RoomWalkRules.nearestOpen(walk: Walk, point: Vec2, radius: number): Vec2
-	if RoomWalkRules.isClear(walk, point.x, point.z, radius) then
-		return { x = point.x, z = point.z }
-	end
-	local best, bestDist = { x = point.x, z = point.z }, math.huge
-	for row = 1, walk.grid.height do
-		for col = 1, walk.grid.width do
-			if RoomWalkRules.isOpen(walk, col, row) then
-				local centre = RoomWalkRules.centre(walk, col, row)
+-- The open square centre on the ring `ring` squares out that is closest to `point`.
+local function closestOnRing(walk: Walk, point: Vec2, col: number, row: number, ring: number): (Vec2?, number)
+	local best: Vec2?, bestDist = nil, math.huge
+	for dz = -ring, ring do
+		-- Only the ring's edge: every column on the top and bottom rows, two on the others.
+		local step = if math.abs(dz) == ring then 1 else ring * 2
+		for dx = -ring, ring, math.max(1, step) do
+			if RoomWalkRules.isOpen(walk, col + dx, row + dz) then
+				local centre = RoomWalkRules.centre(walk, col + dx, row + dz)
 				local dist = (centre.x - point.x) ^ 2 + (centre.z - point.z) ^ 2
 				if dist < bestDist then
 					best, bestDist = centre, dist
 				end
 			end
+		end
+	end
+	return best, bestDist
+end
+
+-- `point` if a body fits there, otherwise the centre of the closest open square.
+function RoomWalkRules.nearestOpen(walk: Walk, point: Vec2, radius: number): Vec2
+	if RoomWalkRules.isClear(walk, point.x, point.z, radius) then
+		return { x = point.x, z = point.z }
+	end
+	local col, row = RoomWalkRules.cellOf(walk, point.x, point.z)
+	local best, bestDist = { x = point.x, z = point.z }, math.huge
+	for ring = 0, math.max(walk.grid.width, walk.grid.height) do
+		-- Nothing further out can beat the best once the ring itself is farther away.
+		if ((ring - 1) * walk.cell) ^ 2 > bestDist then
+			break
+		end
+		local found, dist = closestOnRing(walk, point, col, row, ring)
+		if found and dist < bestDist then
+			best, bestDist = found, dist
 		end
 	end
 	return best

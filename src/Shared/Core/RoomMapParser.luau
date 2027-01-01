@@ -89,6 +89,21 @@ function RoomMapParser.parse(name: string, room: any): Result
 	return { ok = true, data = grid }
 end
 
+local LETTERS: { [CellKind]: string } = { wall = "#", floor = ".", slow = ",", pit = "~", void = " ", door = "D" }
+
+-- The grid as text rows again (kinds only, no spots), for sending to a player's device.
+function RoomMapParser.rows(grid: RoomGrid): { string }
+	local rows: { string } = {}
+	for row, cells in ipairs(grid.cells) do
+		local letters: { string } = {}
+		for col, kind in ipairs(cells) do
+			letters[col] = LETTERS[kind]
+		end
+		rows[row] = table.concat(letters)
+	end
+	return rows
+end
+
 -- The kind of a cell; anything off the map counts as outside the room.
 function RoomMapParser.cellAt(grid: RoomGrid, col: number, row: number): CellKind
 	local cells = grid.cells[row]

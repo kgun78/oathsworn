@@ -19,21 +19,33 @@ local function distance(a: Vec2, b: Vec2): number
 	return math.sqrt((b.x - a.x) ^ 2 + (b.z - a.z) ^ 2)
 end
 
+-- Turns looked ahead when straightening; keeps long walks cheap to plan.
+local LOOK_AHEAD = 12
+
+-- The farthest point ahead that can be walked to in a straight line.
+local function reachable(walk: Walk, points: { Vec2 }, index: number, radius: number): number
+	local slow: { boolean } = {}
+	local allSlow = true
+	local last = math.min(#points, index + LOOK_AHEAD)
+	for ahead = index, last do
+		allSlow = allSlow and RoomWalkRules.isSlowAt(walk, points[ahead].x, points[ahead].z)
+		slow[ahead] = allSlow
+	end
+	for ahead = last, index + 2, -1 do
+		if RoomWalkRules.lineClear(walk, points[index], points[ahead], radius, slow[ahead]) then
+			return ahead
+		end
+	end
+	return index + 1
+end
+
 -- Drops turns that can be walked straight past.
 local function smooth(walk: Walk, points: { Vec2 }, radius: number): { Vec2 }
 	local route: { Vec2 } = {}
 	local index = 1
 	while index < #points do
-		local reached = index + 1
-		local allSlow = RoomWalkRules.isSlowAt(walk, points[index].x, points[index].z)
-		for ahead = index + 1, #points do
-			allSlow = allSlow and RoomWalkRules.isSlowAt(walk, points[ahead].x, points[ahead].z)
-			if RoomWalkRules.lineClear(walk, points[index], points[ahead], radius, allSlow) then
-				reached = ahead
-			end
-		end
-		table.insert(route, points[reached])
-		index = reached
+		index = reachable(walk, points, index, radius)
+		table.insert(route, points[index])
 	end
 	return route
 end

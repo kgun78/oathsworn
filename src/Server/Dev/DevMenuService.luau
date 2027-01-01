@@ -53,6 +53,7 @@ local function readRequest(payload: any): TestSceneService.Request?
 		room = if typeof(payload.room) == "string" then payload.room else nil,
 		enemies = payload.enemies == true,
 		invincible = payload.invincible == true,
+		party = payload.party == true,
 		seed = if typeof(payload.seed) == "number" then payload.seed else nil,
 	}
 end

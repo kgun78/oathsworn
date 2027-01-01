@@ -4,10 +4,12 @@
 
 -- selene: allow(incorrect_standard_library_use)
 local RoomWalkRules = require("./RoomWalkRules")
+-- selene: allow(incorrect_standard_library_use)
+local MinQueue = require("./MinQueue")
 
 type Walk = RoomWalkRules.Walk
 type Vec2 = RoomWalkRules.Vec2
-type Node = { col: number, row: number, cost: number, score: number, from: any }
+type Node = { col: number, row: number, cost: number, from: any }
 
 local DIAGONAL_COST = 1.4142
 local MOVES = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }
@@ -23,20 +25,6 @@ local function canStep(walk: Walk, node: Node, dx: number, dz: number): boolean
 		return true
 	end
 	return RoomWalkRules.isOpen(walk, node.col + dx, node.row) and RoomWalkRules.isOpen(walk, node.col, node.row + dz)
-end
-
--- Removes and returns the most promising node.
-local function takeBest(open: { Node }): Node
-	local bestIndex = 1
-	for index = 2, #open do
-		if open[index].score < open[bestIndex].score then
-			bestIndex = index
-		end
-	end
-	local node = open[bestIndex]
-	open[bestIndex] = open[#open]
-	table.remove(open)
-	return node
 end
 
 -- Square centres from just after the start to the end node.
@@ -55,11 +43,15 @@ function RoomSearchRules.find(walk: Walk, from: Vec2, to: Vec2, slowCost: number
 	local startCol, startRow = RoomWalkRules.cellOf(walk, from.x, from.z)
 	local goalCol, goalRow = RoomWalkRules.cellOf(walk, to.x, to.z)
 	local width = walk.grid.width
-	local open: { Node } = { { col = startCol, row = startRow, cost = 0, score = 0, from = nil } }
+	local open = MinQueue.new() :: MinQueue.Queue<Node>
+	MinQueue.push(open, { col = startCol, row = startRow, cost = 0, from = nil }, 0)
 	local best: { [number]: number } = { [startRow * width + startCol] = 0 }
 
-	while #open > 0 do
-		local node = takeBest(open)
+	while true do
+		local node = MinQueue.pop(open)
+		if not node then
+			return nil
+		end
 		if node.col == goalCol and node.row == goalRow then
 			return trace(walk, node)
 		end
@@ -74,12 +66,11 @@ function RoomSearchRules.find(walk: Walk, from: Vec2, to: Vec2, slowCost: number
 				if cost < (best[key] or math.huge) then
 					best[key] = cost
 					local left = math.sqrt((goalCol - col) ^ 2 + (goalRow - row) ^ 2)
-					table.insert(open, { col = col, row = row, cost = cost, score = cost + left, from = node })
+					MinQueue.push(open, { col = col, row = row, cost = cost, from = node }, cost + left)
 				end
 			end
 		end
 	end
-	return nil
 end
 
 return RoomSearchRules

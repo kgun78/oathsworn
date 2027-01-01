@@ -11,4 +11,5 @@ return {
 	-- Limits that stop a search that cannot fit its rooms.
 	MaxPlacements = 300, -- Rooms tried before starting the search over
 	MaxRestarts = 5,
+	SeedRetries = 5, -- Following seeds tried if one cannot be chained
 }

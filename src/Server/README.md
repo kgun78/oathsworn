@@ -36,7 +36,7 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
   * `DevMenuService.luau`: Creates the menu remote in Studio only and validates requests.
   * `TestSceneService.luau`: Swaps between the courtyard and a room, clearing enemies.
   * `HeroPlacer.luau`: Moves heroes to the scene's start.
-* **`Worlds/Rooms/`:** `RoomLoader.luau` (reads and checks a room file) and `RoomView.luau` (builds its parts).
+* **`Worlds/Rooms/`:** `RoomLoader.luau` (reads and checks a room file), `DungeonLoader.luau` (chains every room from a seed) and `RoomView.luau` (builds parts for a room or dungeon).
 
 ## Reserved Feature Folders (README placeholders, ROADMAP Slice 5.5 / Phase 0.1)
 * **`Persistence/`:**
