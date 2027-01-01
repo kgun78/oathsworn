@@ -64,7 +64,8 @@ Layout
 • Each run connects room templates chosen by a server seed; themes re-skin them and each era has its own enemy list.
 • Order: start room, three rooms drawn without repeats from about eight, a rest room, then a fixed boss room.
 • One path: it may bend, never branches or overlaps. A player's first Labyrinth run uses a fixed layout.
-• Rooms are rotated or mirrored when a run starts, never during play.
+• Rooms are turned in quarter turns when a run starts, never during play. Mirroring may follow.
+• Rooms sit wall to wall. Only the way in and the way on stay open; other doorways become plain wall. Where widths differ, the opening takes the narrower one.
 • Room sizes follow the party. Solo runs draw small and medium rooms; parties of two or more draw medium, large and huge. For shapes with two sizes, solo gets the smaller and parties the larger. The Minotaur room is the same for both.
 
 Doors

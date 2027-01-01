@@ -27,7 +27,7 @@ Last updated: 2026-12-31
 
 3. Next Task
 
-Follow "Build Order to the First Dungeon" in docs/ROADMAP.md, starting with step 1: the room map reader, a one-room builder and the Studio test menu. Dungeon rules are in docs/DUNGEON_DESIGN.md. Do not forget the Waystone to RestPoint rename listed under Slice 9. Ask for a plan first and approve it before any files change.
+Follow "Build Order to the First Dungeon" in docs/ROADMAP.md, now at step 3: the layout is built, and walking it in Studio with start, rest and boss rooms is next. Dungeon rules are in docs/DUNGEON_DESIGN.md. Do not forget the Waystone to RestPoint rename listed under Slice 9. Ask for a plan first and approve it before any files change.
 
 4. Known Issues and Gaps
 

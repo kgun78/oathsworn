@@ -2,6 +2,9 @@
 -- Layer 2 (Core): turns a dungeon's rules and a run seed into concrete enemy placements.
 -- The same seed always produces the same dungeon.
 
+-- selene: allow(incorrect_standard_library_use)
+local SeededRandom = require("./SeededRandom")
+
 export type Vec2 = { x: number, z: number }
 
 export type SpawnRules = {
@@ -25,24 +28,7 @@ export type Placement = {
 
 export type Result = { ok: boolean, code: string?, data: { Placement }?, message: string? }
 
--- Park-Miller minimal standard generator; the products stay exact in doubles.
-local MODULUS = 2147483647
-local MULTIPLIER = 48271
-local WARMUP_STEPS = 3 -- Decorrelates nearby seeds
-
 local EncounterComposer = {}
-
-local function createRng(seed: number): (number) -> number
-	local state = math.floor(math.abs(seed)) % (MODULUS - 1) + 1
-	for _ = 1, WARMUP_STEPS do
-		state = (state * MULTIPLIER) % MODULUS
-	end
-	-- Returns an integer from 1 to `count`.
-	return function(count: number): number
-		state = (state * MULTIPLIER) % MODULUS
-		return state % count + 1
-	end
-end
 
 local function spawnProblem(spawn: SpawnRules, isEnemy: (string) -> boolean): string?
 	local pool, count, positions = spawn.pool, spawn.count, spawn.positions
@@ -87,7 +73,7 @@ local function addSpawn(list: { Placement }, roomId: string, spawn: any, roll: (
 end
 
 function EncounterComposer.compose(dungeon: DungeonRules, seed: number, isEnemy: (string) -> boolean): Result
-	local roll = createRng(seed)
+	local roll = SeededRandom.new(seed)
 	local placements: { Placement } = {}
 	for _, room in ipairs(dungeon.rooms) do
 		for _, spawn in ipairs(room.spawns) do

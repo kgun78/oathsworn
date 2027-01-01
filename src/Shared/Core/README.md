@@ -28,6 +28,8 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **`TargetingResolver.luau`:** Pure click/chase/arrive targeting state machine emitting structured resolution, movement, and intent commands; adapted by `Client/Movement/TargetingAdapter.luau`.
 * **Rooms:** `RoomMapParser` reads a text map; `RoomMapRules` is the one entry point that checks it, using `RoomShapeRules` (size and outline), `RoomEdgeRules` (walls and doorways) and `RoomPathRules` (reachability); `RoomGeometryShapes` places squares in the world.
 * **Walking:** `RoomWalkRules` is the walkable grid (open, slow, clear lines), `RoomSearchRules` finds squares round walls, and `RoomRouteRules` smooths them into a path and follows it.
+* **Dungeon layout:** `DungeonLayoutComposer` chains rooms from a seed, using `RoomTurnShapes` (quarter turns) and `DungeonJoinRules` (doorways meeting, no overlap); `DungeonMapShapes` joins the result into one map.
+* **`SeededRandom.luau`:** Repeatable rolls and shuffles for layouts and enemy placement.
 * **`EncounterState.luau`:** Pure encounter-session store (player states, targets, enemy entries, last phases) with fallback defaults; adapted by `Server/Combat/EncounterStateAdapter.luau`.
 * **`Behaviors/TelegraphedStrikeBehavior.luau`:** Telegraph, windup and impact for any shape.
 
