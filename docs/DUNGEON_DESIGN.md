@@ -20,7 +20,7 @@ Numbers are starting points to tune in playtests.
 • A dodge protects for 0.4 seconds from its start, against all enemy damage.
 • Dodging passes through enemies.
 • Rally is the only carried heal; there is no separate flask. Hestia upgrades it.
-• A Waystone refills Vitality and Rally charges, but not while enemies are attacking.
+• Refilling happens by resting (section 5), which replaces the earlier Waystone rule.
 • A teammate's revive returns you at half Vitality with your current Rally charges; a checkpoint return is full.
 
 3. Camera (AGREED)
@@ -73,7 +73,42 @@ Look (GOAL: dungeons must not look blocky)
 • Lighting and atmosphere finish each theme.
 • The kit's 3D pieces have to be made or sourced.
 
-5. Still to Decide
+5. Resting (AGREED)
 
-• Hub and trials: one Roblox place or several, and how players move between them.
+• Rest points are fixed places. The Labyrinth has one, before the Minotaur; longer dungeons get about one per three or four rooms.
+• Each rest point gives each player one rest per run: use it then, or bank it.
+• A banked rest can be used at a later rest point or at the boss door. A player can hold only one.
+• A rest refills Vitality and Rally charges only, not revives, Burden or Fervor. Never during combat.
+• Resting in the hub is free and unlimited.
+• A HUD icon, glow and chime show a held rest, so it never relies on text alone.
+• One rest system; each era's strings file supplies the names and lines.
+
+Greek text
+• Rest point: Sacred Flame. Banked rest: Ember of Hestia.
+• Banking: "You cup an ember. The hearth goes with you."
+• Using: "The ember flares. For a breath, you are home."
+• Already holding one: "One ember is all a mortal can carry."
+
+6. Names in Code and on Screen (AGREED)
+
+• Code uses one neutral term per thing; what the player reads comes from configuration and can change at any time.
+• Resting and travel are separate things: RestPoint, BankedRest and TravelPoint.
+• Greek labels: Sacred Flame, Ember of Hestia, Herm Stone. Names that differ by era live in that era's strings file; terms shared by all eras stay in the Glossary.
+• "Waystone" in today's code and Glossary is to be replaced (tracked in ROADMAP Slice 9).
+
+7. Hub & Trials
+
+Agreed
+• One Roblox place with two modes: public servers are the hub, private reserved servers run trials.
+• New players start in the Labyrinth and reach the hub after escaping.
+• After a run the party returns to the hub together.
+
+PROPOSED, not yet confirmed
+• The party leader picks a trial, everyone gets a Ready prompt, and only the leader needs it unlocked.
+• A Studio-only setting starts in the hub, a trial or a single room, with a fixed seed.
+• A "Run again" button on the reward screen.
+• The trial server checks party and trial details itself and never trusts data sent by a player's device.
+
+8. Still to Decide
+
 • Progression currencies: XP, Renown, Attunement, Coin, Materials, Seals and Charms.

@@ -81,6 +81,6 @@ tests/                        # Lune specs, integration/ and helpers/ (RobloxMoc
 * **Armaments & Crests:** Permanent weapons/armor (**Armaments**) socketed with forged build modifiers (**Crests**).
 * **Vitality & Rally:** Health pool (**Vitality**) restored via a 2–3 charge **Rally** system (zero potion spam).
 * **Falls & Burden:** Shared party revive counter (**3 Falls** per Mythic Trial); each revive applies **Burden** (`-10% max Vitality`).
-* **Sanctuary & Waystones:** Social hub (**Sanctuary**) and fast-travel/recovery checkpoints (**Waystones**).
+* **Sanctuary & Waystones:** Social hub (**Sanctuary**) and rest points (**Sacred Flames**) and travel points (**Herm Stones**).
 * **Economy:** **Coin** (universal currency), **Seals** (boss pity tokens), **Materials** (crafting ingredients), and **Charms** (shareable luck boosters).
 * **HUD & Combat Labels (`Glossary.luau`):** Every player-facing string is sourced from `Glossary.luau`—ability/action labels (**Surge**, **Dodge**, primary `ATK`, **Rally**, **Oath** prefix), telegraph/reserved tags (`SLAM`, `LOCKED`), floating-text fragments (`Charge`, `Hit`), and the PC key hints shown on mobile buttons; layouts and colors live in `Data/Ui/`.

@@ -29,7 +29,7 @@ Progression is structured around mythic trials. Players overcome themed trials�
 
 Tier 0: The Foundation (Hub & Core Mechanics)
 Role: Establishes the central hub, fast travel, crafting and survivability loops before players challenge the major Olympians.
-• Hermes (Travel, Speed & Boundaries): Unlock trial is the Cretan Labyrinth (intro dungeon, Temple Minotaur). Unlocks the Waystone Network (fast travel between hub and trials) and the Starter Oath (mobility/dash & Fervor flow).
+• Hermes (Travel, Speed & Boundaries): Unlock trial is the Cretan Labyrinth (intro dungeon, Temple Minotaur). Unlocks the Herm Stones (TravelPoint: travel between hub and trials) and the Starter Oath (mobility/dash & Fervor flow).
 • Hestia (The Hearth & Sanctuary): Unlock trial is The Ashen Sanctum (hub hearth-lighting quest / mini-trial). Unlocks the Sanctuary Hearth: persistent hub upgrades, Rally / Ambrosia Flask capacity scaling and passive blessings.
 • Hephaestus (Forge, Fire & Craft): Unlock trial is the Foundry of Mount Etna (Talos / clockwork constructs). Unlocks the Forge: weapon and armor crafting, tier upgrades and the gear required to survive Tier 1+ trials.
 
@@ -85,7 +85,11 @@ Slice 9 — Labyrinth Layout: Rooms, Barriers & Checkpoint
 	• Room Templates (src/Shared/Data/): Base shapes (square, rectangle, L) and about eight combat room variations plus start, checkpoint and boss rooms, written as text maps with melee/ranged spots. Room data holds a list of flat levels, starting with one.
 	• Layout Generator & Pathing (src/Shared/Core/): Seeded room connection, reachability checks and enemy pathing around walls, verified by Lune tests.
 	• World Builder (src/Server/Worlds/): Builds the rooms in the theme's materials, with clear isometric sightlines.
-	• Encounter Flow: Three combat rooms, doors that open when each pack is cleared and a Waystone checkpoint before the boss. Rules are in docs/DUNGEON_DESIGN.md.
+	• Encounter Flow: Three combat rooms, doors that open when each pack is cleared and a rest point (Sacred Flame) with a banked rest before the boss. Rules are in docs/DUNGEON_DESIGN.md.
+
+Slice 9 also aligns the code with the naming rule:
+	• Rename Waystone identifiers (WaystoneService, WaystoneBuilder, ArenaConfig and CombatConfig keys, Glossary.Checkpoint, specs and READMEs) to RestPoint.
+	• Add RestPoint, BankedRest and TravelPoint labels to the Greek era strings (Sacred Flame, Ember of Hestia, Herm Stone).
 
 Slice 10 — Enemy Archetypes
 
@@ -160,17 +164,17 @@ Slice 17 — Escape Rewards
 
 • Goal: Grant the first progression rewards for completing a trial.
 • Deliverables:
-	• Trial Completion & Reward Summary: Post-run screen granting the Hermes unlock (Waystone Network; Starter Oath recorded now, its abilities arrive in Slice 22), XP, Coin, Materials and starter gear.
+	• Trial Completion & Reward Summary: Post-run screen granting the Hermes unlock (Herm Stones; Starter Oath recorded now, its abilities arrive in Slice 22), XP, Coin, Materials and starter gear.
 
 Phase D — The Sanctuary Hub, Forge, Shop & Co-Op
 
 
-Slice 18 — Sanctuary Hub, Hermes Waystone & Hestia's Hearth
+Slice 18 — Sanctuary Hub, Hermes's Herm Stone & Hestia's Hearth
 
 • Goal: Build the hub players enter after escaping the Labyrinth.
 • Deliverables:
 	• Title Screen & Hub Flow: Title/synopsis entry → Cretan Labyrinth intro → Sanctuary Hub with Training Dummies, Quest Board and Tier 0 NPC stations.
-	• Hermes (Waystone Network): Waystone UI to launch unlocked Trials and view level/gear requirements for locked ones.
+	• Hermes (Herm Stone): TravelPoint UI to launch unlocked Trials and view level/gear requirements for locked ones.
 	• The Ashen Sanctum: A short hearth-lighting quest that unlocks Hestia.
 	• Hestia (The Sanctuary Hearth): Spend Materials/Coin to upgrade Rally / Ambrosia Flask charges and potency and unlock persistent blessings.
 
