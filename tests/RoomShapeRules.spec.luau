@@ -22,14 +22,14 @@ local function grid(width: number, height: number, blankWidth: number, blankHeig
 end
 
 local function testRectanglesMayBeTurned()
-	assertTrue(RoomShapeRules.problem(grid(15, 20, 0, 0), "RectangleShort", CONFIG) == nil, "tall")
-	assertTrue(RoomShapeRules.problem(grid(20, 15, 0, 0), "RectangleShort", CONFIG) == nil, "wide")
+	assertTrue(RoomShapeRules.problem(grid(20, 25, 0, 0), "RectangleShort", CONFIG) == nil, "tall")
+	assertTrue(RoomShapeRules.problem(grid(25, 20, 0, 0), "RectangleShort", CONFIG) == nil, "wide")
 end
 
 local function testLShapes()
-	assertTrue(RoomShapeRules.problem(grid(20, 20, 10, 9), "LMedium", CONFIG) == nil, "good L")
-	assertTrue(RoomShapeRules.problem(grid(20, 20, 13, 9), "LMedium", CONFIG) ~= nil, "arm too thin")
-	assertTrue(RoomShapeRules.problem(grid(21, 20, 10, 9), "LMedium", CONFIG) ~= nil, "too big")
+	assertTrue(RoomShapeRules.problem(grid(25, 25, 13, 11), "LMedium", CONFIG) == nil, "good L")
+	assertTrue(RoomShapeRules.problem(grid(25, 25, 18, 11), "LMedium", CONFIG) ~= nil, "arm too thin")
+	assertTrue(RoomShapeRules.problem(grid(26, 25, 13, 11), "LMedium", CONFIG) ~= nil, "too big")
 end
 
 testRectanglesMayBeTurned()

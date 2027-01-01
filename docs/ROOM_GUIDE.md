@@ -12,8 +12,8 @@ It looks like this:
 		Kind = "Combat",
 		Levels = {
 			{
-				"######DD#######",
-				"#.............#",
+				"#########DD#########",
+				"#..................#",
 				...
 			},
 		},
@@ -40,9 +40,10 @@ Each quoted line is one row of the map, top row north. Each character is one squ
 
 | Shape | Size | Enemy spots |
 |---|---|---|
-| SquareSmall / SquareMedium / SquareLarge | 15×15 / 20×20 / 25×25 | 3 / 5 / 7 |
-| RectangleShort / RectangleLong | 15×20 / 15×30, either way round | 4 / 6 |
-| LMedium / LLarge | fits 20×20 / 25×25 with one corner blank, arms at least 8 | 5 / 7 |
+| SquareSmall / SquareMedium / SquareLarge | 20×20 / 25×25 / 30×30 | 3 / 5 / 7 |
+| SquareHuge (parties only) | 35×35 | 9 |
+| RectangleShort / RectangleLong | 20×25 / 20×35, either way round | 4 / 6 |
+| LMedium / LLarge | fits 25×25 / 30×30 with one corner blank, arms at least 8 | 5 / 7 |
 
 Kind is Combat, Rest, Start or Boss. Only Combat rooms need an exact number of M and R spots.
 

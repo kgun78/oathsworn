@@ -7,14 +7,16 @@ return {
 	MinArmSquares = 8,
 
 	Shapes = {
-		SquareSmall = { Form = "Rectangle", Width = 15, Height = 15, Enemies = 3 },
-		SquareMedium = { Form = "Rectangle", Width = 20, Height = 20, Enemies = 5 },
-		SquareLarge = { Form = "Rectangle", Width = 25, Height = 25, Enemies = 7 },
+		SquareSmall = { Form = "Rectangle", Width = 20, Height = 20, Enemies = 3 },
+		SquareMedium = { Form = "Rectangle", Width = 25, Height = 25, Enemies = 5 },
+		SquareLarge = { Form = "Rectangle", Width = 30, Height = 30, Enemies = 7 },
+		-- Only parties of two or more draw this one when dungeons are generated.
+		SquareHuge = { Form = "Rectangle", Width = 35, Height = 35, Enemies = 9, PartyOnly = true },
 		-- Rectangles may be drawn either way round.
-		RectangleShort = { Form = "Rectangle", Width = 15, Height = 20, Enemies = 4 },
-		RectangleLong = { Form = "Rectangle", Width = 15, Height = 30, Enemies = 6 },
+		RectangleShort = { Form = "Rectangle", Width = 20, Height = 25, Enemies = 4 },
+		RectangleLong = { Form = "Rectangle", Width = 20, Height = 35, Enemies = 6 },
 		-- An L must fit inside these and have one corner missing.
-		LMedium = { Form = "L", Width = 20, Height = 20, Enemies = 5 },
-		LLarge = { Form = "L", Width = 25, Height = 25, Enemies = 7 },
+		LMedium = { Form = "L", Width = 25, Height = 25, Enemies = 5 },
+		LLarge = { Form = "L", Width = 30, Height = 30, Enemies = 7 },
 	},
 }

@@ -65,6 +65,7 @@ Layout
 • Order: start room, three rooms drawn without repeats from about eight, a rest room, then a fixed boss room.
 • One path: it may bend, never branches or overlaps. A player's first Labyrinth run uses a fixed layout.
 • Rooms are rotated or mirrored when a run starts, never during play.
+• Room sizes follow the party. Solo runs draw small and medium rooms; parties of two or more draw medium, large and huge. For shapes with two sizes, solo gets the smaller and parties the larger. The Minotaur room is the same for both.
 
 Doors
 • Combat and boss rooms have one-way doors: anyone can walk in at any time, nobody walks back out until the room is cleared.
@@ -85,11 +86,12 @@ Rooms
 Sizes (PROVISIONAL until the first three rooms have been walked)
 | Shape | Map size | Starting enemy count |
 |---|---|---|
-| Square small / medium / large | 15×15 / 20×20 / 25×25 | 3 / 5 / 7 |
-| Rectangle short / long | 15×20 / 15×30 | 4 / 6 |
-| L medium / large | fits 20×20 / 25×25, arms at least 8 wide | 5 / 7 |
+| Square small / medium / large | 20×20 / 25×25 / 30×30 | 3 / 5 / 7 |
+| Square huge (parties only) | 35×35 | 9 |
+| Rectangle short / long | 20×25 / 20×35 | 4 / 6 |
+| L medium / large | fits 25×25 / 30×30, arms at least 8 wide | 5 / 7 |
 
-• The Minotaur room is large (25×25). Start and rest rooms are small squares (15×15).
+• The Minotaur room is large (30×30). Start and rest rooms are small squares (20×20).
 • A start room has one H; the builder places the rest of the party around it.
 
 Legend (reserved letters)

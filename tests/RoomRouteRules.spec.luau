@@ -49,19 +49,20 @@ local function walkBetween(name: string, fromCol: number, fromRow: number, toCol
 end
 
 local function testWalksRoundRoomObstacles()
-	walkBetween("LongHallRoom", 7, 2, 7, 29)
-	walkBetween("ColumnCourtRoom", 2, 10, 11, 10)
-	walkBetween("MarshRoom", 12, 2, 12, 24)
-	walkBetween("BentCorridorRoom", 5, 2, 19, 15)
-	walkBetween("LongGalleryRoom", 7, 2, 7, 19)
+	walkBetween("AgoraRoom", 18, 2, 18, 33)
+	walkBetween("LongHallRoom", 10, 2, 10, 34)
+	walkBetween("ColumnCourtRoom", 2, 12, 14, 12)
+	walkBetween("MarshRoom", 15, 2, 15, 29)
+	walkBetween("BentCorridorRoom", 5, 2, 24, 18)
+	walkBetween("LongGalleryRoom", 10, 2, 10, 24)
 end
 
 local function testClickOnAWallStopsBesideIt()
 	local room = (require :: any)("../src/Shared/Data/Rooms/PillarHallRoom")
 	local grid = (RoomMapRules.load("PillarHallRoom", room, SHAPES).data :: any).grid
 	local walk = RoomWalkRules.new(grid, 4)
-	local from = RoomWalkRules.centre(walk, 2, 8)
-	local _, goal = RoomRouteRules.plan(walk, from, RoomWalkRules.centre(walk, 4, 4), SETTINGS)
+	local from = RoomWalkRules.centre(walk, 2, 10)
+	local _, goal = RoomRouteRules.plan(walk, from, RoomWalkRules.centre(walk, 5, 5), SETTINGS)
 	assertTrue(RoomWalkRules.isClear(walk, goal.x, goal.z, SETTINGS.radius), "ends in the open")
 end
 

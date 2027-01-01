@@ -10,14 +10,14 @@ local function assertTrue(cond: boolean, label: string)
 	end
 end
 
--- A valid 15x15 combat room: doorways north and south, three enemy spots.
+-- A valid small square combat room: doorways north and south, three enemy spots.
 local function goodRows(): { string }
-	local rows = { "######DD#######" }
-	for _ = 2, 14 do
-		table.insert(rows, "#.............#")
+	local rows = { "#########DD#########" }
+	for _ = 2, 19 do
+		table.insert(rows, "#..................#")
 	end
-	table.insert(rows, "######DD#######")
-	rows[5] = "#..M...M...R..#"
+	table.insert(rows, "#########DD#########")
+	rows[5] = "#..M...M...R.......#"
 	return rows
 end
 
@@ -42,19 +42,19 @@ local function testAcceptsGoodRoom()
 end
 
 local function testEdgesAndDoorways()
-	expectProblem(3, "..............#", "outer edge")
-	expectProblem(1, "###############", "at least 2 doorways")
-	expectProblem(1, "######D########", "at least 2 squares wide")
-	expectProblem(1, "DD#############", "straight outer wall")
+	expectProblem(3, "...................#", "outer edge")
+	expectProblem(1, "####################", "at least 2 doorways")
+	expectProblem(1, "#########D##########", "at least 2 squares wide")
+	expectProblem(1, "DD##################", "straight outer wall")
 end
 
 local function testPathsAndContents()
-	expectProblem(8, "###############", "cut off")
-	expectProblem(8, "######.########", "cut off")
-	expectProblem(5, "#..M...M......#", "needs 3 enemy spots")
-	expectProblem(6, "#......H......#", "exactly one H")
-	expectProblem(6, "#......*......#", "rest room")
-	expectProblem(6, "#.............", "row 6 is 14 wide")
+	expectProblem(8, "####################", "cut off")
+	expectProblem(8, "#########.##########", "cut off")
+	expectProblem(5, "#..M...M...........#", "needs 3 enemy spots")
+	expectProblem(6, "#......H...........#", "exactly one H")
+	expectProblem(6, "#......*...........#", "rest room")
+	expectProblem(6, "#..................", "row 6 is 19 wide")
 end
 
 local function testShapes()
