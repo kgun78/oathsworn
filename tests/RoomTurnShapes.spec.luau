@@ -1,5 +1,6 @@
 --!strict
--- Layer 2 unit tests: turning moves doorways and marks, and every real room stays valid.
+-- Layer 2 unit tests: turning and mirroring move doorways and marks, and every real
+-- room stays valid.
 
 local RoomTurnShapes = require("../src/Shared/Core/RoomTurnShapes")
 local RoomShapeRules = require("../src/Shared/Core/RoomShapeRules")
@@ -25,16 +26,27 @@ end
 
 local function testEveryRoomStaysValid()
 	for _, item in ipairs(Fixtures.library()) do
-		for turns = 0, 3 do
-			local room = RoomTurnShapes.turn(item.room, turns)
+		for way = 0, 7 do
+			local turns, mirrored = way % 4, way >= 4
+			local room = RoomTurnShapes.turn(item.room, turns, mirrored)
 			local problem = RoomShapeRules.problem(room.grid, item.shape, SHAPES) or RoomPathRules.problem(room.grid)
-			assertTrue(problem == nil, item.name .. " turned " .. turns .. ": " .. tostring(problem))
+			assertTrue(problem == nil, item.name .. " way " .. way .. ": " .. tostring(problem))
 			assertTrue(#room.doorways == #item.room.doorways, item.name .. " keeps its doorways")
 		end
 	end
 end
 
+local function testMirrorSwapsLeftAndRight()
+	local start = Fixtures.library()[1].room
+	local flipped = RoomTurnShapes.turn(start, 0, true)
+	local hero = flipped.grid.marks.hero[1]
+	assertTrue(hero.col == 16 and hero.row == 5, "the hero start changes sides")
+	assertTrue(flipped.doorways[1].outZ == -1, "the north door stays north")
+	assertTrue(RoomTurnShapes.turn(flipped, 0, true).grid.marks.hero[1].col == 5, "and back")
+end
+
 testQuarterTurnMovesThingsClockwise()
+testMirrorSwapsLeftAndRight()
 testEveryRoomStaysValid()
 
 print("ALL ROOM TURN TESTS PASSED!")

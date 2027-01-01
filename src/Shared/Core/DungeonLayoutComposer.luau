@@ -1,6 +1,6 @@
 --!strict
--- Layer 2 (Core): chains rooms into a dungeon from a seed. It tries rooms, turns and doorways
--- in shuffled order and backs up from dead ends, within a fixed number of tries.
+-- Layer 2 (Core): chains rooms into a dungeon from a seed. It tries rooms, turns, mirror
+-- images and doorways in shuffled order and backs up from dead ends, within a fixed number of tries.
 
 -- selene: allow(incorrect_standard_library_use)
 local SeededRandom = require("./SeededRandom")
@@ -14,14 +14,20 @@ export type Entry = { name: string, kind: string, shape: string, room: any }
 export type Placement = {
 	name: string,
 	turns: number,
-	room: any, -- The turned room
+	mirrored: boolean,
+	room: any, -- The room after mirroring and turning
 	origin: DungeonJoinRules.Origin,
 	entry: { any }, -- Doorway squares to leave open, in the room's own columns and rows
 	exit: { any },
 }
 export type Result = { ok: boolean, code: string?, data: { Placement }?, message: string? }
 
-local TURNS = { 0, 1, 2, 3 }
+-- The eight ways a room can lie: four turns, each plain or mirrored.
+local ORIENTATIONS: { { turns: number, mirrored: boolean } } = {}
+for turns = 0, 3 do
+	table.insert(ORIENTATIONS, { turns = turns, mirrored = false })
+	table.insert(ORIENTATIONS, { turns = turns, mirrored = true })
+end
 
 local DungeonLayoutComposer = {}
 
@@ -40,22 +46,27 @@ local function pool(library: { Entry }, kind: string, shapes: { string }): { Ent
 	return found
 end
 
--- Every way to put `item` after the last room: which turn, and which doorway leads in.
+-- Every way to put `item` after the last room: which way round, and which doorway leads in.
 local function options(search: any, item: Entry): { any }
 	local previous: Placement? = search.chain[#search.chain]
 	local found = {}
-	for _, turns in ipairs(SeededRandom.shuffled(TURNS, search.roll)) do
-		local room = RoomTurnShapes.turn(item.room, turns)
+	for _, way in ipairs(SeededRandom.shuffled(ORIENTATIONS, search.roll)) do
+		local turns, mirrored = way.turns, way.mirrored
+		local room = RoomTurnShapes.turn(item.room, turns, mirrored)
 		if not previous then
-			table.insert(found, { turns = turns, room = room, origin = { col = 0, row = 0 } })
+			table.insert(found, { turns = turns, mirrored = mirrored, room = room, origin = { col = 0, row = 0 } })
 		else
 			for _, doorway in ipairs(room.doorways) do
 				local join = DungeonJoinRules.join(search.exit, previous.origin, doorway)
 				if join then
-					table.insert(
-						found,
-						{ turns = turns, room = room, origin = join.origin, join = join, door = doorway }
-					)
+					table.insert(found, {
+						turns = turns,
+						mirrored = mirrored,
+						room = room,
+						origin = join.origin,
+						join = join,
+						door = doorway,
+					})
 				end
 			end
 		end
@@ -74,6 +85,7 @@ local function tryOption(search: any, step: number, item: Entry, option: any): b
 	local placement: Placement = {
 		name = item.name,
 		turns = option.turns,
+		mirrored = option.mirrored,
 		room = option.room,
 		origin = option.origin,
 		entry = if option.join then option.join.entry else {},

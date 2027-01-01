@@ -18,7 +18,17 @@ local function describe(layout: { any }): string
 	local parts = {}
 	for _, placement in ipairs(layout) do
 		local origin = placement.origin
-		table.insert(parts, string.format("%s/%d@%d,%d", placement.name, placement.turns, origin.col, origin.row))
+		table.insert(
+			parts,
+			string.format(
+				"%s/%d%s@%d,%d",
+				placement.name,
+				placement.turns,
+				tostring(placement.mirrored),
+				origin.col,
+				origin.row
+			)
+		)
 	end
 	return table.concat(parts, " ")
 end
@@ -49,6 +59,23 @@ local function testSizesFollowTheParty()
 	end
 end
 
+-- Every combat room should turn up somewhere, solo or in a party, sometimes mirrored.
+local function testEveryRoomAndMirrorAppear()
+	local seen, mirrored = {}, false
+	for seed = 1, SEEDS do
+		for _, party in ipairs({ 1, 4 }) do
+			for _, placement in ipairs(assert(DungeonLayoutComposer.compose(LIBRARY, seed, party, CONFIG).data)) do
+				seen[placement.name] = true
+				mirrored = mirrored or placement.mirrored
+			end
+		end
+	end
+	for _, item in ipairs(LIBRARY) do
+		assertTrue(seen[item.name], item.name .. " never appears")
+	end
+	assertTrue(mirrored, "mirror images are used")
+end
+
 local function testSeedsRepeatAndVary()
 	local first = describe(assert(DungeonLayoutComposer.compose(LIBRARY, 11, 1, CONFIG).data))
 	local again = describe(assert(DungeonLayoutComposer.compose(LIBRARY, 11, 1, CONFIG).data))
@@ -64,6 +91,7 @@ end
 
 testEverySeedGivesAFullDungeon()
 testSizesFollowTheParty()
+testEveryRoomAndMirrorAppear()
 testSeedsRepeatAndVary()
 testTooFewRoomsIsReported()
 

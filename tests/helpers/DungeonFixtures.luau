@@ -6,12 +6,19 @@ local SHAPES = require("../../src/Shared/Data/RoomShapeConfig")
 
 local COMBAT_ROOMS = {
 	"AgoraRoom",
+	"BarracksRoom",
 	"BentCorridorRoom",
 	"ColumnCourtRoom",
+	"CrossingHallRoom",
+	"CrossroadsRoom",
+	"FloodedRoom",
 	"LongGalleryRoom",
 	"LongHallRoom",
 	"MarshRoom",
+	"MoatRoom",
 	"PillarHallRoom",
+	"PitCornerRoom",
+	"TwoLaneRoom",
 }
 
 local DungeonFixtures = {}

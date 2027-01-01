@@ -67,7 +67,7 @@ Slice numbers describe the work; these steps say what gets built when. Room size
 
 1. Test menu and one room (part of Slice 9): room map reader with tests, one-room builder, Studio test menu, and removing enemies when switching rooms.
 2. A few rooms (Slice 9): square, rectangle and L shapes, and one walkable grid built from the room map, including slow ground and click-to-move paths round walls.
-3. Dungeon layout (part of Slice 9), ahead of enemies: chain rooms from a seed with quarter turns; then walk it in Studio with start, rest and boss rooms; then mirroring and more rooms.
+3. Dungeon layout (part of Slice 9), ahead of enemies: chain rooms from a seed with quarter turns; then walk it in Studio with start, rest and boss rooms; then mirroring and more rooms (eight combat rooms each for solo and party).
 4. New enemies (Slices 10 and 7): roles (melee, ranged), enemies using the room paths, line of sight, aimed attacks, the server-side dodge with per-hero values, and spikes and trap plates.
 5. First dungeon (rest of Slice 9, Slices 11 and 12): one-way doors, revives, rest points and the trial format.
 
