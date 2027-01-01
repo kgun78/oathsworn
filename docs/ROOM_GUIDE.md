@@ -33,7 +33,8 @@ Each quoted line is one row of the map, top row north. Each character is one squ
 | R | Ranged enemy spot (blue disc) |
 | H | Hero start (start rooms only) |
 | * | Rest point (rest rooms only) |
-| ~ | Pit |
+| ~ | Pit or deep water |
+| , | Slow ground, such as mud (raised ripples in the test room) |
 
 3. Shapes
 
@@ -59,5 +60,6 @@ If a room breaks a rule, the test menu says which room and what is wrong, usuall
 
 • The menu is in Studio only. The button in the top left opens and closes it.
 • After editing a map, press Stop and then Play to load the new version.
+• Click or tap to walk: your hero goes round walls and pits, and keeps out of mud where it can.
 • Doorways are blocked for now; rooms get connected later. Enemy spots are markers; enemies come later.
 • To check every room without Studio, run ./check.ps1.

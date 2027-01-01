@@ -66,8 +66,8 @@ Build Order to the First Dungeon
 Slice numbers describe the work; these steps say what gets built when. Room sizes stay provisional until three rooms have been tried.
 
 1. Test menu and one room (part of Slice 9): room map reader with tests, one-room builder, Studio test menu, and removing enemies when switching rooms.
-2. A few rooms (Slice 9): square, rectangle and L shapes, and one walkable grid built from the room map, including slow ground.
-3. New enemies (Slices 10 and 7): roles (melee, ranged), pathing, line of sight, aimed attacks, the server-side dodge with per-hero values, and spikes and trap plates.
+2. A few rooms (Slice 9): square, rectangle and L shapes, and one walkable grid built from the room map, including slow ground and click-to-move paths round walls.
+3. New enemies (Slices 10 and 7): roles (melee, ranged), enemies using the room paths, line of sight, aimed attacks, the server-side dodge with per-hero values, and spikes and trap plates.
 4. First dungeon (rest of Slice 9, Slices 11 and 12): connected rooms, one-way doors, revives, rest points and the trial format.
 
 Touch movement and camera turns (Slice 8) follow the first dungeon, so testing is on PC until then.

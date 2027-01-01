@@ -2,7 +2,7 @@
 -- Layer 2 (Core): turns a room's text map into a grid of cells and a list of marked spots.
 -- It only reads characters; `RoomMapRules` decides whether the room is a good one.
 
-export type CellKind = "wall" | "floor" | "pit" | "void" | "door"
+export type CellKind = "wall" | "floor" | "slow" | "pit" | "void" | "door"
 
 -- 1-based column and row, as a person counts them in the text file.
 export type Spot = { col: number, row: number }
@@ -24,6 +24,7 @@ local CELLS: { [string]: CellKind } = {
 	[" "] = "void",
 	["D"] = "door",
 	["~"] = "pit",
+	[","] = "slow",
 	["M"] = "floor",
 	["R"] = "floor",
 	["H"] = "floor",

@@ -53,6 +53,20 @@ function MovementAutoWalk.advance(state: MovementState, dt: number, cfg: StepCon
 	if target == nil then
 		return 0, 0, false
 	end
+	local steer = cfg.steer
+	if steer then
+		local aim, goal = steer(state.pos, target)
+		-- A ground walk ends at the adjusted point; a chase keeps aiming at the enemy.
+		if not state.isChasingEnemy then
+			target = { x = goal.x, z = goal.z }
+			state.targetPos = target
+		end
+		-- Still on the way round something: head for the next turn.
+		if aim.x ~= goal.x or aim.z ~= goal.z then
+			local aimX, aimZ = PlanarMath.normalize(aim.x - state.pos.x, aim.z - state.pos.z)
+			return aimX, aimZ, false
+		end
+	end
 	local dirX, dirZ, dist = PlanarMath.normalize(target.x - state.pos.x, target.z - state.pos.z)
 	local effectiveStop = if state.isChasingEnemy then state.stopDistance else cfg.stopThreshold
 

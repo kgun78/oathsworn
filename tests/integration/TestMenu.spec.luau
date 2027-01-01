@@ -101,12 +101,18 @@ local function testClientMenuSendsARequest()
 	world.load("Client/TestMenu")
 
 	local panel = gui.OathswornTestMenu.TestMenu
-	for _, child in panel:GetChildren() do
-		if child.Text == "Room: PillarHall" then
-			child.Activated:Fire()
+	local dropdown = panel.SceneDropdown
+	local list = panel.SceneList
+	dropdown.Activated:Fire()
+	assertTrue(list.Visible, "the list opens")
+	for _, row in list:GetChildren() do
+		if row.Text == "Room: PillarHall" then
+			row.Activated:Fire()
 		end
 	end
 	assertTrue(remote.Sent[1][1].room == "PillarHallRoom", "the room is requested")
+	assertTrue(not list.Visible, "picking closes the list")
+	assertTrue(string.find(dropdown.Text, "PillarHall") ~= nil, "the choice is shown")
 end
 
 testEveryRoomLoadsAndBuilds()

@@ -15,7 +15,7 @@ local RoomPathRules = {}
 
 function RoomPathRules.isWalkable(grid: RoomGrid, col: number, row: number): boolean
 	local kind = RoomMapParser.cellAt(grid, col, row)
-	return kind == "floor" or kind == "door"
+	return kind == "floor" or kind == "slow" or kind == "door"
 end
 
 -- True when the 2x2 block whose top-left square is (col, row) is entirely open.

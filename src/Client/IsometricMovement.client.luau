@@ -19,6 +19,7 @@ local MovementIndicatorAdapter = require(MovementFolder:WaitForChild("MovementIn
 local IsometricCamera = require(MovementFolder:WaitForChild("IsometricCamera"))
 local MovementInput = require(MovementFolder:WaitForChild("MovementInput"))
 local MovementRulesMapper = require(MovementFolder:WaitForChild("MovementRulesMapper"))
+local RoomWalkAdapter = require(MovementFolder:WaitForChild("RoomWalkAdapter"))
 local TargetingAdapter = require(MovementFolder:WaitForChild("TargetingAdapter"))
 
 -- All Layer 1 MovementConfig reads flow through MovementRulesMapper; the composition
@@ -36,6 +37,7 @@ local state = MovementController.new(
 )
 local cameraRig = IsometricCamera.new()
 local clickInput = ClickMoveInput.new()
+local roomWalk = RoomWalkAdapter.new()
 local humanoid: Humanoid? = nil
 local rootPart: BasePart? = nil
 local resolver: TargetingAdapter.TargetingAdapter? = nil
@@ -99,6 +101,7 @@ RunService.RenderStepped:Connect(function(dt: number)
 	-- Sync planar state from the physics root before resolving chase/arrival math.
 	state.pos.x = root.Position.X
 	state.pos.z = root.Position.Z
+	local walkSpeed = roomWalk:apply(state, STEP_CONFIG, MOVEMENT_SETUP.walkSpeed)
 	syncTargeting()
 
 	local rawInput = MovementInput.readKeyboardAxis()
@@ -108,7 +111,7 @@ RunService.RenderStepped:Connect(function(dt: number)
 		maxCharges = state.maxDodgeCharges,
 		rechargeRatio = state.dodgeRechargeTimer / state.dodgeRechargeDuration,
 	})
-	hum.WalkSpeed = if state.dodgeRemaining > 0 then MOVEMENT_SETUP.dodgeSpeed else MOVEMENT_SETUP.walkSpeed
+	hum.WalkSpeed = if state.dodgeRemaining > 0 then MOVEMENT_SETUP.dodgeSpeed else walkSpeed
 	hum:Move(Vector3.new(moveDir.x, 0, moveDir.z), false)
 	faceHeading(root, dt)
 	cameraRig:update(dt, root.Position, state.cameraLead)

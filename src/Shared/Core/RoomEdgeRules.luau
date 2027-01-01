@@ -16,10 +16,10 @@ local function isOutside(grid: RoomGrid, col: number, row: number): boolean
 	return RoomMapParser.cellAt(grid, col, row) == "void"
 end
 
--- Floor and pits may not touch the outside, even at a corner.
+-- Floor, slow ground and pits may not touch the outside, even at a corner.
 local function leaks(grid: RoomGrid, col: number, row: number): boolean
 	local kind = RoomMapParser.cellAt(grid, col, row)
-	if kind ~= "floor" and kind ~= "pit" then
+	if kind ~= "floor" and kind ~= "slow" and kind ~= "pit" then
 		return false
 	end
 	for dz = -1, 1 do

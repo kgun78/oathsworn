@@ -8,6 +8,7 @@ local Config = require(Shared.Data.DevMenuConfig)
 local UiTheme = require(Shared.Data.Ui.UiTheme)
 local PlateComponent = require(script.Parent.Parent.Hud.Components.PlateComponent)
 local MenuRowComponent = require(script.Parent.MenuRowComponent)
+local DropdownComponent = require(script.Parent.DropdownComponent)
 
 local TEXT = Config.Text
 
@@ -34,13 +35,18 @@ local function nextRow(self: TestMenuPanel): number
 	return y
 end
 
-local function addScene(self: TestMenuPanel, label: string, scene: string, room: string?)
-	local button = MenuRowComponent.button(self.panel, label, nextRow(self))
-	button.Activated:Connect(function()
+-- One drop-down for the courtyard and every room; picking an entry loads it.
+local function addScenes(self: TestMenuPanel, rooms: { string })
+	local choices = { { label = TEXT.Courtyard, value = { scene = "Courtyard" } } }
+	for _, room in ipairs(rooms) do
+		local label = TEXT.RoomPrefix .. (string.gsub(room, "Room$", ""))
+		table.insert(choices, { label = label, value = { scene = "Room", room = room } })
+	end
+	DropdownComponent.new(self.panel, TEXT.Choose, nextRow(self), choices, function(choice: any)
 		self:setStatus(TEXT.Loading)
 		self.send({
-			scene = scene,
-			room = room,
+			scene = choice.scene,
+			room = choice.room,
 			enemies = self.toggles.enemies,
 			invincible = self.toggles.invincible,
 			seed = tonumber(self.seedBox.Text),
@@ -79,6 +85,7 @@ function TestMenuPanel.new(parent: Instance, rooms: { string }, send: (any) -> (
 	gui.Name = "OathswornTestMenu"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 10
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- The open list draws over the rows
 	gui.Parent = parent
 
 	local panel = PlateComponent.new(gui, {
@@ -102,10 +109,7 @@ function TestMenuPanel.new(parent: Instance, rooms: { string }, send: (any) -> (
 	}, TestMenuPanel) :: any
 
 	MenuRowComponent.label(panel, TEXT.Title, nextRow(self))
-	addScene(self, TEXT.Courtyard, "Courtyard", nil)
-	for _, room in ipairs(rooms) do
-		addScene(self, TEXT.RoomPrefix .. string.gsub(room, "Room$", ""), "Room", room)
-	end
+	addScenes(self, rooms)
 	addToggle(self, TEXT.Enemies, "enemies")
 	addToggle(self, TEXT.Invincible, "invincible")
 	self.seedBox = MenuRowComponent.input(panel, TEXT.Seed, nextRow(self))

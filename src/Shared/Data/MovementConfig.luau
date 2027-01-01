@@ -9,6 +9,12 @@ local MovementConfig = {
 	DefaultStopThreshold = 0.35, -- Fallback ground stop distance (studs) used when the controller target omits an explicit threshold
 	EnemyStopRangeRatio = 0.85, -- Fraction of enemy attack range used as the enemy-chase stop distance (stops just inside reach)
 
+	-- Slow ground (mud, shallows) and walking around walls in drawn rooms
+	SlowSpeedRatio = 0.6, -- Share of walk speed kept on slow ground; a dodge is unaffected
+	HeroRadius = 1.5, -- Clearance (studs) paths keep from walls and pits
+	RouteReachDistance = 1, -- How close counts as reaching a turn in a path
+	RouteReplanDistance = 4, -- A jump this big since the last frame means the path is out of date
+
 	-- 2-Charge Dodge Roll/Dash settings
 	MaxDodgeCharges = 2, -- Total dodge charges stored at once
 	DodgeRechargeSeconds = 6.0, -- Seconds required to recover 1 spent dodge charge

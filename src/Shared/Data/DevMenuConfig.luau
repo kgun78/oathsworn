@@ -13,6 +13,7 @@ return {
 		Open = "TEST MENU",
 		Close = "Close",
 		Title = "Pick what to test",
+		Choose = "Choose a scene",
 		Courtyard = "Courtyard (Minotaur)",
 		RoomPrefix = "Room: ",
 		Enemies = "Courtyard enemies",
@@ -26,6 +27,7 @@ return {
 
 	-- Layout in pixels.
 	Width = 260,
+	MaxListRows = 6, -- Longer lists scroll
 	RowHeight = 34,
 	Gap = 6,
 	Margin = 12,

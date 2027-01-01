@@ -104,7 +104,7 @@ Legend (reserved letters)
 | H | Hero start (start room only) |
 | * | Rest point (rest room only) |
 | ~ | Pit or deep water: blocks walking; ranged attacks cross it |
-| , | Slow ground (not built yet) |
+| , | Slow ground |
 | ^ | Spikes (not built yet) |
 
 • A room can add its own letters for objects, and link them (a lever opens a gate), or name a specific enemy for a set piece. A new kind of object needs code once. Reserved letters never change meaning.
@@ -114,10 +114,10 @@ Legend (reserved letters)
 • The map is the gameplay skeleton; themes and decoration supply the look.
 • LATER: support maps drawn in Tiled (mapeditor.org, free), converted to the same room data. Each room is edited as text or in Tiled, never both.
 
-Ground Hazards (not built yet)
+Ground Hazards (slow ground is built; the rest are not yet)
 | Ground | Map | What it does |
 |---|---|---|
-| Slow (mud, shallows) | , | Slows heroes and enemies. Dodge works as normal |
+| Slow (mud, shallows) | , | Slows heroes and enemies to 60% speed as a starting value. Dodge works as normal |
 | Spikes | ^ | Rise and fall on a steady rhythm, so they can be crossed with timing |
 | Arrow plate | room's own letter | Stepping on it shows a line warning, then arrows fly |
 | Boulder plate | room's own letter | Stepping on it shows a circle warning, then a boulder drops |

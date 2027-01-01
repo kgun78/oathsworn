@@ -32,6 +32,8 @@ export type StepConfig = {
 	dodgeDuration: number,
 	cameraLeadDistance: number,
 	cameraLeadSmoothSpeed: number,
+	-- Set in rooms with walls: returns (next point to head for, where the walk ends).
+	steer: ((from: Vec2, to: Vec2) -> (Vec2, Vec2))?,
 }
 
 return {}

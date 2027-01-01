@@ -10,7 +10,7 @@ local Config = require(Shared.Data.RoomBuildConfig)
 local RoomGeometryShapes = require(Shared.Core.RoomGeometryShapes)
 local PartFactory = require(script.Parent.Parent.Dev.TestArena.PartFactory)
 
-local FOLDER_NAME = "TestRoom"
+local FOLDER_NAME = Config.FolderName
 local CELL = Config.CellSize
 -- Turns a Cylinder part's axis upright so it reads as a flat disc.
 local FLAT_DISC = CFrame.Angles(0, 0, math.rad(90))
@@ -45,9 +45,27 @@ local function addRuns(grid: any, kinds: { [string]: boolean }, build: (any) -> 
 	end
 end
 
+-- Two raised strips on every slow square.
+local function addRipples(folder: Folder, grid: any, run: any)
+	local size = Vector3.new(Config.RippleSize.x, Config.RippleSize.y, Config.RippleSize.z)
+	for offset = 0, run.length - 1 do
+		local x, z = RoomGeometryShapes.position(grid, run.col + offset, run.row, CELL)
+		for _, side in ipairs({ -1, 1 }) do
+			local cframe = CFrame.new(x, Config.RippleSize.y / 2, z + side * Config.RippleSpacing / 2)
+			local rgb = color(Config.RippleRGB)
+			local ripple = PartFactory.makePart(folder, "Ripple", size, cframe, rgb, Enum.Material.Mud, nil, false)
+			ripple.CanQuery = false
+		end
+	end
+end
+
 local function buildSurfaces(folder: Folder, grid: any)
 	addRuns(grid, { floor = true, door = true }, function(run)
 		addRun(folder, "Floor", grid, run, -Config.FloorThickness, 0, Config.FloorRGB)
+	end)
+	addRuns(grid, { slow = true }, function(run)
+		addRun(folder, "SlowFloor", grid, run, -Config.FloorThickness, 0, Config.SlowRGB)
+		addRipples(folder, grid, run)
 	end)
 	addRuns(grid, { wall = true }, function(run)
 		addRun(folder, "Wall", grid, run, -Config.FloorThickness, Config.WallHeight, Config.WallRGB)
@@ -107,6 +125,8 @@ function RoomView.build(room: any): Folder
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = FOLDER_NAME
+	-- Set before parenting so it reaches players' devices with the folder.
+	folder:SetAttribute("RoomName", room.grid.name)
 	folder.Parent = Workspace
 
 	buildSurfaces(folder, room.grid)

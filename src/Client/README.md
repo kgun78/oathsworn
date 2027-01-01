@@ -14,6 +14,7 @@ Client-side isometric camera, input handling, and accessible HUD widgets.
   * `MovementInput.luau`: Sole input-acquisition module. Reads `WASD`/Arrow axis, Spacebar dodge (plus HUD Dodge bridge requests), RMB `CAST_Q`, and LMB/Touch pointer taps, emitting structured intent tables only (no raycasts or scene reads).
   * `DodgeRequestBridge.luau`: Stateless ModuleScript bridge that lets the HUD `DODGE` button request the movement input pipeline without duplicating dodge charges/timers; `MovementInput` subscribes and emits the same `DODGE` intent as Spacebar.
   * `DodgeStatusBridge.luau`: Shares dodge charges and recharge progress with the HUD for drawing only.
+  * `RoomWalkAdapter.luau`: In a drawn room, gives movement its paths (`StepConfig.steer`) and slow-ground speed.
   * `ClickMoveInput.luau`: Screen-point -> world-coordinate raycast translation with cached `RaycastParams` (pure input-to-geometry math).
   * `TargetingAdapter.luau`: Thin Roblox adapter over Core `TargetingResolver`—reads world enemy hits, applies movement commands, and forwards `TARGET_SELECT` / `PRIMARY_ATTACK` intents.
   * `MovementIndicatorAdapter.luau`: Shows move destinations and chased enemies using the `WorldIndicators/` views.
@@ -25,7 +26,7 @@ Client-side isometric camera, input handling, and accessible HUD widgets.
   * `Effects/BubbleFillView.luau`: Circular bottom-to-top fill; `HudBubbleRulesMapper.luau` feeds its Core rules.
 * **`WorldIndicators/`:** `SelectionDiamondView`, `MoveMarkerView`, and their shared `IndicatorPartView`.
 
-* **`TestMenu.client.luau` -> `DevMenu/`:** Studio-only test menu (`TestMenuPanel`, `MenuRowComponent`); plain buttons for mouse and touch.
+* **`TestMenu.client.luau` -> `DevMenu/`:** Studio-only test menu (`TestMenuPanel`, `MenuRowComponent`, `DropdownComponent`); plain buttons for mouse and touch.
 
 ## Reserved Feature Folders (README placeholders, ROADMAP Slice 5.5 / Phase 0.1)
 * **`Panels/`:** Quest, character, and inventory panel composition roots (mobile + PC touch parity required).
