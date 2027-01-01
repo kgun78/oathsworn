@@ -70,11 +70,12 @@ Slice 7 — Server-Authoritative Dodge Invulnerability (i-frames)
 	• A configurable invulnerability window in Shared/Data/, applied when enemy telegraphs resolve.
 	• Headless tests for blocked damage, expiry and dodge spam.
 
-Slice 8 — Touch Movement & Real-Device Test
+Slice 8 — Touch Movement, Camera Turns & Real-Device Test
 
 • Goal: Make the game properly playable on phones and tablets.
 • Deliverables:
 	• Thumbstick Movement: The default Roblox thumbstick drives the hero through the same movement input as WASD, including dodge direction (https://github.com/kgun78/oathsworn/issues/2).
+	• Camera Turns: The isometric camera turns in 90° steps (Z / C on PC, two buttons on touch). WASD, thumbstick and dodge directions follow the view, walls between the camera and hero fade out, and ground telegraphs stay visible.
 	• Real-Device Test: Work through the tablet checklist in issue 2.
 
 Slice 9 — Labyrinth Layout: Rooms, Barriers & Checkpoint

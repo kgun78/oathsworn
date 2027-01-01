@@ -23,8 +23,26 @@ Numbers are starting points to tune in playtests.
 • A Waystone refills Vitality and Rally charges, but not while enemies are attacking.
 • A teammate's revive returns you at half Vitality with your current Rally charges; a checkpoint return is full.
 
-3. Still to Decide
+3. Camera (AGREED)
 
-• Run structure: length, what is random, difficulty levels.
+• The isometric camera turns in 90° steps, not freely: Z / C on PC, two buttons on touch.
+• Movement and dodge directions follow the view. Walls in the way fade; ground warnings stay visible.
+• Built in Slice 8. Rooms must look right from all four sides.
+
+4. Run Structure (AGREED except layout)
+
+• The Labyrinth takes 8–12 minutes: one linear path of three enemy rooms, then the Minotaur.
+• One difficulty for now; the dungeon format carries a difficulty field for later tiers.
+• The party is fixed at the start. A disconnected player can rejoin briefly; a solo player who quits starts over.
+• The boss room seals when the fight starts, bringing in any teammate still outside.
+
+Layout (PROPOSED)
+• Each run connects handcrafted room templates chosen by a server seed; themes re-skin them and each era has its own enemy list.
+• At first: start room, three rooms picked from a library of about six, a checkpoint, then a fixed boss room.
+• A player's first Labyrinth run uses a fixed layout.
+• Open: whether rooms are built in Roblox Studio or described as data.
+
+5. Still to Decide
+
 • Hub and trials: one Roblox place or several, and how players move between them.
 • Progression currencies: XP, Renown, Attunement, Coin, Materials, Seals and Charms.
