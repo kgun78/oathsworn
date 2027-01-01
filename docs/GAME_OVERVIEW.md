@@ -68,8 +68,8 @@ Oathsworn — Game Overview & Design Pillars
 	• Elite Affixes & Trial Sigils: Higher-tier Trials feature Champion enemies with randomized telegraphed affixes and craftable Trial Sigils (custom risk/reward run modifiers for scaling endgame loot).
 	• Hub Training Dummies & Wardrobe Transmog: Era Hubs include DPS/combat Training Dummies for testing respecs and multi-deity builds, plus a Wardrobe to apply unlocked Armament visuals over equipped gear.
 • Handcrafted Trial Arenas & Seeded Encounter Variety:
-	• Curated Isometric Geometry: Trials take place in handcrafted, multi-stage arenas designed for clean isometric sightlines, reliable click-to-move raycasting, and crisp telegraph readability on both PC and Mobile.
-	• Dynamic Run Variety: While arena layouts and the final Trial Boss remain curated, each run uses a deterministic server seed to randomize trash-mob packs, Elite Affixes, environmental hazards, and mid-trial Mini-Bosses—keeping repeat runs fresh without procedural pathfinding bugs.
+	• Room-Template Layouts: Each run connects handcrafted room templates chosen by a server seed, designed for clean isometric sightlines and readable telegraphs on PC and Mobile.
+	• Dynamic Run Variety: While room templates and the final Trial Boss are handcrafted, each run's server seed also randomizes trash-mob packs, Elite Affixes, environmental hazards, and mid-trial Mini-Bosses—keeping repeat runs fresh with layouts checked by automated tests.
 
 7. Persistent Progression, Multiplayer & Economy Rules
 

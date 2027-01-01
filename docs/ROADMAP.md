@@ -4,7 +4,7 @@ Oathsworn — Comprehensive Game & Technical Roadmap
 Strategy: Core Dungeon Mechanics → Look & Sound → Saving & Gear → Hub & Systems → Pantheon Climb
 
 1. Core Dungeon Mechanics (Slices 7–12): Make the Cretan Labyrinth play well with placeholder shapes—server-authoritative dodge, touch movement, rooms, enemies, revives and a reusable data-driven dungeon format.
-2. Look & Sound (Slices 13–14): Fit Hero & Minotaur animations to the timings set in Phase A, then add music, 3D combat SFX and the settings drawer.
+2. Look & Sound (Slices 13–14.5): Fit Hero & Minotaur animations to the timings set in Phase A, then add music, 3D combat SFX, the settings drawer and environment art.
 3. Saving & Gear (Slices 15–17): A basic saved profile, then items that change the hero's appearance, then escape rewards.
 4. Hub & Shop (Slices 18–21): The Sanctuary Hub with Hermes and Hestia, Hephaestus's Forge, the shop and co-op parties.
 5. Progression Systems (Slices 22–23): The reusable Oath Skill Tree engine (starting with Hermes), Quests/Bounties, Achievements, Inventory/Vault, Gear Reforging and trading.
@@ -80,10 +80,12 @@ Slice 8 — Touch Movement, Camera Turns & Real-Device Test
 
 Slice 9 — Labyrinth Layout: Rooms, Barriers & Checkpoint
 
-• Goal: Expand TestArena into the handcrafted Cretan Labyrinth.
+• Goal: Expand TestArena into the Cretan Labyrinth, built from room templates.
 • Deliverables:
-	• Handcrafted Labyrinth Geometry (src/Server/Worlds/): Connected stone corridors and courtyards with clear isometric sightlines.
-	• Encounter Flow: 3–4 enemy packs, progression barriers that open when each pack is cleared, server-seeded spawns and a mid-run Waystone checkpoint.
+	• Room Templates (src/Shared/Data/): Base shapes (square, rectangle, L) and about eight combat room variations plus start, checkpoint and boss rooms, written as text maps with melee/ranged spots. Room data holds a list of flat levels, starting with one.
+	• Layout Generator & Pathing (src/Shared/Core/): Seeded room connection, reachability checks and enemy pathing around walls, verified by Lune tests.
+	• World Builder (src/Server/Worlds/): Builds the rooms in the theme's materials, with clear isometric sightlines.
+	• Encounter Flow: Three combat rooms, doors that open when each pack is cleared and a Waystone checkpoint before the boss. Rules are in docs/DUNGEON_DESIGN.md.
 
 Slice 10 — Enemy Archetypes
 
@@ -126,6 +128,14 @@ Slice 14 — Dungeon Audio, Settings Drawer & Polish
 	• Settings Drawer: UIScale (80%–130%), keybind display and Music / SFX / VO volume sliders, wired to Shared/Data/Ui/.
 	• Slam Flicker: Fix the one-time screen flicker on the first Minotaur slam (https://github.com/kgun78/oathsworn/issues/1).
 	• Labyrinth Exit Dialogue: A brief scripted encounter where Hermes acknowledges the escape and opens the path to the Sanctuary Hub.
+
+Slice 14.5 — Environment Art
+
+• Goal: The Labyrinth must not look blocky. Text maps still decide collision and gameplay.
+• Deliverables:
+	• Theme Kit: Modelled wall, corner, floor and prop pieces with variants. Models have to be made or sourced, and free models checked for unwanted scripts.
+	• Builder Dressing (src/Server/Worlds/): Pieces chosen by their surroundings, plus seeded decoration that never blocks movement or hides ground warnings.
+	• Lighting and atmosphere for the theme, checked for performance on a real tablet.
 
 Phase C — Saving & Gear
 

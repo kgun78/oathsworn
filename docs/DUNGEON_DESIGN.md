@@ -36,11 +36,42 @@ Numbers are starting points to tune in playtests.
 • The party is fixed at the start. A disconnected player can rejoin briefly; a solo player who quits starts over.
 • The boss room seals when the fight starts, bringing in any teammate still outside.
 
-Layout (PROPOSED)
-• Each run connects handcrafted room templates chosen by a server seed; themes re-skin them and each era has its own enemy list.
-• At first: start room, three rooms picked from a library of about six, a checkpoint, then a fixed boss room.
+Layout (AGREED)
+• Each run connects room templates chosen by a server seed; themes re-skin them and each era has its own enemy list.
+• Order: start room, three rooms drawn without repeats from about eight, a checkpoint, then a fixed boss room.
+• One path: it may bend, never branches or overlaps. Rooms can be rotated.
 • A player's first Labyrinth run uses a fixed layout.
-• Open: whether rooms are built in Roblox Studio or described as data.
+• Rooms are rotated or mirrored when a run starts, never during play.
+• Doorways share one width and may sit on any straight outer wall; unused ones are walled up.
+• Doors stay barred until the room's enemies are defeated.
+• Rooms are written as text maps in Layer 1 data, and the game builds them:
+	# wall, . floor, D doorway, M melee spot, R ranged spot, blank = outside the room
+• Enemies path around walls, using the same map.
+• Automated checks: doorways line up and every spawn is reachable.
+• Later decoration can be added by hand in Studio without changing the maps.
+
+Shapes & Room Variations (AGREED)
+• A shape sets the outline, size and allowed doorways. A room is one data file that names a shape and adds walls, obstacles and spawn spots; tests reject rooms that break their shape.
+• Shapes: square (small 40×40, medium 60×60, large 80×80 studs), rectangle (short, long) and L (medium, large). One map character is 4 studs.
+• Rotation and mirroring give every orientation from one drawing.
+• Rooms mark melee or ranged spots and the era's enemy list picks who appears. A set piece may name a specific enemy.
+• Enemies around a blind corner do not attack until they can see a hero.
+• A room can define extra letters for enemies, obstacles and interactive objects, and link them (a lever opens a gate). Behaviour lives in code, once per object type.
+• Objects needing exact positions go in a list beside the map.
+• The map is the gameplay skeleton; themes and decoration supply the look.
+• LATER: support maps drawn in Tiled (mapeditor.org, free), converted to the same room data, so rooms can be painted with a mouse.
+
+Height (AGREED)
+• Room data is a list of levels, each a flat text map. Every room starts with one.
+• Ladders and stairs move heroes between levels, and may arrive after the first rooms.
+• No fighting across heights, jumping or slopes. Drops beyond walkways can be scenery, and pits block movement.
+
+Look (GOAL: dungeons must not look blocky)
+• The grid decides collision and gameplay only; it is never what the player sees as-is.
+• A theme kit supplies modelled wall, corner, floor and prop pieces, with variants so neighbours differ.
+• The builder picks pieces by their surroundings and scatters decoration that never blocks movement or hides ground warnings.
+• Lighting and atmosphere finish each theme.
+• The kit's 3D pieces have to be made or sourced.
 
 5. Still to Decide
 
