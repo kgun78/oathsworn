@@ -61,8 +61,24 @@ Build one vertical spine up the ladder before expanding into sibling deities:
 
 Phase A — Core Dungeon Mechanics
 
-Build order: the first step of Slice 9 comes before Slice 7—the room map format, one-room builder and Studio test menu, so rooms can be drawn and walked. Room sizes stay provisional until three rooms have been tried.
+Build Order to the First Dungeon
 
+Slice numbers describe the work; these steps say what gets built when. Room sizes stay provisional until three rooms have been tried.
+
+1. Test menu and one room (part of Slice 9): room map reader with tests, one-room builder, Studio test menu, and removing enemies when switching rooms.
+2. A few rooms (Slice 9): square, rectangle and L shapes, and one walkable grid built from the room map.
+3. New enemies (Slices 10 and 7): roles (melee, ranged), pathing, line of sight, aimed attacks, and the server-side dodge with per-hero values.
+4. First dungeon (rest of Slice 9, Slices 11 and 12): connected rooms, one-way doors, revives, rest points and the trial format.
+
+Touch movement and camera turns (Slice 8) follow the first dungeon, so testing is on PC until then.
+
+Code Changes the Design Needs (found by reading the code)
+• One shared encounter: all enemies spawn at startup and cannot be removed. Each room must wake, reset and clear separately (steps 1 and 4).
+• Nothing knows about walls: enemy movement, attacks in both directions and click-to-move all use the walkable grid, built once (steps 2 and 3).
+• Attacks aim from the attacker only: a ranged enemy cannot place a circle on a hero (step 3).
+• Dodge runs only on the client: the server must decide protection (step 3).
+• All heroes share one set of rules: charges, recharge and Boons need values per hero (step 3).
+• WASD follows the world, not the screen, so W moves diagonally (Slice 8).
 
 Slice 7 — Server-Authoritative Dodge Invulnerability (i-frames)
 

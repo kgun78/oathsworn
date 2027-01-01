@@ -86,10 +86,11 @@ Sizes (PROVISIONAL until the first three rooms have been walked)
 | Shape | Map size | Starting enemy count |
 |---|---|---|
 | Square small / medium / large | 15×15 / 20×20 / 25×25 | 3 / 5 / 7 |
-| Rectangle short / long | 15×20 / 15×30 | |
-| L medium / large | fits 20×20 / 25×25, arms at least 8 wide | |
+| Rectangle short / long | 15×20 / 15×30 | 4 / 6 |
+| L medium / large | fits 20×20 / 25×25, arms at least 8 wide | 5 / 7 |
 
-• The Minotaur room is large (25×25).
+• The Minotaur room is large (25×25). Start and rest rooms are small squares (15×15).
+• A start room has one H; the builder places the rest of the party around it.
 
 Legend (reserved letters)
 | Letter | Meaning |
