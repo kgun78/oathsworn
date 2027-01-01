@@ -69,6 +69,7 @@ Slice 7 — Server-Authoritative Dodge Invulnerability (i-frames)
 	• A DODGE intent validated on the server (charges and recharge tracked in Shared/Core/), so a client cannot grant itself invulnerability.
 	• A configurable invulnerability window in Shared/Data/, applied when enemy telegraphs resolve.
 	• Headless tests for blocked damage, expiry and dodge spam.
+	• Align the code with docs/DUNGEON_DESIGN.md: 1 starting dodge and Rally charge, with charges and recharge read per hero so favor can raise them later.
 
 Slice 8 — Touch Movement, Camera Turns & Real-Device Test
 
@@ -85,6 +86,7 @@ Slice 9 — Labyrinth Layout: Rooms, Barriers & Checkpoint
 	• Room Templates (src/Shared/Data/): Base shapes (square, rectangle, L) and about eight combat room variations plus start, checkpoint and boss rooms, written as text maps with melee/ranged spots. Room data holds a list of flat levels, starting with one.
 	• Layout Generator & Pathing (src/Shared/Core/): Seeded room connection, reachability checks and enemy pathing around walls, verified by Lune tests.
 	• World Builder (src/Server/Worlds/): Builds the rooms in the theme's materials, with clear isometric sightlines.
+	• Studio Test Menu: Play opens a Studio-only menu to load one room (later a dungeon or the hub). Rules are in docs/DUNGEON_DESIGN.md.
 	• Encounter Flow: Three combat rooms, doors that open when each pack is cleared and a rest point (Sacred Flame) with a banked rest before the boss. Rules are in docs/DUNGEON_DESIGN.md.
 
 Slice 9 also aligns the code with the naming rule:

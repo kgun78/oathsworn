@@ -15,13 +15,26 @@ Numbers are starting points to tune in playtests.
 • A failed run restarts the dungeon. You keep what you picked up but get no completion reward.
 • A spectator gets the completion reward only if they took part in the final boss fight.
 
-2. Dodge & Healing (PROPOSED, not yet confirmed)
+2. Dodge & Healing (AGREED)
 
+• Heroes start with 1 dodge charge and 1 Rally charge. Try a 4-second dodge recharge first.
 • A dodge protects for 0.4 seconds from its start, against all enemy damage.
-• Dodging passes through enemies.
-• Rally is the only carried heal; there is no separate flask. Hestia upgrades it.
-• Refilling happens by resting (section 5), which replaces the earlier Waystone rule.
-• A teammate's revive returns you at half Vitality with your current Rally charges; a checkpoint return is full.
+• Dodging through enemies is earned, not basic. Until then, enemies must not be able to fully surround a hero.
+• Rally is the only carried heal; there is no separate flask.
+• Refilling happens by resting (section 5).
+• A teammate's revive returns you at half Vitality with your current Rally charges; a rest point return is full.
+
+Favor: gifts from the gods (AGREED)
+• Completing a god's trials earns permanent upgrades (more charges, faster recharge) and passive abilities.
+• Passives are slotted by choice, with a limited number of slots (number to be decided). Nothing earned is ever lost.
+• Each further trial can add another passive.
+• Passives are swapped in the hub. Swapping when resting is still to be decided; allowing it would make the hub choice matter less.
+• A slotted passive is called a Boon (label can change).
+• Slots: 1 after escaping the Labyrinth, 2 after the other two Tier 0 trials, 3 after Tier 2.
+• Each Boon has three ranks, earned on harder versions of that god's trial.
+• Equipment and crests can further enhance Boons, but only a Boon that has been earned and is slotted (details with items, Slice 16).
+• Examples: Hermes: second dodge, faster dodge recharge, dodge through enemies. Hestia: second Rally, faster Rally recharge, Rally heals the group (and gives a solo hero something too).
+• Charges, recharge times and passives come from each hero's saved data, not fixed settings.
 
 3. Camera (AGREED)
 
@@ -105,9 +118,14 @@ Agreed
 
 PROPOSED, not yet confirmed
 • The party leader picks a trial, everyone gets a Ready prompt, and only the leader needs it unlocked.
-• A Studio-only setting starts in the hub, a trial or a single room, with a fixed seed.
 • A "Run again" button on the reward screen.
 • The trial server checks party and trial details itself and never trusts data sent by a player's device.
+
+Testing in Studio (AGREED)
+• Pressing Play shows an on-screen test menu, not a settings file: Room, Dungeon or Hub; a room picker; a seed; enemy and invincible toggles.
+• The menu can be reopened while playing. It starts with Room only, and gains Dungeon and Hub as they exist.
+• Studio only: the server ignores its requests in a published game.
+• Editing a room's map needs Stop and Play to reload. Remembering the last choice can wait for saving (Slice 15).
 
 8. Still to Decide
 
