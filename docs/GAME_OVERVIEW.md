@@ -59,9 +59,9 @@ Oathsworn — Game Overview & Design Pillars
 	• Optional Acceleration: Paid options may accelerate progression (e.g., Renown/XP boosters, Material/loot-drop convenience boosts, or extra saved build/loadout slots) without granting exclusive combat power.
 	• Cosmetic Packs: Optional cosmetic bundles (alternate armor skins, weapon slash trails, custom deity VFX, and hub titles) provide visual expression without affecting combat stats.
 • Deterministic, Skill-First Isometric Combat:
-	• Controls: Simultaneous PC (WASD + smart click-to-move/chase, LMB 3-hit combo, RMB/Q Surge, E/R Oath abilities, Space 2-charge Dodge, F Rally) and Mobile (virtual thumbstick, tap-to-target/move, and bottom-right circular Thumb Arc buttons).
+	• Controls: Simultaneous PC (WASD + smart click-to-move/chase, LMB 3-hit combo, RMB or hold ATK for Surge, Q/E/R Oath abilities, Space 2-charge Dodge, F Rally) and Mobile (virtual thumbstick, tap-to-target/move, and bottom-right circular Thumb Arc buttons).
 	• Resources: Vitality (health, restored via Rally charges and Waystones), Fervor (built via primary hits, spent on Surge/abilities), and 2-Charge Dodge (granting server-authoritative i-frames).
-	• Mythic Trial Rules: Parties share 3 Falls (revives), with each revive applying a Burden stack (-10% max Vitality for the trial).
+	• Mythic Trial Rules: Each player has 3 Falls (revives) of their own, with each revive applying a Burden stack (-10% max Vitality for the trial). See DUNGEON_DESIGN.md.
 	• Cross-Platform & Colorblind Accessibility: No mouse-hover-only mechanics; every enemy telegraph and HUD timer pairs color with distinct geometric ground shapes, icons, or numeric counters.
 • ARPG Build Depth & Endgame Replayability:
 	• Rarity Tiers, Deity Sets & Crest Words: Armaments scale from Common to Mythic Relics and multi-piece Deity Sets, while socketing specific Crest combinations awakens build-defining Oath Words (inspired by Diablo 2 Runewords).
@@ -85,7 +85,7 @@ Oathsworn — Game Overview & Design Pillars
 • Place Architecture & Party Teleportation (TeleportService): 
     • Shared social Era Hubs and instanced 1–4 player Trials run as dedicated Roblox Places (or reserved servers via TeleportService), passing party membership and selected Trial/Sigil parameters securely with server-side validation on arrival.
 • Graceful Disconnect Handling: 
-    • If a party member disconnects mid-Trial, the server scales remaining encounter health cleanly without consuming a shared party Fall and allows a brief rejoin window.
+    • If a party member disconnects mid-Trial, the server scales remaining encounter health cleanly without consuming a Fall and allows a brief rejoin window.
 
 8. Character Rigs, Equipment Visuals & Animation Pipeline
 
@@ -113,17 +113,7 @@ Oathsworn is structured around modular Mythological Eras so new pantheons plug i
 • Era 1 — Greek Mythos (Launch): Hub: the Sanctuary; Deities: the 4-tier ladder in section 3, from Hermes to Zeus.
 • Future Eras (Norse, Egyptian, Japanese, etc.): Each new mythos adds a data pack under src/Shared/Data/Eras/, new Deity Oath trees, enemy behaviors under src/Shared/Core/Behaviors/, and hub/trial worlds under src/Server/Worlds/ while reusing the exact same combat, skill-tree, quest, forging, and persistence systems.
 
-11. Character Rigs, Equipment Visuals & Animation Pipeline
-
-• Decoupled Simulation vs. Presentation: Combat hit windows, movement speeds, and enemy telegraphs are driven 100% by deterministic Layer 2 timers and server state—never by KeyframeReached or animation length—so hit registration stays fair and deterministic across PC and Mobile.
-• Player Avatar Equipment & Attachments:
-	• Player R15 avatars dynamically attach equipped Armaments (weapons and armor pieces) and active Cosmetic Skins via standard Roblox Accessory / Motor6D attachment points (RightGripAttachment, torso/shoulder/helm mounts) driven by server-replicated loadout state.
-• Enemy Rigs & Boss Visuals:
-	• Placeholder geometric rigs (built by EnemyView) will transition to custom-rigged R15/skinned enemy models with attached weapons, telegraphed ground/weapon indicators, and state-driven hit reactions.
-• Animation & VFX Controller (Client Layer 3):
-	• Dedicated client presentation controllers map deterministic movement and combat states (IDLE, RUN, DODGE, COMBO_1/2/3, CAST_Q/E/R, RALLY, TELEGRAPH, SLAM, DEFEATED) to Roblox AnimationTrack playback, weapon slash trails, hitstop/camera impulses, and deity-themed VFX—with asset IDs stored in Layer 1 config tables (src/Shared/Data/).
-
-12. Technical & Architectural Principles (AGENTS.md)
+11. Technical & Architectural Principles (AGENTS.md)
 
 • Strict 3-Layer Separation:
 	• Layer 1 (src/Shared/Data/): Pure primitive configuration tables (ArenaConfig, CombatConfig, MovementConfig, Ui/, Telegraphs/, Glossary, Eras/) with zero Roblox engine dependencies.

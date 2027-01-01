@@ -1,0 +1,30 @@
+Oathsworn — Dungeon Rules
+
+Decisions about how a trial plays, so the dungeon slices (7–12) are built once.
+Numbers are starting points to tune in playtests.
+
+1. Defeat & Revives (AGREED)
+
+• Each player has 3 revives of their own, solo or in a party.
+• A teammate can revive you where you fell; that uses one of your revives, not theirs.
+• With no teammate reviving you, you return at the last checkpoint. Cleared rooms stay cleared.
+• Burden: each revive takes 10% off that player's maximum Vitality for the run.
+• Out of revives: you spectate. Others carry on, and enemy health scales down as it does for a disconnect.
+• The run fails only when nobody is standing and nobody has a revive left.
+• Mini-bosses and final bosses reset to full health if nobody is left standing, and keep their damage while anyone is still fighting.
+• A failed run restarts the dungeon. You keep what you picked up but get no completion reward.
+• A spectator gets the completion reward only if they took part in the final boss fight.
+
+2. Dodge & Healing (PROPOSED, not yet confirmed)
+
+• A dodge protects for 0.4 seconds from its start, against all enemy damage.
+• Dodging passes through enemies.
+• Rally is the only carried heal; there is no separate flask. Hestia upgrades it.
+• A Waystone refills Vitality and Rally charges, but not while enemies are attacking.
+• A teammate's revive returns you at half Vitality with your current Rally charges; a checkpoint return is full.
+
+3. Still to Decide
+
+• Run structure: length, what is random, difficulty levels.
+• Hub and trials: one Roblox place or several, and how players move between them.
+• Progression currencies: XP, Renown, Attunement, Coin, Materials, Seals and Charms.

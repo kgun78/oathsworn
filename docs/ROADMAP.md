@@ -95,7 +95,7 @@ Slice 11 — Revives, Failure & Victory
 
 • Goal: Make a run something that can be lost or won.
 • Deliverables:
-	• A 3-Fall revive counter with Burden stacks (-10% max Vitality per revive).
+	• 3 revives per player with Burden stacks (-10% max Vitality per revive). Rules are in docs/DUNGEON_DESIGN.md.
 	• Run failure, restart, and a victory state at the exit once the Minotaur falls.
 
 Slice 12 — Reusable Trial Dungeon Format
@@ -183,7 +183,7 @@ Slice 21 — Co-Op Parties & Trial Teleport
 • Goal: Let 1–4 players run trials together.
 • Deliverables:
 	• Party formation in the hub and server-validated TeleportService transfer into reserved trial servers.
-	• Shared 3-Fall counter, encounter health scaling, personal loot and graceful disconnect/rejoin handling.
+	• Teammate revives, spectating, encounter health scaling, personal loot and graceful disconnect/rejoin handling.
 
 Phase E — Core Progression Systems & Quests
 
