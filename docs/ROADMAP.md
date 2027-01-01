@@ -30,7 +30,7 @@ Progression is structured around mythic trials. Players overcome themed trials�
 Tier 0: The Foundation (Hub & Core Mechanics)
 Role: Establishes the central hub, fast travel, crafting and survivability loops before players challenge the major Olympians.
 • Hermes (Travel, Speed & Boundaries): Unlock trial is the Cretan Labyrinth (intro dungeon, Temple Minotaur). Unlocks the Herm Stones (TravelPoint: travel between hub and trials) and the Starter Oath (mobility/dash & Fervor flow).
-• Hestia (The Hearth & Sanctuary): Unlock trial is The Ashen Sanctum (hub hearth-lighting quest / mini-trial). Unlocks the Sanctuary Hearth: persistent hub upgrades, Rally / Ambrosia Flask capacity scaling and passive blessings.
+• Hestia (The Hearth & Sanctuary): Unlock trial is The Ashen Sanctum (hub hearth-lighting quest / mini-trial). Unlocks the Sanctuary Hearth: persistent hub upgrades, Rally upgrades, Boons and passive blessings.
 • Hephaestus (Forge, Fire & Craft): Unlock trial is the Foundry of Mount Etna (Talos / clockwork constructs). Unlocks the Forge: weapon and armor crafting, tier upgrades and the gear required to survive Tier 1+ trials.
 
 Tier 1: The Wilds & Hunt (Early Olympian Trials)
@@ -61,6 +61,8 @@ Build one vertical spine up the ladder before expanding into sibling deities:
 
 Phase A — Core Dungeon Mechanics
 
+Build order: the first step of Slice 9 comes before Slice 7—the room map format, one-room builder and Studio test menu, so rooms can be drawn and walked. Room sizes stay provisional until three rooms have been tried.
+
 
 Slice 7 — Server-Authoritative Dodge Invulnerability (i-frames)
 
@@ -79,15 +81,15 @@ Slice 8 — Touch Movement, Camera Turns & Real-Device Test
 	• Camera Turns: The isometric camera turns in 90° steps (Z / C on PC, two buttons on touch). WASD, thumbstick and dodge directions follow the view, walls between the camera and hero fade out, and ground telegraphs stay visible.
 	• Real-Device Test: Work through the tablet checklist in issue 2.
 
-Slice 9 — Labyrinth Layout: Rooms, Barriers & Checkpoint
+Slice 9 — Labyrinth Layout: Rooms, Doors & Rest Point
 
 • Goal: Expand TestArena into the Cretan Labyrinth, built from room templates.
 • Deliverables:
-	• Room Templates (src/Shared/Data/): Base shapes (square, rectangle, L) and about eight combat room variations plus start, checkpoint and boss rooms, written as text maps with melee/ranged spots. Room data holds a list of flat levels, starting with one.
+	• Room Templates (src/Shared/Data/): Base shapes (square, rectangle, L) and about eight combat room variations plus start, rest and boss rooms, written as text maps with melee/ranged spots. Room data holds a list of flat levels, starting with one.
 	• Layout Generator & Pathing (src/Shared/Core/): Seeded room connection, reachability checks and enemy pathing around walls, verified by Lune tests.
 	• World Builder (src/Server/Worlds/): Builds the rooms in the theme's materials, with clear isometric sightlines.
 	• Studio Test Menu: Play opens a Studio-only menu to load one room (later a dungeon or the hub). Rules are in docs/DUNGEON_DESIGN.md.
-	• Encounter Flow: Three combat rooms, doors that open when each pack is cleared and a rest point (Sacred Flame) with a banked rest before the boss. Rules are in docs/DUNGEON_DESIGN.md.
+	• Encounter Flow: Three combat rooms, one-way doors that clear when each pack is defeated and a rest point (Sacred Flame) with a banked rest before the boss. Rules are in docs/DUNGEON_DESIGN.md.
 
 Slice 9 also aligns the code with the naming rule:
 	• Rename Waystone identifiers (WaystoneService, WaystoneBuilder, ArenaConfig and CombatConfig keys, Glossary.Checkpoint, specs and READMEs) to RestPoint.
@@ -111,7 +113,7 @@ Slice 12 — Reusable Trial Dungeon Format
 
 • Goal: Codify the Labyrinth into a data-driven Trial Dungeon Blueprint (TrialDefinition) while it is still fresh.
 • Deliverables:
-	• Declarative Trial Schema (src/Shared/Data/Trials/): Room sequence, enemy packs, boss and checkpoints (CretanLabyrinth.luau as Template #1), with optional fields for music/lighting theme, level/gear gates and reward tables filled by later slices.
+	• Declarative Trial Schema (src/Shared/Data/Trials/): Room sequence, enemy packs, boss and rest points (CretanLabyrinth.luau as Template #1), with optional fields for music/lighting theme, level/gear gates and reward tables filled by later slices.
 
 Phase B — Look & Sound
 
@@ -168,6 +170,14 @@ Slice 17 — Escape Rewards
 • Deliverables:
 	• Trial Completion & Reward Summary: Post-run screen granting the Hermes unlock (Herm Stones; Starter Oath recorded now, its abilities arrive in Slice 22), XP, Coin, Materials and starter gear.
 
+Slice 17.5 — Favor: Upgrades & Boons
+
+• Goal: Completing a god's trials changes how the hero plays. Rules are in docs/DUNGEON_DESIGN.md.
+• Deliverables:
+	• Permanent upgrades (charges, recharge) and slotted Boons with three ranks, defined in Shared/Data/ and computed in Shared/Core/.
+	• Saved on the profile, with Boon slots swapped in the hub (a Studio test option until the hub exists).
+	• Hermes Boons first (dodge through enemies), then Hestia's with her trial.
+
 Phase D — The Sanctuary Hub, Forge, Shop & Co-Op
 
 
@@ -178,7 +188,7 @@ Slice 18 — Sanctuary Hub, Hermes's Herm Stone & Hestia's Hearth
 	• Title Screen & Hub Flow: Title/synopsis entry → Cretan Labyrinth intro → Sanctuary Hub with Training Dummies, Quest Board and Tier 0 NPC stations.
 	• Hermes (Herm Stone): TravelPoint UI to launch unlocked Trials and view level/gear requirements for locked ones.
 	• The Ashen Sanctum: A short hearth-lighting quest that unlocks Hestia.
-	• Hestia (The Sanctuary Hearth): Spend Materials/Coin to upgrade Rally / Ambrosia Flask charges and potency and unlock persistent blessings.
+	• Hestia (The Sanctuary Hearth): Spend Materials/Coin to upgrade the hearth and unlock persistent blessings. Rally upgrades and Boons are earned from trials (Slice 17.5).
 
 Slice 19 — Hephaestus's Foundry Trial & The Forge
 
@@ -200,7 +210,7 @@ Slice 21 — Co-Op Parties & Trial Teleport
 • Goal: Let 1–4 players run trials together.
 • Deliverables:
 	• Party formation in the hub and server-validated TeleportService transfer into reserved trial servers.
-	• Teammate revives, spectating, encounter health scaling, personal loot and graceful disconnect/rejoin handling.
+	• Downed state and teammate saves, spectating, encounter health scaling, personal loot and graceful disconnect/rejoin handling.
 
 Phase E — Core Progression Systems & Quests
 

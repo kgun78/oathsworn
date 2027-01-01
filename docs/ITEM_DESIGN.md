@@ -1,6 +1,6 @@
 Oathsworn — Items, Loot & Appearance (DRAFT for discussion)
 
-Status: a proposal, not yet agreed. Nothing here is built, and the roadmap has not been changed to match.
+Status: a proposal; only the avatar choice (section 2) is agreed. Nothing here is built.
 All numbers are starting points to tune in playtests.
 
 1. Goals

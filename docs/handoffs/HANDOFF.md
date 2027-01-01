@@ -27,7 +27,7 @@ Last updated: 2026-12-31
 
 3. Next Task
 
-Start Phase A in docs/ROADMAP.md: Slice 7 (server-side dodge invulnerability), then Slice 8 (thumbstick movement, camera turns and the tablet test). Dungeon rules are in docs/DUNGEON_DESIGN.md. Do not forget the Waystone to RestPoint rename listed under Slice 9. Ask for a plan first and approve it before any files change.
+Start with the first step of Slice 9 in docs/ROADMAP.md: the room map format, a one-room builder and the Studio test menu. Then Slice 7 (dodge) and Slice 8 (thumbstick, camera turns, tablet test). Dungeon rules are in docs/DUNGEON_DESIGN.md. Do not forget the Waystone to RestPoint rename listed under Slice 9. Ask for a plan first and approve it before any files change.
 
 4. Known Issues and Gaps
 
