@@ -20,4 +20,18 @@ function CombatResults.fail(action: string, reason: string): CombatTypes.ActionR
 	}
 end
 
+-- An action that worked but dealt and healed nothing.
+function CombatResults.succeed(action: string): CombatTypes.ActionResult
+	return {
+		success = true,
+		action = action,
+		reason = nil,
+		damageDealt = 0,
+		healingDone = 0,
+		fervorDelta = 0,
+		comboStepExecuted = nil,
+		rallyChargeRestored = false,
+	}
+end
+
 return CombatResults

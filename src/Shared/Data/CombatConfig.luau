@@ -10,7 +10,7 @@ local CombatConfig = {
 	StartingFervor = 35, -- Start with enough Fervor to cast Q right away during testing
 
 	-- Charge-Based Heal: Rally (replaces potion spam)
-	MaxRallyCharges = 2,
+	MaxRallyCharges = 1,
 	RallyHealPercent = 0.35, -- Restores 35% of MaxVitality per charge (70 Vitality)
 	RallyCooldownSeconds = 1.5, -- Brief internal cooldown between Rally uses
 	RallyDamageRechargeGoal = 200, -- Dealing 200 total damage in combat restores 1 spent Rally charge

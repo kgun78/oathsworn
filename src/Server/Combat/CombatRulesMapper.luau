@@ -6,11 +6,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local CombatConfig = require(Shared.Data.CombatConfig)
+local MovementConfig = require(Shared.Data.MovementConfig)
 local CombatController = require(Shared.Core.CombatController)
 
 local CombatRulesMapper = {}
 
--- Maps global CombatConfig constants into a typed CombatRules contract.
+-- Maps global CombatConfig and dodge constants into a typed CombatRules contract.
 function CombatRulesMapper.getCombatRules(): CombatController.CombatRules
 	return {
 		maxVitality = CombatConfig.MaxVitality,
@@ -30,6 +31,10 @@ function CombatRulesMapper.getCombatRules(): CombatController.CombatRules
 		staticSurgeCooldown = CombatConfig.StaticSurgeCooldown,
 		staticSurgeRange = CombatConfig.StaticSurgeRange,
 		staticSurgeBaseDamage = CombatConfig.StaticSurgeBaseDamage,
+		maxDodgeCharges = MovementConfig.MaxDodgeCharges,
+		dodgeRechargeSeconds = MovementConfig.DodgeRechargeSeconds,
+		dodgeProtectionSeconds = MovementConfig.DodgeProtectionSeconds,
+		dodgeGraceSeconds = MovementConfig.DodgeGraceSeconds,
 	}
 end
 

@@ -15,11 +15,14 @@ local MovementConfig = {
 	RouteReachDistance = 1, -- How close counts as reaching a turn in a path
 	RouteReplanDistance = 4, -- A jump this big since the last frame means the path is out of date
 
-	-- 2-Charge Dodge Roll/Dash settings
-	MaxDodgeCharges = 2, -- Total dodge charges stored at once
-	DodgeRechargeSeconds = 6.0, -- Seconds required to recover 1 spent dodge charge
-	DodgeSpeed = 48, -- Burst movement speed during an active dodge
+	-- Dodge dash. The player's device moves the hero; the server uses the same charges to
+	-- decide protection. See docs/DUNGEON_DESIGN.md.
+	MaxDodgeCharges = 1, -- Total dodge charges stored at once
+	DodgeRechargeSeconds = 4.0, -- Seconds required to recover 1 spent dodge charge
+	DodgeSpeed = 60, -- Burst movement speed during an active dodge; with the duration, about 13 studs
 	DodgeDuration = 0.22, -- How long (in seconds) the dodge burst lasts
+	DodgeProtectionSeconds = 0.4, -- Immune to damage for this long from the start of a dodge
+	DodgeGraceSeconds = 0.1, -- The server accepts a dodge this much before its charge is due
 
 	-- Locked 45-degree Isometric Camera settings
 	CameraPitchDegrees = 45, -- Downward tilt angle of the camera (45 degrees = classic isometric pitch)

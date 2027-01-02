@@ -18,6 +18,7 @@ local Glossary = {
 	SurgeAbility = "Surge",
 	Hold = "Hold",
 	Dodge = "Dodge",
+	Dodged = "Dodged",
 	PrimaryAttack = "ATK",
 
 	-- Combat feedback fragments (composed with numbers/icons in thin presentation helpers)

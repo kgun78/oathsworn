@@ -69,6 +69,9 @@ function EncounterStateStore.resetPlayerOnSpawn(
 	playerState.vitality = playerState.maxVitality or combatRules.maxVitality
 	playerState.rallyCharges = playerState.maxRallyCharges or combatRules.maxRallyCharges
 	playerState.rallyCooldownRemaining = 0
+	playerState.dodgeCharges = playerState.maxDodgeCharges or combatRules.maxDodgeCharges
+	playerState.dodgeRechargeTimer = 0
+	playerState.dodgeProtectionRemaining = 0
 	state.playerTargets[playerKey] = nil
 	return playerState
 end

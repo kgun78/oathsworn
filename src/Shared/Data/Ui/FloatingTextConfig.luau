@@ -22,6 +22,7 @@ local FloatingTextConfig = {
 		PrimaryDamageRGB = { r = 255, g = 225, b = 110 },
 		HealingRGB = { r = 90, g = 240, b = 130 },
 		RallyChargeRGB = { r = 255, g = 210, b = 80 },
+		DodgedRGB = { r = 225, g = 230, b = 245 },
 	},
 }
 

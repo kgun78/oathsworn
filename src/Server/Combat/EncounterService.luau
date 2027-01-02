@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local CombatController = require(Shared.Core.CombatController)
 local EnemyController = require(Shared.Core.EnemyController)
+local CombatIntents = require(Shared.Core.CombatIntents)
+local CombatResults = require(Shared.Core.CombatResults)
 local CombatRulesMapper = require(script.Parent.CombatRulesMapper)
 local EncounterStateAdapter = require(script.Parent.EncounterStateAdapter)
 local IntentRouter = require(script.Parent.IntentRouter)
@@ -155,7 +157,7 @@ function EncounterService.stepEnemies(self: EncounterService, dt: number, living
 		end
 	end
 end
--- Damages every living player standing inside the enemy's telegraph at impact.
+-- Damages every living player inside the enemy's telegraph at impact, unless dodging.
 function EncounterService.strikePlayers(
 	self: EncounterService,
 	entry: any,
@@ -166,7 +168,12 @@ function EncounterService.strikePlayers(
 		return
 	end
 	for _, playerEntry in ipairs(livingPlayers) do
-		if EnemyController.isInsideTelegraph(entry.state, playerEntry.pos, entry.rules) then
+		if not EnemyController.isInsideTelegraph(entry.state, playerEntry.pos, entry.rules) then
+			continue
+		end
+		if CombatController.isDodging(playerEntry.state) then
+			self:sendSnapshot(playerEntry.player, CombatResults.succeed(CombatIntents.DODGE), 0, nil)
+		else
 			playerEntry.state.vitality = math.max(0, playerEntry.state.vitality - damage)
 			playerEntry.humanoid.Health = playerEntry.state.vitality
 			self:sendSnapshot(playerEntry.player, nil, damage, nil)

@@ -71,6 +71,15 @@ local function resolveTarget(encounter: any, player: Player, intent: string, att
 	return target
 end
 
+-- A dodge needs no target, and the player's device has already moved the hero, so only a
+-- refusal is worth reporting.
+local function handleDodge(player: Player, state: CombatController.CombatState, rules: CombatController.CombatRules)
+	local result = CombatController.tryDodge(state, rules)
+	if not result.success then
+		warnRateLimited(player, result.action, tostring(result.reason))
+	end
+end
+
 -- Returns nil for an unknown intent, or an attack with nothing to hit.
 local function runAction(
 	state: CombatController.CombatState,
@@ -146,6 +155,10 @@ function IntentRouter.process(
 		return
 	end
 	if state.vitality <= 0 then
+		return
+	end
+	if intent == CombatIntents.DODGE then
+		handleDodge(player, state, combatRules)
 		return
 	end
 

@@ -31,6 +31,7 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **Dungeon layout:** `DungeonLayoutComposer` chains rooms from a seed, using `RoomTurnShapes` (quarter turns and mirror images) and `DungeonJoinRules` (doorways meeting, no overlap); `DungeonMapShapes` joins the result into one map.
 * **`MinQueue.luau`:** Lowest-score-first queue behind the path search.
 * **`SeededRandom.luau`:** Repeatable rolls and shuffles for layouts and enemy placement.
+* **`CombatDodge.luau`:** The server's dodge charges and protection window; `CombatController` re-exports it.
 * **`EncounterState.luau`:** Pure encounter-session store (player states, targets, enemy entries, last phases) with fallback defaults; adapted by `Server/Combat/EncounterStateAdapter.luau`.
 * **`Behaviors/TelegraphedStrikeBehavior.luau`:** Telegraph, windup and impact for any shape.
 

@@ -20,6 +20,11 @@ export type CombatState = {
 	comboResetTimer: number,
 	primaryCooldownRemaining: number,
 	qCooldownRemaining: number,
+	dodgeCharges: number,
+	maxDodgeCharges: number,
+	dodgeRechargeTimer: number, -- Seconds toward the next charge
+	dodgeRechargeDuration: number,
+	dodgeProtectionRemaining: number, -- Seconds of immunity left from the last dodge
 }
 
 export type ActionResult = {
@@ -51,6 +56,10 @@ export type CombatRules = {
 	staticSurgeBaseDamage: number,
 	staticSurgeRange: number,
 	staticSurgeCooldown: number,
+	maxDodgeCharges: number,
+	dodgeRechargeSeconds: number,
+	dodgeProtectionSeconds: number,
+	dodgeGraceSeconds: number,
 }
 
 return {}

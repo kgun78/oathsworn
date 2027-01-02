@@ -81,7 +81,7 @@ Code Changes the Design Needs (found by reading the code)
 • All heroes share one set of rules: charges, recharge and Boons need values per hero (step 4).
 • WASD follows the world, not the screen, so W moves diagonally (Slice 8).
 
-Slice 7 — Server-Authoritative Dodge Invulnerability (i-frames)
+Slice 7 — Server-Authoritative Dodge Invulnerability (i-frames) (BUILT, ahead of step 4)
 
 • Goal: A dodge briefly protects the hero from damage, decided by the server rather than the client.
 • Deliverables:

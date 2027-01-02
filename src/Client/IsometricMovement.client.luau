@@ -136,6 +136,8 @@ task.spawn(function()
 				-- A successful dodge cancels click-to-move/chase targets by design.
 				activeTargeter:hideMoveMarker()
 				activeTargeter:hideSelectionRing()
+				-- The server keeps its own count and decides whether this protects.
+				combatIntentRemote:FireServer(CombatIntents.DODGE)
 			end
 			return
 		end

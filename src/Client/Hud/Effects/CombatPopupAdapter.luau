@@ -42,9 +42,13 @@ local function popOverTarget(position: Vector3, result: any)
 	)
 end
 
--- Popups for a successful action: damage dealt, healing, and a restored Rally charge.
+-- Popups for a successful action: damage dealt, healing, a dodged hit and a restored
+-- Rally charge.
 local function popResult(player: Player, result: any, hitPosition: Vector3?)
-	if result.damageDealt > 0 and hitPosition then
+	-- The server reports a dodge only when it saved the hero from a hit.
+	if result.action == CombatIntents.DODGE then
+		popOverHero(player, Glossary.Dodged .. "!", COLORS.DodgedRGB)
+	elseif result.damageDealt > 0 and hitPosition then
 		popOverTarget(hitPosition, result)
 	elseif result.healingDone > 0 then
 		local text = string.format("+%d %s", result.healingDone, Glossary.Health)
