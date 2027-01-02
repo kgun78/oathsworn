@@ -32,7 +32,7 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
   * `DungeonRulesMapper.luau`: Maps content data into `Core` rules.
   * `EnemySpawner.luau`: Composes the active dungeon from a logged seed and registers its enemies.
   * `EnemyView.luau`: Builds and animates any enemy from its definition.
-  * `TelegraphViews/`: Circle and line ground markers with icon and text labels.
+  * `TelegraphViews/`: Ground markers with icon and text labels (`CircleTelegraphView`, `LineTelegraphView`, sharing `TelegraphMarkerView`).
 
 * **Studio test menu (`Dev/`, started by `CombatServer`):**
   * `DevMenuService.luau`: Creates the menu remote in Studio only and validates requests.

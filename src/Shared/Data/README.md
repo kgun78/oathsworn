@@ -3,9 +3,9 @@
 **Current Files:**
 - `StatConfig.luau` — Canonical stat keys (`MaxVitality`, `MaxFervor`, `AttackPower`, `AbilityPower`, `Armor`, `MoveSpeed`, `CooldownHaste`, `CritChance`) matching `docs/GAME_OVERVIEW.md`; typed contract stub only until stat formulas land.
 - `AudioConfig.luau` — Audio cue key registry (telegraphs, abilities, UI); cues are always paired with visual cues, never color-alone signals.
-- `MovementConfig.luau` — Global walk speed, ground/enemy stop thresholds (`StopThreshold`, `DefaultStopThreshold`, `EnemyStopRangeRatio`), 2-charge dodge, 45° isometric camera settings, default camera FOV, hero turn lerp sharpness, and camera focus height offset (`CameraFocusHeightOffset`).
-- `Ui/` — `UiTheme` (colors, fonts, icons), `HudLayoutConfig`, `ThumbArcConfig`, `FloatingTextConfig`, `WorldIndicatorConfig`.
-- `Telegraphs/` — one file per telegraph (shape, size, warning time, colors, icon).
+- `MovementConfig.luau` — Global walk speed, ground/enemy stop thresholds (`StopThreshold`, `DefaultStopThreshold`, `EnemyStopRangeRatio`), dodge charges, speed and protection time, 45° isometric camera settings, default camera FOV, hero turn lerp sharpness, and camera focus height offset (`CameraFocusHeightOffset`).
+- `Ui/` — `UiTheme` (colors, fonts, icons), `HudLayoutConfig`, `ThumbArcConfig`, `FloatingTextConfig`, `WorldIndicatorConfig`, `KeyBindingPanelConfig`.
+- `Telegraphs/` — one file per telegraph (shape, size, warning time, colors, icon): `CircleSlamTelegraph` and `LineStrikeTelegraph`.
 - `DungeonConfig.luau` — active era and dungeon.
 - `Rooms/` — one text map per room; `RoomShapeConfig.luau` holds the shapes and sizes (see `docs/ROOM_GUIDE.md`).
 - `KeyBindingConfig.luau` — rebindable keyboard actions, starting keys and reserved keys.

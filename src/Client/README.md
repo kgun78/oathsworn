@@ -23,7 +23,8 @@ Client-side isometric camera, input handling, and accessible HUD widgets.
   * `TargetingAdapter.luau`: Thin Roblox adapter over Core `TargetingResolver`—reads world enemy hits, applies movement commands, and forwards `TARGET_SELECT` / `PRIMARY_ATTACK` intents.
   * `MovementIndicatorAdapter.luau`: Shows move destinations and chased enemies using the `WorldIndicators/` views.
 * **`CombatHud.client.luau` -> `Hud/`:**
-  * `Components/`: reusable `Bar`, `Plate`, `Label`, `CircleButton`, and `ArcButton` building blocks.
+  * `Components/`: reusable building blocks (`BarComponent`, `PlateComponent`, `LabelComponent`, `CircleButtonComponent`, `ArcButtonComponent`).
+  * `UiStyle.luau`: Turns theme data into colors, strokes and rounded corners.
   * `Widgets/`: `HeroFrameWidget`, `TargetBarWidget`, `ThumbArcWidget`, and `AttackBubbleWidget` (ATK's tap, hold, hint and ready outline). The hero frame sits bottom-center and `HudPlacementMapper.luau` feeds the Core rule that keeps it clear of the arc. Fervor fills the ATK bubble, whose outline turns blue and thicker when a spender is affordable; Rally and Dodge fill by charges. Tapping ATK attacks at once and holding it casts Surge (`HoldPressAdapter.luau` feeds the Core `HoldPressController`; `Effects/HoldHintView.luau` shows "HOLD SURGE" when affordable); R or right-click also casts Surge on PC. Bound arc buttons: `PRIMARY` (the attack key or LMB), `DODGE`, `RALLY` (each shows the player's bound key). Reserved `OATH_I–III` (`OATH 1–3 [Q/E/V]`) render visibly disabled (`LOCKED` text tag) with no handlers and no enabled dead controls.
   * `Targeting/TargetSelector.luau`: Cyan diamond-frame 3D selection indicator with server target sync.
   * `Effects/FloatingTextView.luau`: World-space popups; `Effects/CombatPopupAdapter.luau` turns server snapshots into them.

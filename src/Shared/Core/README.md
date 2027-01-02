@@ -23,7 +23,7 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **`EncounterComposer.luau`:** Turns dungeon rules and a seed into enemy placements.
 * **`TelegraphShapes.luau`:** Circle and line placement and hit tests.
 * **`MovementController.luau`:** Movement entry point: per-frame step and camera lead.
-* **`MovementAutoWalk.luau` / `MovementDodge.luau`:** Click-to-move and enemy chase; the 2-charge dodge.
+* **`MovementAutoWalk.luau` / `MovementDodge.luau`:** Click-to-move and enemy chase; the dodge movement and its charges.
 * **`MovementTypes.luau`:** Movement contracts.
 * **`TargetingResolver.luau`:** Pure click/chase/arrive targeting state machine emitting structured resolution, movement, and intent commands; adapted by `Client/Movement/TargetingAdapter.luau`.
 * **Rooms:** `RoomMapParser` reads a text map; `RoomMapRules` is the one entry point that checks it, using `RoomShapeRules` (size and outline), `RoomEdgeRules` (walls and doorways) and `RoomPathRules` (reachability); `RoomGeometryShapes` places squares in the world.
