@@ -1,25 +1,20 @@
 --!strict
 -- Layer 3 (Server Domain Service - Thin Orchestrator):
 -- Coordinates encounter sessions by delegating state storage to EncounterState,
--- Waystone aura recovery to WaystoneService, and intent validation to IntentRouter.
+-- Waystone aura recovery to WaystoneService, enemy turns to EnemyStepService and
+-- intent validation to IntentRouter.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local CombatController = require(Shared.Core.CombatController)
 local EnemyController = require(Shared.Core.EnemyController)
-local CombatIntents = require(Shared.Core.CombatIntents)
-local CombatResults = require(Shared.Core.CombatResults)
 local CombatRulesMapper = require(script.Parent.CombatRulesMapper)
+local EnemyStepService = require(script.Parent.EnemyStepService)
 local EncounterStateAdapter = require(script.Parent.EncounterStateAdapter)
 local IntentRouter = require(script.Parent.IntentRouter)
 local SnapshotBuilder = require(script.Parent.SnapshotBuilder)
 local WaystoneService = require(script.Parent.WaystoneService)
 local Logger = require(script.Parent.Parent.Shared.Logger)
-type LivingPlayer = {
-	player: Player,
-	state: CombatController.CombatState,
-	pos: EnemyController.Vec2,
-	humanoid: Humanoid,
-}
+type LivingPlayer = EnemyStepService.LivingPlayer
 local EncounterService = {}
 EncounterService.__index = EncounterService
 -- Diagnostic tag for every EncounterService log line; keeps the greppable
@@ -130,55 +125,7 @@ function EncounterService.step(self: EncounterService, dt: number)
 			end
 		end
 	end
-	self:stepEnemies(dt, livingPlayers)
-end
--- Advances each enemy, syncs its rig, broadcasts phase changes, and resolves slam impacts.
-function EncounterService.stepEnemies(self: EncounterService, dt: number, livingPlayers: { LivingPlayer })
-	for id, entry in pairs(self.state.enemies) do
-		local nearestPos: EnemyController.Vec2? = nil
-		local nearestDist = math.huge
-		for _, playerEntry in ipairs(livingPlayers) do
-			local dist = EnemyController.distance2D(entry.state.pos, playerEntry.pos)
-			if dist < nearestDist then
-				nearestDist = dist
-				nearestPos = playerEntry.pos
-			end
-		end
-		local stepEvent = EnemyController.step(entry.state, dt, nearestPos, entry.rules)
-		entry.rig:sync(entry.state, stepEvent.telegraphProgress)
-		if entry.state.phase ~= self.state.lastPhases[id] then
-			self.state.lastPhases[id] = entry.state.phase
-			for player in pairs(self.state.playerStates) do
-				self:sendSnapshot(player, nil, 0, nil)
-			end
-		end
-		if stepEvent.telegraphImpacted then
-			self:strikePlayers(entry, stepEvent.damage, livingPlayers)
-		end
-	end
-end
--- Damages every living player inside the enemy's telegraph at impact, unless dodging.
-function EncounterService.strikePlayers(
-	self: EncounterService,
-	entry: any,
-	damage: number,
-	livingPlayers: { LivingPlayer }
-)
-	if self.isInvincible then
-		return
-	end
-	for _, playerEntry in ipairs(livingPlayers) do
-		if not EnemyController.isInsideTelegraph(entry.state, playerEntry.pos, entry.rules) then
-			continue
-		end
-		if CombatController.isDodging(playerEntry.state) then
-			self:sendSnapshot(playerEntry.player, CombatResults.succeed(CombatIntents.DODGE), 0, nil)
-		else
-			playerEntry.state.vitality = math.max(0, playerEntry.state.vitality - damage)
-			playerEntry.humanoid.Health = playerEntry.state.vitality
-			self:sendSnapshot(playerEntry.player, nil, damage, nil)
-		end
-	end
+	EnemyStepService.step(self, dt, livingPlayers)
 end
 -- Delegates incoming client intents to IntentRouter for validation and dispatch.
 function EncounterService.handleIntent(self: EncounterService, player: Player, intent: unknown, arg: unknown)

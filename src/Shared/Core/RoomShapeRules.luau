@@ -5,6 +5,8 @@
 local RoomMapParser = require("./RoomMapParser")
 
 type RoomGrid = RoomMapParser.RoomGrid
+export type Shape = { form: string, width: number, height: number, enemies: number }
+export type ShapeRules = { minArmSquares: number, shapes: { [string]: Shape } }
 
 local RoomShapeRules = {}
 
@@ -23,16 +25,16 @@ local function blankArea(grid: RoomGrid): (number, number, number, number, numbe
 	return count, minCol, maxCol, minRow, maxRow
 end
 
-local function rectangleProblem(grid: RoomGrid, shape: any): string?
-	local asDrawn = grid.width == shape.Width and grid.height == shape.Height
-	local turned = grid.width == shape.Height and grid.height == shape.Width
+local function rectangleProblem(grid: RoomGrid, shape: Shape): string?
+	local asDrawn = grid.width == shape.width and grid.height == shape.height
+	local turned = grid.width == shape.height and grid.height == shape.width
 	if not asDrawn and not turned then
 		return string.format(
 			"the map is %dx%d, but this shape is %dx%d",
 			grid.width,
 			grid.height,
-			shape.Width,
-			shape.Height
+			shape.width,
+			shape.height
 		)
 	end
 	if blankArea(grid) > 0 then
@@ -42,9 +44,9 @@ local function rectangleProblem(grid: RoomGrid, shape: any): string?
 end
 
 -- An L is a box with exactly one rectangular corner left blank.
-local function lProblem(grid: RoomGrid, shape: any, minArm: number): string?
-	if grid.width > shape.Width or grid.height > shape.Height then
-		return string.format("the map must fit inside %dx%d", shape.Width, shape.Height)
+local function lProblem(grid: RoomGrid, shape: Shape, minArm: number): string?
+	if grid.width > shape.width or grid.height > shape.height then
+		return string.format("the map must fit inside %dx%d", shape.width, shape.height)
 	end
 	local count, minCol, maxCol, minRow, maxRow = blankArea(grid)
 	local blankWidth, blankHeight = maxCol - minCol + 1, maxRow - minRow + 1
@@ -58,14 +60,14 @@ local function lProblem(grid: RoomGrid, shape: any, minArm: number): string?
 	return nil
 end
 
--- `config` is RoomShapeConfig. Returns a description of the problem, or nil.
-function RoomShapeRules.problem(grid: RoomGrid, shapeName: string, config: any): string?
-	local shape = config.Shapes[shapeName]
+-- Returns a description of the problem, or nil.
+function RoomShapeRules.problem(grid: RoomGrid, shapeName: string, rules: ShapeRules): string?
+	local shape = rules.shapes[shapeName]
 	if not shape then
 		return "unknown shape " .. tostring(shapeName)
 	end
-	if shape.Form == "L" then
-		return lProblem(grid, shape, config.MinArmSquares)
+	if shape.form == "L" then
+		return lProblem(grid, shape, rules.minArmSquares)
 	end
 	return rectangleProblem(grid, shape)
 end

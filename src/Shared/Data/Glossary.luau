@@ -19,6 +19,15 @@ local Glossary = {
 	Hold = "Hold",
 	Dodge = "Dodge",
 	Dodged = "Dodged",
+	MoveUp = "Move up",
+	MoveLeft = "Move left",
+	MoveDown = "Move down",
+	MoveRight = "Move right",
+	KeyBindings = "Keys",
+	Close = "Close",
+	PressAKey = "Press a key...",
+	KeyTaken = "That key is reserved",
+	ResetKeys = "Reset to default",
 	PrimaryAttack = "ATK",
 
 	-- Combat feedback fragments (composed with numbers/icons in thin presentation helpers)
@@ -30,13 +39,10 @@ local Glossary = {
 	LevelAbbreviation = "Lv.",
 
 	-- PC input hints displayed inside the mobile ThumbArc buttons for cross-platform parity
-	PrimaryAttackKey = "LMB",
-	SurgeKey = "RMB",
-	DodgeKey = "SPC",
+	PrimaryAttackMouse = "LMB", -- Keyboard keys come from the player's bindings
 	OathOneKey = "Q",
 	OathTwoKey = "E",
-	OathThreeKey = "R",
-	RallyKey = "F",
+	OathThreeKey = "V",
 
 	-- Party, progression, and economy nouns
 	RevivePool = "Falls",

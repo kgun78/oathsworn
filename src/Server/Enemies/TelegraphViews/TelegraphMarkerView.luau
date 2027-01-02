@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Glossary = require(ReplicatedStorage.Shared.Data.Glossary)
+local UiTheme = require(ReplicatedStorage.Shared.Data.Ui.UiTheme)
 
 local LABEL_WIDTH = 90
 local LABEL_HEIGHT = 40
@@ -46,7 +47,7 @@ function TelegraphMarkerView.createLabel(parent: Part, definition: any): TextLab
 	label.BackgroundTransparency = 1
 	label.TextColor3 = color(definition.LabelRGB)
 	label.TextStrokeTransparency = LABEL_OUTLINE
-	label.Font = Enum.Font.GothamBlack
+	label.Font = (Enum.Font :: any)[UiTheme.Fonts.Heavy]
 	label.TextSize = LABEL_TEXT_SIZE
 	label.Text = string.format("%s %s", definition.Icon, (Glossary :: any)[definition.LabelKey])
 	label.Visible = false

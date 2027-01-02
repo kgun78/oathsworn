@@ -5,7 +5,8 @@
 local RoomTurnShapes = require("../src/Shared/Core/RoomTurnShapes")
 local RoomShapeRules = require("../src/Shared/Core/RoomShapeRules")
 local RoomPathRules = require("../src/Shared/Core/RoomPathRules")
-local SHAPES = require("../src/Shared/Data/RoomShapeConfig")
+local SHAPES =
+	require("../src/Server/Worlds/Rooms/LayoutRulesMapper").shapes(require("../src/Shared/Data/RoomShapeConfig"))
 local Fixtures = require("./helpers/DungeonFixtures")
 
 local function assertTrue(cond: boolean, label: string)

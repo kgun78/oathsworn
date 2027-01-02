@@ -10,10 +10,13 @@ local DungeonLayoutComposer = require(Shared.Core.DungeonLayoutComposer)
 local DungeonMapShapes = require(Shared.Core.DungeonMapShapes)
 
 local RoomLoader = require(script.Parent.RoomLoader)
+local LayoutRulesMapper = require(script.Parent.LayoutRulesMapper)
 local Logger = require(script.Parent.Parent.Parent.Shared.Logger)
 
 export type Dungeon = { grid: any, doorways: { any } }
 export type Result = { ok: boolean, data: Dungeon?, seed: number?, message: string? }
+
+local LAYOUT_RULES = LayoutRulesMapper.layout(DungeonLayoutConfig)
 
 local DungeonLoader = {}
 
@@ -40,7 +43,7 @@ end
 function DungeonLoader.load(seed: number, partySize: number): Result
 	local rooms = library()
 	for attempt = 0, DungeonLayoutConfig.SeedRetries do
-		local layout = DungeonLayoutComposer.compose(rooms, seed + attempt, partySize, DungeonLayoutConfig).data
+		local layout = DungeonLayoutComposer.compose(rooms, seed + attempt, partySize, LAYOUT_RULES).data
 		if layout then
 			-- The joined map has no way outside, so there are no exits to block.
 			local dungeon = { grid = DungeonMapShapes.merge(layout), doorways = {} }

@@ -12,6 +12,9 @@ local CombatIntents = require(ReplicatedStorage.Shared.Core.CombatIntents)
 local HudLayoutConfig = require(ReplicatedStorage.Shared.Data.Ui.HudLayoutConfig)
 local DodgeRequestBridge = require(script.Parent.Movement.DodgeRequestBridge)
 local HudFolder = script.Parent.Hud
+local KeyRepeatAdapter = require(HudFolder.KeyRepeatAdapter)
+local KeyBindingStore = require(script.Parent.Input.KeyBindingStore)
+local KeyBindingPanel = require(script.Parent.Input.KeyBindingPanel)
 local CombatPopupAdapter = require(HudFolder.Effects.CombatPopupAdapter)
 local TargetSelector = require(HudFolder.Targeting.TargetSelector)
 local HeroFrameWidget = require(HudFolder.Widgets.HeroFrameWidget)
@@ -66,7 +69,25 @@ end, function()
 end)
 selector:start()
 
--- Escape deselects, LMB selects a target, F uses Rally. RMB lives in `Movement/MovementInput`.
+-- Attack and Surge act on the selected target, or the nearest enemy. Holding attack repeats.
+local function attackKey(): Enum.KeyCode
+	return KeyBindingStore.keyFor("Attack")
+end
+local sendAttack = sendIntent(CombatIntents.PRIMARY_ATTACK)
+KeyRepeatAdapter.new(attackKey, CombatConfig.AttackRepeatSeconds, function()
+	-- Holding a key while picking a new one must not attack.
+	if not KeyBindingStore.isCapturing() then
+		sendAttack()
+	end
+end):start()
+
+-- Keys can be rebound; touch players use the on-screen buttons instead.
+if UserInputService.KeyboardEnabled then
+	KeyBindingPanel.new(screenGui):start()
+end
+
+-- Escape deselects, LMB selects a target, and the Surge and Rally keys fire once per press.
+-- RMB lives in `Movement/MovementInput`.
 UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 	if input.KeyCode == Enum.KeyCode.Escape then
 		selector:clear()
@@ -77,7 +98,9 @@ UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: 
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		selector:trySelectAtScreenPos(input.Position)
-	elseif input.KeyCode == Enum.KeyCode.F then
+	elseif KeyBindingStore.matches(input, "Surge") then
+		combatIntentRemote:FireServer(CombatIntents.SURGE)
+	elseif KeyBindingStore.matches(input, "Rally") then
 		combatIntentRemote:FireServer(CombatIntents.RALLY)
 	end
 end)

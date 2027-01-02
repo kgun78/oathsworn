@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local CombatConfig = require(ReplicatedStorage.Shared.Data.CombatConfig)
 local EnemyController = require(ReplicatedStorage.Shared.Core.EnemyController)
 local CircleTelegraphView = require(script.Parent.TelegraphViews.CircleTelegraphView)
 local LineTelegraphView = require(script.Parent.TelegraphViews.LineTelegraphView)
@@ -80,7 +81,7 @@ function EnemyView.new(
 ): EnemyView
 	local model = Instance.new("Model")
 	model.Name = instanceId
-	model:SetAttribute("EnemyId", instanceId)
+	model:SetAttribute(CombatConfig.EnemyIdAttribute, instanceId)
 	local torso, crest = createBody(model, visual, rules.spawnPos)
 	model.PrimaryPart = torso
 	model.Parent = Workspace

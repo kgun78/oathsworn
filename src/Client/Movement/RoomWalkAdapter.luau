@@ -42,7 +42,7 @@ end
 -- Notices a room being built, swapped or removed, and drops any walk from the old one.
 local function refresh(self: RoomWalkAdapter, state: MovementController.MovementState)
 	local folder = Workspace:FindFirstChild(RoomBuildConfig.FolderName)
-	local map = folder and folder:FindFirstChild("WalkMap")
+	local map = folder and folder:FindFirstChild(RoomBuildConfig.WalkMapName)
 	-- The folder can arrive a moment before its map; look again next frame.
 	if folder == self.folder or (folder and not map) then
 		return

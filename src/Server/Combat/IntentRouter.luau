@@ -1,6 +1,6 @@
 --!strict
 -- Layer 3 (Server Domain Handler - Single Responsibility):
--- Validates incoming client combat/targeting intents and executes CombatController actions.
+-- Validates incoming client combat/targeting intents; ActionService carries out the actions.
 -- Clients send intent strings only; all range, cooldown, and resource checks happen here.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,9 +8,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local CombatController = require(Shared.Core.CombatController)
 local CombatIntents = require(Shared.Core.CombatIntents)
-local EnemyController = require(Shared.Core.EnemyController)
 local PersistenceConfig = require(Shared.Data.PersistenceConfig)
 
+local ActionService = require(script.Parent.ActionService)
 local EncounterStateAdapter = require(script.Parent.EncounterStateAdapter)
 local Logger = require(script.Parent.Parent.Shared.Logger)
 
@@ -57,20 +57,6 @@ local function handleTargeting(encounter: any, player: Player, intent: string, a
 	end
 end
 
--- The selected enemy; an attack with no selection picks and selects the nearest one.
-local function resolveTarget(encounter: any, player: Player, intent: string, attackerPos: any): any
-	local target = EncounterStateAdapter.getActiveTarget(encounter.state, player)
-	local isAttack = intent == CombatIntents.PRIMARY_ATTACK or intent == CombatIntents.SURGE
-	if target or not isAttack then
-		return target
-	end
-	target = EncounterStateAdapter.findNearestLivingEnemy(encounter.state, attackerPos)
-	if target then
-		EncounterStateAdapter.selectTarget(encounter.state, player, target.id)
-	end
-	return target
-end
-
 -- A dodge needs no target, and the player's device has already moved the hero, so only a
 -- refusal is worth reporting.
 local function handleDodge(player: Player, state: CombatController.CombatState, rules: CombatController.CombatRules)
@@ -78,54 +64,6 @@ local function handleDodge(player: Player, state: CombatController.CombatState, 
 	if not result.success then
 		warnRateLimited(player, result.action, tostring(result.reason))
 	end
-end
-
--- Returns nil for an unknown intent, or an attack with nothing to hit.
-local function runAction(
-	state: CombatController.CombatState,
-	intent: string,
-	attackerPos: any,
-	target: any,
-	combatRules: CombatController.CombatRules
-): CombatController.ActionResult?
-	if intent == CombatIntents.RALLY then
-		return CombatController.tryRally(state, combatRules)
-	end
-	if not target then
-		return nil
-	end
-	if intent == CombatIntents.PRIMARY_ATTACK then
-		return CombatController.tryPrimaryAttack(state, attackerPos, target.state.pos, combatRules)
-	elseif intent == CombatIntents.SURGE then
-		return CombatController.tryCastStaticSurge(state, attackerPos, target.state.pos, combatRules)
-	end
-	return nil
-end
-
-local function isActionIntent(intent: string): boolean
-	return intent == CombatIntents.PRIMARY_ATTACK or intent == CombatIntents.SURGE or intent == CombatIntents.RALLY
-end
-
--- Carries a successful result into the world; returns where a hit landed, if one did.
-local function applyResult(
-	result: CombatController.ActionResult,
-	vitality: number,
-	humanoid: Humanoid,
-	target: any
-): Vector3?
-	if not result.success then
-		return nil
-	end
-	if result.healingDone > 0 then
-		humanoid.Health = vitality
-	end
-	if result.damageDealt <= 0 or not target then
-		return nil
-	end
-	local hitPos = target.rig.primaryPart.Position
-	EnemyController.applyDamage(target.state, result.damageDealt, target.rules)
-	target.rig:flashHit()
-	return hitPos
 end
 
 -- Validates and routes a single player combat or targeting intent against the active encounter.
@@ -162,21 +100,19 @@ function IntentRouter.process(
 		return
 	end
 
-	local attackerPos = { x = root.Position.X, z = root.Position.Z }
-	local target = resolveTarget(encounter, player, intent, attackerPos)
-	local result = runAction(state, intent, attackerPos, target, combatRules)
-	if not result then
-		if not isActionIntent(intent) then
+	local outcome = ActionService.perform(encounter, player, intent, state, root, humanoid, combatRules)
+	if not outcome then
+		if not ActionService.handles(intent) then
 			warnRateLimited(player, intent, "UNKNOWN_INTENT")
 		end
 		return
 	end
 	-- Log rejected combat actions but still broadcast the failed result so the HUD updates.
+	local result = outcome.result
 	if not result.success then
 		warnRateLimited(player, result.action, tostring(result.reason))
 	end
-	local hitPos = applyResult(result, state.vitality, humanoid, target)
-	encounter:sendSnapshot(player, result, 0, hitPos)
+	encounter:sendSnapshot(player, result, 0, outcome.hitPos)
 end
 
 return IntentRouter

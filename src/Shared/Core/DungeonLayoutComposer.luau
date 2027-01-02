@@ -5,22 +5,58 @@
 -- selene: allow(incorrect_standard_library_use)
 local SeededRandom = require("./SeededRandom")
 -- selene: allow(incorrect_standard_library_use)
+local RoomMapParser = require("./RoomMapParser")
+-- selene: allow(incorrect_standard_library_use)
 local RoomTurnShapes = require("./RoomTurnShapes")
 -- selene: allow(incorrect_standard_library_use)
 local DungeonJoinRules = require("./DungeonJoinRules")
 
+type Spot = RoomMapParser.Spot
+type Room = RoomTurnShapes.Room
+type Doorway = RoomTurnShapes.Doorway
+type Join = DungeonJoinRules.Join
+
+export type LayoutRules = {
+	sequence: { string },
+	soloShapes: { string },
+	partyShapes: { string },
+	partyFrom: number,
+	maxPlacements: number,
+	maxRestarts: number,
+}
 -- A loaded room with the shape and kind its file names.
-export type Entry = { name: string, kind: string, shape: string, room: any }
+export type Entry = { name: string, kind: string, shape: string, room: Room }
 export type Placement = {
 	name: string,
 	turns: number,
 	mirrored: boolean,
-	room: any, -- The room after mirroring and turning
+	room: Room, -- The room after mirroring and turning
 	origin: DungeonJoinRules.Origin,
-	entry: { any }, -- Doorway squares to leave open, in the room's own columns and rows
-	exit: { any },
+	entry: { Spot }, -- Doorway squares to leave open, in the room's own columns and rows
+	exit: { Spot },
 }
 export type Result = { ok: boolean, code: string?, data: { Placement }?, message: string? }
+
+-- One way a room could be added: how it lies, where, and through which doorway.
+type Option = {
+	turns: number,
+	mirrored: boolean,
+	room: Room,
+	origin: DungeonJoinRules.Origin,
+	join: Join?,
+	door: Doorway?,
+}
+type Search = {
+	library: { Entry },
+	sequence: { string },
+	shapes: { string },
+	roll: SeededRandom.Roll,
+	tries: number, -- Placements left before starting over
+	chain: { Placement },
+	occupied: DungeonJoinRules.Occupied,
+	used: { [string]: boolean },
+	exit: Doorway?, -- The doorway the next room must meet
+}
 
 -- The eight ways a room can lie: four turns, each plain or mirrored.
 local ORIENTATIONS: { { turns: number, mirrored: boolean } } = {}
@@ -47,9 +83,9 @@ local function pool(library: { Entry }, kind: string, shapes: { string }): { Ent
 end
 
 -- Every way to put `item` after the last room: which way round, and which doorway leads in.
-local function options(search: any, item: Entry): { any }
+local function options(search: Search, item: Entry): { Option }
 	local previous: Placement? = search.chain[#search.chain]
-	local found = {}
+	local found: { Option } = {}
 	for _, way in ipairs(SeededRandom.shuffled(ORIENTATIONS, search.roll)) do
 		local turns, mirrored = way.turns, way.mirrored
 		local room = RoomTurnShapes.turn(item.room, turns, mirrored)
@@ -57,7 +93,7 @@ local function options(search: any, item: Entry): { any }
 			table.insert(found, { turns = turns, mirrored = mirrored, room = room, origin = { col = 0, row = 0 } })
 		else
 			for _, doorway in ipairs(room.doorways) do
-				local join = DungeonJoinRules.join(search.exit, previous.origin, doorway)
+				local join = DungeonJoinRules.join(search.exit :: Doorway, previous.origin, doorway)
 				if join then
 					table.insert(found, {
 						turns = turns,
@@ -74,10 +110,10 @@ local function options(search: any, item: Entry): { any }
 	return found
 end
 
-local extend: (search: any, step: number) -> boolean
+local extend: (search: Search, step: number) -> boolean
 
 -- Adds one option to the chain, then tries each of its other doorways as the way on.
-local function tryOption(search: any, step: number, item: Entry, option: any): boolean
+local function tryOption(search: Search, step: number, item: Entry, option: Option): boolean
 	if not DungeonJoinRules.fits(search.occupied, option.room.grid, option.origin) then
 		return false
 	end
@@ -115,7 +151,7 @@ local function tryOption(search: any, step: number, item: Entry, option: any): b
 	return false
 end
 
-function extend(search: any, step: number): boolean
+function extend(search: Search, step: number): boolean
 	local exit = search.exit
 	local candidates = pool(search.library, search.sequence[step], search.shapes)
 	for _, item in ipairs(SeededRandom.shuffled(candidates, search.roll)) do
@@ -134,17 +170,17 @@ function extend(search: any, step: number): boolean
 	return false
 end
 
--- `config` is DungeonLayoutConfig. The same library, seed and party size give the same result.
-function DungeonLayoutComposer.compose(library: { Entry }, seed: number, partySize: number, config: any): Result
-	local shapes = if partySize >= config.PartyFrom then config.PartyShapes else config.SoloShapes
+-- The same library, seed and party size give the same result.
+function DungeonLayoutComposer.compose(library: { Entry }, seed: number, partySize: number, rules: LayoutRules): Result
+	local shapes = if partySize >= rules.partyFrom then rules.partyShapes else rules.soloShapes
 	local roll = SeededRandom.new(seed)
-	for _ = 1, config.MaxRestarts do
-		local search = {
+	for _ = 1, rules.maxRestarts do
+		local search: Search = {
 			library = library,
-			sequence = config.Sequence,
+			sequence = rules.sequence,
 			shapes = shapes,
 			roll = roll,
-			tries = config.MaxPlacements,
+			tries = rules.maxPlacements,
 			chain = {},
 			occupied = {},
 			used = {},

@@ -14,7 +14,7 @@ Solo until parties arrive in Slice 21, but new dungeon code must handle more tha
 
 Completed Baseline (Slices 1–5.7 + 6.1 + 3-Layer Refactor)
 
-• Core Combat & Telegraphs: Primary 3-hit combo (LMB), Fervor Surge (RMB, or hold ATK on touch), charge-based Rally (F), click-to-target/smart chase, Waystone healing, and Temple Minotaur slam telegraphs.
+• Core Combat & Telegraphs: Primary 3-hit combo (LMB or F), Fervor Surge (RMB or R, or hold ATK on touch), charge-based Rally (G), click-to-target/smart chase, Waystone healing, and Temple Minotaur slam telegraphs.
 • Surge is a basic hero ability that belongs to no god, so Zeus's Oath remains a late reward.
 • Multi-Mythos Folder Scaffolding (Slice 5.5): Data, Core, Server and Client namespaces reserved. Domain models in Core/Models/ are typed placeholders.
 • Safe Boundaries (Slice 5.6): Tagged rate-limited Logger, xpcall heartbeat guards and the SafeStore DataStore retry wrapper. The { ok, code, data } envelope (ResultContract) is defined for the placeholder models; combat results still use success/reason.
@@ -237,11 +237,11 @@ Phase E — Core Progression Systems & Quests
 
 Slice 22 — Data-Driven Oath Skill Tree & Respecs (Starting With Hermes)
 
-• Goal: Establish the reusable Diablo-style Oath Skill Tree engine using Hermes's Starter Oath (active abilities Q, E, R, passive nodes, cross-skill synergies and frictionless respecs), so every later god plugs into the same schema.
+• Goal: Establish the reusable Diablo-style Oath Skill Tree engine using Hermes's Starter Oath (active abilities Q, E, V, passive nodes, cross-skill synergies and frictionless respecs), so every later god plugs into the same schema.
 • Deliverables:
 	• Layer 1 Oath Schema (src/Shared/Data/Oaths/HermesOath.luau): Tree nodes, point costs, synergy multipliers and ability tuning.
 	• Layer 2 Stat & Skill Engine (SkillTreeModel.luau, extending CharacterStatsModel.luau from Slice 16): Full base stats (MaxVitality, MaxFervor, AttackPower, AbilityPower, Armor, MoveSpeed, CooldownHaste, CritChance) + passive nodes + respec validation.
-	• Layer 3 Execution & UI: Server-validated CAST_E / CAST_R intents, Oath HUD bubble fills, client VFX and a Skill Tree & Respec panel.
+	• Layer 3 Execution & UI: Server-validated CAST_E / CAST_V intents, Oath HUD bubble fills, client VFX and a Skill Tree & Respec panel.
 
 Slice 23 — Quests, Achievements & Armament Reforging
 

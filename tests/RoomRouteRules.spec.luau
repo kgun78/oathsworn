@@ -5,7 +5,8 @@ local RoomMapRules = require("../src/Shared/Core/RoomMapRules")
 local RoomWalkRules = require("../src/Shared/Core/RoomWalkRules")
 local RoomRouteRules = require("../src/Shared/Core/RoomRouteRules")
 local MovementController = require("../src/Shared/Core/MovementController")
-local SHAPES = require("../src/Shared/Data/RoomShapeConfig")
+local SHAPES =
+	require("../src/Server/Worlds/Rooms/LayoutRulesMapper").shapes(require("../src/Shared/Data/RoomShapeConfig"))
 
 local SETTINGS = { radius = 1.5, slowCost = 1.67, reach = 1, replan = 4 }
 local FRAME = 1 / 30

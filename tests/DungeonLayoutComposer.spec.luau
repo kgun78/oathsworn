@@ -2,7 +2,8 @@
 -- Layer 2 unit tests: many seeds, solo and party, each give a full chain without repeats.
 
 local DungeonLayoutComposer = require("../src/Shared/Core/DungeonLayoutComposer")
-local CONFIG = require("../src/Shared/Data/DungeonLayoutConfig")
+local CONFIG =
+	require("../src/Server/Worlds/Rooms/LayoutRulesMapper").layout(require("../src/Shared/Data/DungeonLayoutConfig"))
 local Fixtures = require("./helpers/DungeonFixtures")
 
 local SEEDS = 60
@@ -39,7 +40,7 @@ local function testEverySeedGivesAFullDungeon()
 			local result = DungeonLayoutComposer.compose(LIBRARY, seed, party, CONFIG)
 			local layout =
 				assert(result.data, string.format("seed %d, party %d: %s", seed, party, tostring(result.message)))
-			assertTrue(#layout == #CONFIG.Sequence, "one room per step")
+			assertTrue(#layout == #CONFIG.sequence, "one room per step")
 			assertTrue(layout[1].name == "Start" and layout[#layout].name == "Boss", "starts and ends right")
 			local seen = {}
 			for index, placement in ipairs(layout) do

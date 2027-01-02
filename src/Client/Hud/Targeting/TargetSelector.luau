@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local CombatConfig = require(ReplicatedStorage.Shared.Data.CombatConfig)
 local WorldIndicatorConfig = require(ReplicatedStorage.Shared.Data.Ui.WorldIndicatorConfig)
 local SelectionDiamondView = require(script.Parent.Parent.Parent.WorldIndicators.SelectionDiamondView)
 
@@ -30,7 +31,7 @@ export type TargetSelector = typeof(setmetatable(
 local function findEnemyIdFromHit(hitInstance: Instance?): string?
 	local current: Instance? = hitInstance
 	while current and current ~= Workspace do
-		local enemyId = current:GetAttribute("EnemyId")
+		local enemyId = current:GetAttribute(CombatConfig.EnemyIdAttribute)
 		if typeof(enemyId) == "string" then
 			return enemyId
 		end

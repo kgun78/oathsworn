@@ -3,7 +3,8 @@
 
 local RoomMapParser = require("../src/Shared/Core/RoomMapParser")
 local RoomShapeRules = require("../src/Shared/Core/RoomShapeRules")
-local CONFIG = require("../src/Shared/Data/RoomShapeConfig")
+local CONFIG =
+	require("../src/Server/Worlds/Rooms/LayoutRulesMapper").shapes(require("../src/Shared/Data/RoomShapeConfig"))
 
 local function assertTrue(cond: boolean, label: string)
 	if not cond then

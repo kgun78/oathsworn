@@ -12,6 +12,7 @@ local HudLayoutConfig = require(Shared.Data.Ui.HudLayoutConfig)
 local ThumbArcConfig = require(Shared.Data.Ui.ThumbArcConfig)
 local UiTheme = require(Shared.Data.Ui.UiTheme)
 local HudBubbleController = require(Shared.Core.HudBubbleController)
+local KeyBindingStore = require(script.Parent.Parent.Parent.Input.KeyBindingStore)
 local DodgeStatusBridge = require(script.Parent.Parent.Parent.Movement.DodgeStatusBridge)
 local ArcButtonComponent = require(script.Parent.Parent.Components.ArcButtonComponent)
 local BubbleFillView = require(script.Parent.Parent.Effects.BubbleFillView)
@@ -73,6 +74,15 @@ local function render(self: ThumbArcWidget)
 	self.attack:setSpendReady(self.bubbles.isSpendReady)
 end
 
+-- Rewrites the buttons whose key the player can change.
+local function relabel(self: ThumbArcWidget, buttons: { [string]: TextButton })
+	self.attack:setLabel(ArcButtonComponent.textFor("PRIMARY", false))
+	for _, id in ipairs({ "DODGE", "RALLY" }) do
+		local label = buttons[id]:FindFirstChild("Label") :: TextLabel
+		label.Text = ArcButtonComponent.textFor(id, false)
+	end
+end
+
 function ThumbArcWidget.new(parent: ScreenGui, callbacks: ThumbArcCallbacks): ThumbArcWidget
 	local anchor = createAnchor(parent)
 	local buttons: { [string]: TextButton } = {}
@@ -94,6 +104,9 @@ function ThumbArcWidget.new(parent: ScreenGui, callbacks: ThumbArcCallbacks): Th
 	self.attack = AttackBubbleWidget.new(buttons.PRIMARY, callbacks.onPrimaryAttack, callbacks.onSurge)
 	self.attack:setFervor(CombatConfig.StartingFervor)
 	render(self)
+	KeyBindingStore.onChanged(function()
+		relabel(self, buttons)
+	end)
 	return self
 end
 

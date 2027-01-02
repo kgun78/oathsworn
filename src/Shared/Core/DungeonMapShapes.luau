@@ -37,9 +37,9 @@ local function copyRoom(map: RoomGrid, placement: Placement, shiftCol: number, s
 	end
 	for row = 1, grid.height do
 		for col = 1, grid.width do
-			local kind = grid.cells[row][col]
+			local kind: RoomMapParser.CellKind = grid.cells[row][col]
 			if kind == "door" and not open[col .. ":" .. row] then
-				kind = "wall"
+				kind = "wall" :: RoomMapParser.CellKind
 			end
 			if kind ~= "void" then
 				map.cells[row + shiftRow][col + shiftCol] = kind

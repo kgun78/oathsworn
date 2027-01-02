@@ -8,6 +8,7 @@
 - `Telegraphs/` — one file per telegraph (shape, size, warning time, colors, icon).
 - `DungeonConfig.luau` — active era and dungeon.
 - `Rooms/` — one text map per room; `RoomShapeConfig.luau` holds the shapes and sizes (see `docs/ROOM_GUIDE.md`).
+- `KeyBindingConfig.luau` — rebindable keyboard actions, starting keys and reserved keys.
 - `DungeonLayoutConfig.luau` — room order, shapes by party size and search limits.
 - `RoomBuildConfig.luau` — square size, wall heights and placeholder room colors.
 - `DevMenuConfig.luau` — the Studio-only test menu: on/off, text and layout.

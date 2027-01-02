@@ -7,6 +7,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local RoomShapeConfig = require(Shared.Data.RoomShapeConfig)
 local RoomMapRules = require(Shared.Core.RoomMapRules)
+local LayoutRulesMapper = require(script.Parent.LayoutRulesMapper)
+
+local SHAPE_RULES = LayoutRulesMapper.shapes(RoomShapeConfig)
 
 local RoomLoader = {}
 
@@ -20,7 +23,7 @@ function RoomLoader.load(name: string): RoomMapRules.Result
 	if not ran then
 		return { ok = false, message = name .. ": the file has a Luau error: " .. tostring(room) }
 	end
-	return RoomMapRules.load(name, room, RoomShapeConfig)
+	return RoomMapRules.load(name, room, SHAPE_RULES)
 end
 
 return RoomLoader

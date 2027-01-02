@@ -2,7 +2,8 @@
 -- Layer 2 unit tests: every rule that can reject a room, each by breaking one good room.
 
 local RoomMapRules = require("../src/Shared/Core/RoomMapRules")
-local CONFIG = require("../src/Shared/Data/RoomShapeConfig")
+local CONFIG =
+	require("../src/Server/Worlds/Rooms/LayoutRulesMapper").shapes(require("../src/Shared/Data/RoomShapeConfig"))
 
 local function assertTrue(cond: boolean, label: string)
 	if not cond then

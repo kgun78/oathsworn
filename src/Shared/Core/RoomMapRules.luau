@@ -42,8 +42,8 @@ local function contentProblem(grid: RoomGrid, kind: string, enemies: number): st
 	return nil
 end
 
--- `config` is RoomShapeConfig. The message always starts with the room's name.
-function RoomMapRules.load(name: string, room: any, config: any): Result
+-- The message always starts with the room's name.
+function RoomMapRules.load(name: string, room: any, rules: RoomShapeRules.ShapeRules): Result
 	local parsed = RoomMapParser.parse(name, room)
 	local grid = parsed.data
 	if not grid then
@@ -56,7 +56,7 @@ function RoomMapRules.load(name: string, room: any, config: any): Result
 	if not minDoorways then
 		return fail("Kind must be Combat, Rest, Start or Boss")
 	end
-	local shapeProblem = RoomShapeRules.problem(grid, room.Shape, config)
+	local shapeProblem = RoomShapeRules.problem(grid, room.Shape, rules)
 	if shapeProblem then
 		return fail(shapeProblem)
 	end
@@ -67,7 +67,7 @@ function RoomMapRules.load(name: string, room: any, config: any): Result
 	if #doorways < minDoorways then
 		return fail(string.format("a %s room needs at least %d doorways", room.Kind, minDoorways))
 	end
-	local problem = RoomPathRules.problem(grid) or contentProblem(grid, room.Kind, config.Shapes[room.Shape].Enemies)
+	local problem = RoomPathRules.problem(grid) or contentProblem(grid, room.Kind, rules.shapes[room.Shape].enemies)
 	if problem then
 		return fail(problem)
 	end

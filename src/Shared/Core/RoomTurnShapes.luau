@@ -10,7 +10,8 @@ local RoomEdgeRules = require("./RoomEdgeRules")
 local RoomMapRules = require("./RoomMapRules")
 
 type RoomGrid = RoomMapParser.RoomGrid
-type Room = RoomMapRules.Room
+export type Room = RoomMapRules.Room
+export type Doorway = RoomEdgeRules.Doorway
 
 local RoomTurnShapes = {}
 

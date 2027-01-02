@@ -40,7 +40,7 @@ local function readEnemyTarget(start: Instance?): (MovementController.Vec2?, str
 	while current and current ~= Workspace do
 		if current:IsA("Model") then
 			local primary = current.PrimaryPart
-			local enemyId = current:GetAttribute("EnemyId")
+			local enemyId = current:GetAttribute(CombatConfig.EnemyIdAttribute)
 			if primary and typeof(enemyId) == "string" then
 				return { x = primary.Position.X, z = primary.Position.Z }, enemyId
 			end

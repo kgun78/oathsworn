@@ -47,6 +47,10 @@ function AttackBubbleWidget.setFervor(self: AttackBubbleWidget, fervor: number)
 	self.hint:setShown(HudBubbleController.canSpend(fervor, { CombatConfig.StaticSurgeFervorCost }))
 end
 
+function AttackBubbleWidget.setLabel(self: AttackBubbleWidget, text: string)
+	self.hint:setIdleText(text)
+end
+
 function AttackBubbleWidget.step(self: AttackBubbleWidget, dt: number)
 	self.press:step(dt)
 end

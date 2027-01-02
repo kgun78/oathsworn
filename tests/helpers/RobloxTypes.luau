@@ -65,7 +65,9 @@ local function enumProxy()
 		__index = function(enums, category)
 			local items = setmetatable({}, {
 				__index = function(cached, item)
-					local entry = value("EnumItem", { Name = category .. "." .. item })
+					-- Key names match Roblox ("F"); other enums keep their category for readable checks.
+					local name = if category == "KeyCode" then item else category .. "." .. item
+					local entry = value("EnumItem", { Name = name })
 					rawset(cached, item, entry)
 					return entry
 				end,

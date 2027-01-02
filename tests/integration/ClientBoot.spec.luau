@@ -189,7 +189,34 @@ local function testAttackTapsAndHoldsForSurge()
 	assertTrue(string.find(label.Text, "HOLD") ~= nil, "Hint shows when affordable")
 end
 
+-- Choosing a key in the Keys panel moves the action to it and relabels its button.
+local function testKeysCanBeRebound()
+	local world, gui, remotes = newClientWorld()
+	local input = world.services.UserInputService
+	input.KeyboardEnabled = true
+	world.load("Client/CombatHud")
+	local hud = gui:FindFirstChild("OathswornCombatHud")
+	local panel = hud:FindFirstChild("KeyBindings")
+	local rally = hud:FindFirstChild("BottomRightThumbArc"):FindFirstChild("Btn_RALLY")
+	local sent = remotes:FindFirstChild("CombatIntent").Sent
+	local function key(name)
+		return { KeyCode = world.types.Enum.KeyCode[name], UserInputType = world.types.Enum.UserInputType.Keyboard }
+	end
+
+	panel:FindFirstChild("Key_Rally").Activated:Fire()
+	input.InputBegan:Fire(key("T"))
+	assertTrue(#sent == 0, "Choosing a key casts nothing")
+	input.InputEnded:Fire(key("T"))
+	assertTrue(string.find(rally:FindFirstChild("Label").Text, "[T]", 1, true) ~= nil, "Button shows the new key")
+
+	input.InputBegan:Fire(key("G"))
+	assertTrue(#sent == 0, "The old key does nothing")
+	input.InputBegan:Fire(key("T"))
+	assertTrue(#sent == 1 and sent[1][1] == "RALLY", "The new key rallies")
+end
+
 testHudRendersSnapshotAndPopups()
+testKeysCanBeRebound()
 testAttackTapsAndHoldsForSurge()
 testBubblesFollowSnapshotAndDodge()
 testHeroFrameStaysClearOfTheArc()

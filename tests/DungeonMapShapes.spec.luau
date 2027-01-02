@@ -5,7 +5,8 @@ local DungeonLayoutComposer = require("../src/Shared/Core/DungeonLayoutComposer"
 local DungeonMapShapes = require("../src/Shared/Core/DungeonMapShapes")
 local RoomPathRules = require("../src/Shared/Core/RoomPathRules")
 local RoomMapParser = require("../src/Shared/Core/RoomMapParser")
-local CONFIG = require("../src/Shared/Data/DungeonLayoutConfig")
+local CONFIG =
+	require("../src/Server/Worlds/Rooms/LayoutRulesMapper").layout(require("../src/Shared/Data/DungeonLayoutConfig"))
 local Fixtures = require("./helpers/DungeonFixtures")
 
 local SEEDS = 20

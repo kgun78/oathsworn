@@ -2,7 +2,8 @@
 -- Test helper: the real combat rooms plus plain start, rest and boss rooms, ready to chain.
 
 local RoomMapRules = require("../../src/Shared/Core/RoomMapRules")
-local SHAPES = require("../../src/Shared/Data/RoomShapeConfig")
+local SHAPES =
+	require("../../src/Server/Worlds/Rooms/LayoutRulesMapper").shapes(require("../../src/Shared/Data/RoomShapeConfig"))
 
 local COMBAT_ROOMS = {
 	"AgoraRoom",

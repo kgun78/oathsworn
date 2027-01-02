@@ -32,6 +32,8 @@ Deterministic, engine-agnostic gameplay simulation running on a 2D `(x, z)` plan
 * **`MinQueue.luau`:** Lowest-score-first queue behind the path search.
 * **`SeededRandom.luau`:** Repeatable rolls and shuffles for layouts and enemy placement.
 * **`CombatDodge.luau`:** The server's dodge charges and protection window; `CombatController` re-exports it.
+* **`KeyBindingController.luau`:** Which key does what; taking a used key swaps.
+* **`KeyRepeatController.luau`:** Paces a held key's repeats.
 * **`EncounterState.luau`:** Pure encounter-session store (player states, targets, enemy entries, last phases) with fallback defaults; adapted by `Server/Combat/EncounterStateAdapter.luau`.
 * **`Behaviors/TelegraphedStrikeBehavior.luau`:** Telegraph, windup and impact for any shape.
 

@@ -8,6 +8,7 @@ local Glossary = require(Shared.Data.Glossary)
 local ThumbArcConfig = require(Shared.Data.Ui.ThumbArcConfig)
 local UiTheme = require(Shared.Data.Ui.UiTheme)
 local CircleButtonComponent = require(script.Parent.CircleButtonComponent)
+local KeyBindingStore = require(script.Parent.Parent.Parent.Input.KeyBindingStore)
 
 -- Labels and key hints come from Glossary so renaming a term updates every button.
 local BUTTON_LABELS: { [string]: string } = {
@@ -19,20 +20,29 @@ local BUTTON_LABELS: { [string]: string } = {
 	RALLY = string.upper(Glossary.HealAbility),
 }
 
-local BUTTON_KEYS: { [string]: string } = {
-	PRIMARY = Glossary.PrimaryAttackKey,
-	DODGE = Glossary.DodgeKey,
+-- Rebindable buttons show the player's key; the Oath slots are not built yet.
+local BOUND_ACTIONS: { [string]: string } = { PRIMARY = "Attack", DODGE = "Dodge", RALLY = "Rally" }
+local OATH_KEYS: { [string]: string } = {
 	OATH_I = Glossary.OathOneKey,
 	OATH_II = Glossary.OathTwoKey,
 	OATH_III = Glossary.OathThreeKey,
-	RALLY = Glossary.RallyKey,
 }
+
+local function keyHint(id: string): string
+	local action = BOUND_ACTIONS[id]
+	if not action then
+		return OATH_KEYS[id] or id
+	end
+	local key = KeyBindingStore.nameFor(action)
+	-- The attack is on the left mouse button too.
+	return if id == "PRIMARY" then key .. "/" .. Glossary.PrimaryAttackMouse else key
+end
 
 local ArcButtonComponent = {}
 
 -- Reserved slots get an extra "LOCKED" line so disabled state is not color-only.
-local function buttonText(id: string, isReserved: boolean): string
-	local text = string.format("%s\n[%s]", BUTTON_LABELS[id] or id, BUTTON_KEYS[id] or id)
+function ArcButtonComponent.textFor(id: string, isReserved: boolean): string
+	local text = string.format("%s\n[%s]", BUTTON_LABELS[id] or id, keyHint(id))
 	return if isReserved then string.format("%s\n%s", text, Glossary.ReservedButtonTag) else text
 end
 
@@ -40,7 +50,7 @@ function ArcButtonComponent.new(anchor: GuiObject, def: any): TextButton
 	local sizes = UiTheme.TextSize
 	return CircleButtonComponent.new(anchor, {
 		name = "Btn_" .. def.id,
-		text = buttonText(def.id, def.reserved),
+		text = ArcButtonComponent.textFor(def.id, def.reserved),
 		diameter = if def.isPrimary then ThumbArcConfig.PrimaryButtonSize else ThumbArcConfig.SecondaryButtonSize,
 		position = UDim2.new(1, def.dx, 1, def.dy),
 		textSize = if def.reserved then sizes.Tiny elseif def.isPrimary then sizes.ButtonLarge else sizes.Small,

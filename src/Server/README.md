@@ -19,11 +19,13 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
   * `TempleLighting.luau`: Applies golden-hour `Lighting`, `Atmosphere`, `BloomEffect`, and `ColorCorrectionEffect` values sourced from `ArenaConfig`.
 * **`CombatServer.server.luau` → `Combat/`:**
   * `CombatRulesMapper.luau`: Maps `CombatConfig` into `Core` rule structs.
-  * `EncounterService.luau`: Thin orchestrator (≤130 lines) that wires player sessions, enemy registration, heartbeat stepping, snapshot broadcasts, and intent dispatch.
+  * `EncounterService.luau`: Orchestrator that wires player sessions, enemy registration, the heartbeat, snapshot broadcasts and intent dispatch.
+  * `EnemyStepService.luau`: One heartbeat of enemy behaviour and the hits their attacks land.
   * `EncounterStateAdapter.luau`: Thin Roblox `Player`-keyed adapter over Core `EncounterState`.
   * `SnapshotBuilder.luau`: Builds authoritative HUD/combat feedback payloads from encounter state without firing remotes.
   * `WaystoneService.luau`: Applies Sanctuary Waystone recovery ticks using `CombatConfig.WaystoneHealPerSecond` and `ArenaConfig` aura bounds.
-  * `IntentRouter.luau`: Validates all five client intents and dispatches them through `CombatController` / `EnemyController`; logs rejected payloads at a rate-limited cadence.
+  * `IntentRouter.luau`: Validates client intents and routes them; handles targeting and dodge, and logs rejected payloads at a rate-limited cadence.
+  * `ActionService.luau`: Carries out attacks, Surge and Rally and applies the results.
   * `RemoteRegistry.luau`: Creates the shared `Remotes` folder and combat `RemoteEvent`s using `CombatConfig` names.
 * **`CombatServer.server.luau` → `Enemies/`:**
   * `ContentLoader.luau`: Loads and validates enemy, telegraph and dungeon files.
@@ -36,7 +38,7 @@ Authoritative server composition roots and domain adapters bridging Roblox Servi
   * `DevMenuService.luau`: Creates the menu remote in Studio only and validates requests.
   * `TestSceneService.luau`: Swaps between the courtyard and a room, clearing enemies.
   * `HeroPlacer.luau`: Moves heroes to the scene's start.
-* **`Worlds/Rooms/`:** `RoomLoader.luau` (reads and checks a room file), `DungeonLoader.luau` (chains every room from a seed) and `RoomView.luau` (builds parts for a room or dungeon).
+* **`Worlds/Rooms/`:** `RoomLoader.luau` (reads and checks a room file), `DungeonLoader.luau` (chains every room from a seed) `RoomView.luau` (builds parts for a room or dungeon) and `LayoutRulesMapper.luau` (room shape and layout tables into `Core/` rules).
 
 ## Reserved Feature Folders (README placeholders, ROADMAP Slice 5.5 / Phase 0.1)
 * **`Persistence/`:**

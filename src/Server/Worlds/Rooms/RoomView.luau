@@ -128,7 +128,7 @@ function RoomView.build(room: any): Folder
 	folder.Name = FOLDER_NAME
 	-- The map players' devices use for paths; added before parenting so both arrive together.
 	local walkMap = Instance.new("StringValue")
-	walkMap.Name = "WalkMap"
+	walkMap.Name = Config.WalkMapName
 	walkMap.Value = table.concat(RoomMapParser.rows(room.grid), "\n")
 	walkMap.Parent = folder
 	folder.Parent = Workspace

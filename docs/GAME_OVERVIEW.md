@@ -59,7 +59,7 @@ Oathsworn — Game Overview & Design Pillars
 	• Optional Acceleration: Paid options may accelerate progression (e.g., Renown/XP boosters, Material/loot-drop convenience boosts, or extra saved build/loadout slots) without granting exclusive combat power.
 	• Cosmetic Packs: Optional cosmetic bundles (alternate armor skins, weapon slash trails, custom deity VFX, and hub titles) provide visual expression without affecting combat stats.
 • Deterministic, Skill-First Isometric Combat:
-	• Controls: Simultaneous PC (WASD + smart click-to-move/chase, LMB 3-hit combo, RMB or hold ATK for Surge, Q/E/R Oath abilities, Space Dodge, F Rally) and Mobile (virtual thumbstick, tap-to-target/move, and bottom-right circular Thumb Arc buttons). The isometric camera turns in 90° steps.
+	• Controls: Simultaneous PC (WASD + smart click-to-move/chase, LMB or hold F for the 3-hit combo, RMB, R or hold ATK for Surge, Q/E/V Oath abilities, Space Dodge, G Rally; keyboard keys can be rebound in the Keys panel) and Mobile (virtual thumbstick, tap-to-target/move, and bottom-right circular Thumb Arc buttons). The isometric camera turns in 90° steps.
 	• Resources: Vitality (health, restored via Rally charges and rest points), Fervor (built via primary hits, spent on Surge/abilities), and charge-based Dodge (granting server-authoritative i-frames). Heroes start with 1 Dodge and 1 Rally charge and earn more.
 	• Mythic Trial Rules: Each player has 3 Falls (revives) of their own, with each revive applying a Burden stack (-10% max Vitality for the trial). See DUNGEON_DESIGN.md.
 	• Cross-Platform & Colorblind Accessibility: No mouse-hover-only mechanics; every enemy telegraph and HUD timer pairs color with distinct geometric ground shapes, icons, or numeric counters.
@@ -74,7 +74,7 @@ Oathsworn — Game Overview & Design Pillars
 7. Persistent Progression, Multiplayer & Economy Rules
 
 • Cross-Session Persistence (DataStore):
-	• Persists Permanently: Onboarding/Labyrinth completion flag, unlocked Mythological Eras, sworn Deity Oaths, earned skill points & per-deity tree allocations, saved Build Loadouts (active Q/E/R bar + passive mix + gear preset), Renown & Attunement ranks, forged Armaments & Crests, active/completed Quests & Bounties, lifetime Achievements & Titles, currencies (Coin, Seals, Materials, Charms), and unlocked Cosmetics.
+	• Persists Permanently: Onboarding/Labyrinth completion flag, unlocked Mythological Eras, sworn Deity Oaths, earned skill points & per-deity tree allocations, saved Build Loadouts (active Q/E/V bar + passive mix + gear preset), Renown & Attunement ranks, forged Armaments & Crests, active/completed Quests & Bounties, lifetime Achievements & Titles, currencies (Coin, Seals, Materials, Charms), and unlocked Cosmetics.
 	• Resets Per Trial / Session: Current Vitality, Fervor, Rally & Dodge charges, and active Mythic Trial Falls / Burden stacks.
 	• Save Reliability: All DataStore reads/writes run strictly on the server inside pcall wrappers with session-locking/versioning and batched saves (on player leave and major milestones like completing a Trial, quest step, or reforging).
 • Multiplayer & PvE Scope:

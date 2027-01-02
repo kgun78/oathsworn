@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 
 local ArenaConfig = require(ReplicatedStorage.Shared.Data.ArenaConfig)
 local Glossary = require(ReplicatedStorage.Shared.Data.Glossary)
+local UiTheme = require(ReplicatedStorage.Shared.Data.Ui.UiTheme)
 -- Shared anchored-Part helper keeps smoothing/collision defaults identical across builders.
 local PartFactory = require(script.Parent.PartFactory)
 local makePart = PartFactory.makePart
@@ -87,7 +88,7 @@ local function addBanner(core: BasePart)
 	label.BackgroundTransparency = 1
 	label.TextColor3 = WAYSTONE_LABEL
 	label.TextStrokeTransparency = WAYSTONE.BannerTextStrokeTransparency
-	label.Font = Enum.Font.GothamBold
+	label.Font = (Enum.Font :: any)[UiTheme.Fonts.Bold]
 	label.TextSize = WAYSTONE.BannerTextSize
 	-- Banner words come from Glossary (SocialHub + Checkpoint); the decorative stars stay here.
 	label.Text = string.format("✦ %s %s ✦", Glossary.SocialHub, Glossary.Checkpoint)

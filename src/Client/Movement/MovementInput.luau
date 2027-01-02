@@ -1,7 +1,7 @@
 --!strict
 -- Layer 3 (Client Input Acquisition - Single Responsibility):
--- Sole keyboard/pointer acquisition module for hero movement. Reads WASD/Arrow keys into a
--- planar (x, z) axis and emits structured intent tables for Spacebar dodge (plus HUD/touch
+-- Sole keyboard/pointer acquisition module for hero movement. Reads the bound movement keys (or
+-- arrows) into a planar (x, z) axis and emits structured intent tables for Spacebar dodge (plus HUD/touch
 -- Dodge requests arriving through `DodgeRequestBridge`), Right-Click Fervor Surge
 -- (`CAST_Q`), and Left-Click/Touch pointer taps. Performs no raycasts and reads no scene
 -- state so PC and mobile inputs share one symmetric intent pipeline.
@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage.Shared
 local MovementController = require(Shared.Core.MovementController)
 local DodgeRequestBridge = require(script.Parent.DodgeRequestBridge)
+local KeyBindingStore = require(script.Parent.Parent.Input.KeyBindingStore)
 
 local MovementInput = {}
 MovementInput.__index = MovementInput
@@ -38,19 +39,12 @@ export type MovementInput = typeof(setmetatable(
 -- Returns planar keyboard movement intent components in the -1..1 range on X and Z.
 -- This is a pure key-state read (no scene access) called once per RenderStepped frame.
 function MovementInput.readKeyboardAxis(): MovementController.Vec2
-	local x, z = 0, 0
-	if UserInputService:IsKeyDown(Enum.KeyCode.W) or UserInputService:IsKeyDown(Enum.KeyCode.Up) then
-		z -= 1
+	-- A bound key or the matching arrow.
+	local function held(id: string, arrow: Enum.KeyCode): number
+		return if KeyBindingStore.isDown(id) or UserInputService:IsKeyDown(arrow) then 1 else 0
 	end
-	if UserInputService:IsKeyDown(Enum.KeyCode.S) or UserInputService:IsKeyDown(Enum.KeyCode.Down) then
-		z += 1
-	end
-	if UserInputService:IsKeyDown(Enum.KeyCode.A) or UserInputService:IsKeyDown(Enum.KeyCode.Left) then
-		x -= 1
-	end
-	if UserInputService:IsKeyDown(Enum.KeyCode.D) or UserInputService:IsKeyDown(Enum.KeyCode.Right) then
-		x += 1
-	end
+	local x = held("MoveRight", Enum.KeyCode.Right) - held("MoveLeft", Enum.KeyCode.Left)
+	local z = held("MoveDown", Enum.KeyCode.Down) - held("MoveUp", Enum.KeyCode.Up)
 	return { x = x, z = z }
 end
 
@@ -87,8 +81,8 @@ function MovementInput.start(self: MovementInput)
 			return
 		end
 
-		if input.KeyCode == Enum.KeyCode.Space then
-			-- Dodge direction matches held WASD/Arrow keys; with no key held the controller
+		if KeyBindingStore.matches(input, "Dodge") then
+			-- Dodge direction matches held movement keys; with no key held the controller
 			-- falls back to the hero's current facing direction.
 			local intent: MovementIntent = { kind = "DODGE", axis = MovementInput.readKeyboardAxis() }
 			emit(self, intent)

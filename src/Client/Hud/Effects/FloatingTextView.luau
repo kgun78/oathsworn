@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local FloatingTextConfig = require(ReplicatedStorage.Shared.Data.Ui.FloatingTextConfig)
+local UiTheme = require(ReplicatedStorage.Shared.Data.Ui.UiTheme)
 
 local FloatingTextView = {}
 
@@ -43,7 +44,7 @@ local function attachLabel(anchor: Part, text: string, color: Color3)
 	lbl.BackgroundTransparency = 1
 	lbl.TextColor3 = color
 	lbl.TextStrokeTransparency = cfg.TextStrokeTransparency
-	lbl.Font = Enum.Font.GothamBlack
+	lbl.Font = (Enum.Font :: any)[UiTheme.Fonts.Heavy]
 	lbl.TextSize = cfg.TextSize
 	lbl.Text = text
 	lbl.Parent = gui

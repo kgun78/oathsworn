@@ -36,6 +36,11 @@ local CombatConfig = {
 	CombatIntentName = "CombatIntent", -- Client -> Server RemoteEvent for combat/targeting intents
 	CombatFeedbackName = "CombatFeedback", -- Server -> Client RemoteEvent for HUD/combat snapshots
 
+	-- Attribute on an enemy's model that holds its encounter id
+	EnemyIdAttribute = "EnemyId",
+
+	AttackRepeatSeconds = 0.7, -- While the attack key is held; just over the swing cooldown
+
 	-- Training Dummy default settings for Slice 3
 	DummyMaxVitality = 1000,
 	DummyPosition = { x = 0, z = -18 }, -- Placed 18 studs north of spawn

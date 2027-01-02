@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local CombatConfig = require(Shared.Data.CombatConfig)
+local MovementConfig = require(Shared.Data.MovementConfig)
 local ThumbArcConfig = require(Shared.Data.Ui.ThumbArcConfig)
 local HudBubbleController = require(Shared.Core.HudBubbleController)
 
@@ -25,7 +26,7 @@ function HudBubbleRulesMapper.createState(): HudBubbleController.State
 	local bubbles = HudBubbleController.new(HudBubbleRulesMapper.getRules())
 	HudBubbleController.setFervor(bubbles, CombatConfig.StartingFervor, CombatConfig.MaxFervor)
 	HudBubbleController.setRally(bubbles, CombatConfig.MaxRallyCharges, CombatConfig.MaxRallyCharges)
-	HudBubbleController.setDodge(bubbles, 1, 1, 0)
+	HudBubbleController.setDodge(bubbles, MovementConfig.MaxDodgeCharges, MovementConfig.MaxDodgeCharges, 0)
 	HudBubbleController.snap(bubbles)
 	return bubbles
 end

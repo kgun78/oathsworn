@@ -3,6 +3,7 @@
 
 return {
 	FolderName = "TestRoom", -- The built room's folder; its WalkMap value holds its map
+	WalkMapName = "WalkMap", -- Value inside the built folder that holds the map's text rows
 	CellSize = 4, -- One map square
 	FloorThickness = 1, -- The floor's top surface sits at Y = 0
 	WallHeight = 4, -- Low, so the isometric camera can see past
