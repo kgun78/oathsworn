@@ -19,7 +19,7 @@ Last updated: 2027-01-02
 • The combat, enemy and movement controllers and the courtyard builder are split into smaller modules.
 • A code audit against AGENTS.md was worked through: command names live in Core/CombatIntents, the longest multi-job functions were split, and test arena sizes live in ArenaConfig. A few functions are still slightly over ~30 lines.
 • Core modules load siblings with require("./Name"), which Roblox, Lune and RobloxMock all resolve. Selene 0.27.1 rejects it, so each such line needs "-- selene: allow(incorrect_standard_library_use)".
-• Keys: WASD moves, Space dodges, F attacks (hold to repeat), R casts Surge, G rallies. The in-game Keys panel rebinds them until the player leaves; saving waits for player profiles. The panel has not been confirmed in a playtest.
+• Keys: WASD moves, Space dodges, F attacks (hold to repeat), R casts Surge, G rallies. The in-game Keys panel rebinds them until the player leaves; saving waits for player profiles. The panel has been tried in Studio.
 • Studio receives changes through Rojo: run "rojo serve default.project.json", then click Connect in the Rojo plugin.
 • HUD (Slice 6.1): the thumb arc bubbles fill with Fervor, Rally charges and dodge recharge; the ATK outline turns blue and thicker when a spender is affordable; the hero frame is bottom-center; Roblox's built-in health bar is hidden.
 • Touch: tapping ATK attacks and holding it casts Surge. The selected enemy's health bar sits in Roblox's top bar.
