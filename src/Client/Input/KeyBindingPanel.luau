@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.Shared
 local Glossary = require(Shared.Data.Glossary)
@@ -40,6 +41,7 @@ local function toggle(self: KeyBindingPanel)
 	self.panel.Visible = not self.panel.Visible
 	self.openButton.Text = if self.panel.Visible then Glossary.Close else Glossary.KeyBindings
 	self.waitingFor = nil
+	self.pressed = nil
 	KeyBindingStore.setCapturing(false)
 	refresh(self)
 end
@@ -47,6 +49,8 @@ end
 local function choose(self: KeyBindingPanel, id: string)
 	refresh(self)
 	self.waitingFor = id
+	-- Letting go of the last chosen key must not end this wait.
+	self.pressed = nil
 	KeyBindingStore.setCapturing(true)
 	self.rows[id].Text = Glossary.PressAKey
 end
@@ -86,6 +90,16 @@ function KeyBindingPanel.new(parent: ScreenGui): KeyBindingPanel
 	return self
 end
 
+-- Other controls wake only once the chosen key is let go, so that press does nothing else.
+-- Polling also covers a release the game never saw, such as switching windows.
+local function releaseChosenKey(self: KeyBindingPanel)
+	local key = self.pressed
+	if key and not UserInputService:IsKeyDown(key) then
+		self.pressed = nil
+		KeyBindingStore.setCapturing(false)
+	end
+end
+
 -- Connects the buttons and the keyboard.
 function KeyBindingPanel.start(self: any)
 	local function connect(signal: RBXScriptSignal, handler: (...any) -> ())
@@ -106,12 +120,8 @@ function KeyBindingPanel.start(self: any)
 	connect(UserInputService.InputBegan, function(input: InputObject)
 		onKey(self, input.KeyCode)
 	end)
-	-- Other controls wake only once the chosen key is let go, so that press does nothing else.
-	connect(UserInputService.InputEnded, function(input: InputObject)
-		if input.KeyCode == self.pressed then
-			self.pressed = nil
-			KeyBindingStore.setCapturing(false)
-		end
+	connect(RunService.Heartbeat, function()
+		releaseChosenKey(self)
 	end)
 	self.panel.Visible = false
 end

@@ -34,6 +34,7 @@ src/
     ├── TestMenu.client.luau
     ├── DevMenu/              # Studio-only test menu
     ├── Movement/             # Camera, input, targeting and indicator adapters
+    ├── Input/                # Key bindings and the Keys panel
     ├── WorldIndicators/      # Selection diamond and move marker views
     └── Hud/                  # Components/, Widgets/, Effects/, Targeting/
 tests/                        # Lune specs, integration/ and helpers/ (RobloxMock)

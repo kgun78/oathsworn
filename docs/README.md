@@ -8,12 +8,15 @@ A cross-platform PC & Mobile tactical live-action isometric MMO/ARPG built in st
 
 | Action | Desktop (PC) | Mobile / Touch |
 | :--- | :--- | :--- |
-| **Move / Primary Strike** | `LMB` (Smart ground move or enemy chase + auto-attack) or `WASD` / `Arrows` | Tap ground/enemy or HUD `ATK` button |
-| **Fervor Surge (Spender)** | `RMB` (Right-Click) or hold the `ATK` button | Hold the `ATK` button |
+| **Move** | `WASD` / `Arrows`, or `LMB` (smart ground move or enemy chase) | Tap ground or enemy |
+| **Primary Strike** | `F` (hold to repeat) or `LMB` on an enemy | HUD `ATK` button |
+| **Fervor Surge (Spender)** | `R`, `RMB`, or hold the `ATK` button | Hold the `ATK` button |
 | **Dodge / Evade (charges)** | `Spacebar` | HUD `DODGE` button |
-| **Rally (Charge Heal)** | `F` | HUD `RALLY` button |
-| **Oath Abilities 1–3** | `Q`, `E`, `R` *(Reserved; no active handler yet)* | HUD `OATH 1–3` buttons *(reserved, rendered disabled/locked)* |
+| **Rally (Charge Heal)** | `G` | HUD `RALLY` button |
+| **Oath Abilities 1–3** | `Q`, `E`, `V` *(Reserved; no active handler yet)* | HUD `OATH 1–3` buttons *(reserved, rendered disabled/locked)* |
 | **Clear Target** | `Esc` | Tap empty ground |
+
+The movement, dodge, attack, Surge and Rally keys can be changed in the in-game Keys panel. Changes last until you leave.
 
 ---
 

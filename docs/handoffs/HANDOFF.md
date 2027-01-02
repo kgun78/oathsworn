@@ -1,6 +1,6 @@
 Oathsworn — Session Handoff
 
-Last updated: 2026-12-31
+Last updated: 2027-01-02
 
 1. Start Here
 
@@ -10,7 +10,7 @@ Last updated: 2026-12-31
 
 2. Where Things Stand
 
-• Playable combat and movement prototype: isometric PC/mobile movement, click-to-move and chase, 3-hit combo, Surge, Rally, 2-charge Dodge, targeting, Waystone, and a Minotaur ground slam.
+• Playable combat and movement prototype: isometric PC/mobile movement, click-to-move and chase, 3-hit combo, Surge, Rally, a Dodge with server-decided protection (1 charge), targeting, Waystone, and a Minotaur ground slam.
 • Phase 0 (Roadmap slices 5.5–5.7) is complete.
 • The roadmap now follows a 4-tier Greek ladder: the Cretan Labyrinth and Hermes first, Zeus last. Surge belongs to no god. Core dungeon mechanics come first (Slices 7–12), a basic saved profile (15) and items (16) come before any rewards (17), and co-op parties are Slice 21.
 • Enemies, telegraph indicators and dungeons are now data libraries, so a new one is mostly a new file (see AGENTS.md section 7).
@@ -19,6 +19,7 @@ Last updated: 2026-12-31
 • The combat, enemy and movement controllers and the courtyard builder are split into smaller modules.
 • A code audit against AGENTS.md was worked through: command names live in Core/CombatIntents, the longest multi-job functions were split, and test arena sizes live in ArenaConfig. A few functions are still slightly over ~30 lines.
 • Core modules load siblings with require("./Name"), which Roblox, Lune and RobloxMock all resolve. Selene 0.27.1 rejects it, so each such line needs "-- selene: allow(incorrect_standard_library_use)".
+• Keys: WASD moves, Space dodges, F attacks (hold to repeat), R casts Surge, G rallies. The in-game Keys panel rebinds them until the player leaves; saving waits for player profiles. The panel has not been confirmed in a playtest.
 • Studio receives changes through Rojo: run "rojo serve default.project.json", then click Connect in the Rojo plugin.
 • HUD (Slice 6.1): the thumb arc bubbles fill with Fervor, Rally charges and dodge recharge; the ATK outline turns blue and thicker when a spender is affordable; the hero frame is bottom-center; Roblox's built-in health bar is hidden.
 • Touch: tapping ATK attacks and holding it casts Surge. The selected enemy's health bar sits in Roblox's top bar.
@@ -36,7 +37,7 @@ Follow "Build Order to the First Dungeon" in docs/ROADMAP.md, now at step 3: dun
 • The default Roblox thumbstick probably does not move the hero (found by reading the code, not tested; listed in that issue).
 • No in-game enemy uses the line telegraph yet.
 • Replaying a dungeon seed requires editing the combat server.
-• Some modules are over the ~130 line guideline (largest: TargetingResolver, IntentRouter, IsometricMovement, all under 180). The user treats the limit as a guardrail: split for mixed responsibilities, not to hit the number.
+• Some modules are over the ~130 line guideline (largest: DungeonLayoutComposer, TargetingResolver, EncounterState, all under 200). The user treats the limit as a guardrail: split for mixed responsibilities, not to hit the number.
 • The pre-commit hook does not run the type check; run ./check.ps1 before merging.
 
 5. Checks

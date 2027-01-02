@@ -203,16 +203,38 @@ local function testKeysCanBeRebound()
 		return { KeyCode = world.types.Enum.KeyCode[name], UserInputType = world.types.Enum.UserInputType.Keyboard }
 	end
 
+	-- Which keys are physically down; releases are only ever seen by asking.
+	local down = {}
+	input.IsKeyDown = function(_, code)
+		return down[code] == true
+	end
+	local function frame()
+		world.services.RunService.Heartbeat:Fire(0.1)
+	end
+
 	panel:FindFirstChild("Key_Rally").Activated:Fire()
 	input.InputBegan:Fire(key("T"))
 	assertTrue(#sent == 0, "Choosing a key casts nothing")
-	input.InputEnded:Fire(key("T"))
+	frame()
 	assertTrue(string.find(rally:FindFirstChild("Label").Text, "[T]", 1, true) ~= nil, "Button shows the new key")
 
 	input.InputBegan:Fire(key("G"))
 	assertTrue(#sent == 0, "The old key does nothing")
 	input.InputBegan:Fire(key("T"))
 	assertTrue(#sent == 1 and sent[1][1] == "RALLY", "The new key rallies")
+
+	-- A second row clicked while the first key is still held keeps waiting after the release.
+	panel:FindFirstChild("Key_Rally").Activated:Fire()
+	down[world.types.Enum.KeyCode.Y] = true
+	input.InputBegan:Fire(key("Y"))
+	panel:FindFirstChild("Key_Surge").Activated:Fire()
+	down[world.types.Enum.KeyCode.Y] = nil
+	frame()
+	input.InputBegan:Fire(key("H"))
+	assertTrue(#sent == 1, "Choosing the second key casts nothing")
+	frame()
+	input.InputBegan:Fire(key("H"))
+	assertTrue(#sent == 2 and sent[2][1] == "CAST_Q", "The second key works")
 end
 
 testHudRendersSnapshotAndPopups()
